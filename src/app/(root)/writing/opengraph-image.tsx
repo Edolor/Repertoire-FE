@@ -9,6 +9,6 @@ export default function Image() {
   return terminalImage({
     kicker: "aghoghomena.com / writing",
     title: "Building systems, shipping product",
-    footer: "Aghoghomena Akasukpe · Systems & Full-Stack Engineer",
+    footer: "Aghoghomena Akasukpe · Agentic AI Engineer",
   });
 }

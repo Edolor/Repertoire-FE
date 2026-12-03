@@ -14,14 +14,15 @@ import {
 
 export const PERSON = {
   name: "Aghoghomena Akasukpe",
-  role: "Systems & Full-Stack Engineer",
+  role: "Agentic AI Engineer",
   // Outcome positioning: what I build, not a job title.
   outcome:
-    "I build the systems under AI agents (orchestration, tool execution, MCP, runtimes, memory) and ship full-stack product end to end.",
-  signature: "I build the platform layer under AI agents, and the product on top of it.",
+    "I build AI agents that hold up in production: MCP tool calling, retrieval, evaluation, and the guardrails around them.",
+  signature:
+    "Four years shipping software. Now agent infrastructure, forward-deployed LLM features, and MSc research on how LLMs fail under attack.",
   // Availability line rendered near the hero CTAs.
   availability:
-    "Open to full-time systems / platform and full-stack roles. Available for contract on a limited basis.",
+    "Open to full-time AI engineering roles: agents, LLM evaluation, applied ML.",
   email: emailUrl,
   github: githubUrl,
   linkedin: linkedinUrl,
@@ -36,23 +37,23 @@ export const PERSON = {
 export const FAQ = [
   {
     q: "What roles is Aghoghomena Akasukpe open to?",
-    a: "Full-time systems / platform engineering and full-stack product engineering roles. He builds the infrastructure under AI agents (orchestration, tool execution, MCP clients, runtimes, memory) and ships full-stack product end to end. He is also available for contract on a limited basis.",
+    a: "Full-time AI engineering roles: building LLM agents, evaluating them, and shipping applied ML into production. His day-to-day work is agent infrastructure (MCP, tool calling, human-in-the-loop approval, retrieval) and forward-deployed LLM features for enterprise clients.",
   },
   {
-    q: "What is his strongest engineering work?",
-    a: "Architecting the agent infrastructure behind Fabric, Farpoint's agentic coding IDE: MCP layers for structured tool invocation and multi-step orchestration, tool-execution and memory pipelines, and distributed pipelines that analyze and transform large, multi-file codebases. Earlier, as a software engineer at Cavista in healthcare, he built C#/.NET claims-parsing, optimized SQL, and shipped tested, reliable releases.",
+    q: "What is his strongest AI engineering work?",
+    a: "The Model Context Protocol client inside Farpoint's agentic desktop app, built on the official TypeScript SDK with stdio, Streamable HTTP and SSE transports, OAuth 2.1 with PKCE, health monitoring with backoff reconnection, and paginated tool discovery. Around it he built two-phase human-in-the-loop approval for agent tool calls and a lexical agent-memory search with recency-weighted reranking, chosen after benchmarking BM25, dense and hybrid retrieval.",
   },
   {
-    q: "What is his full-stack experience?",
-    a: "He ships end to end in TypeScript, from a cross-platform Electron + React desktop IDE (Fabric, at Farpoint) to the web. On the web: React/Next.js front ends, typed APIs, and the data layer with React Query, Zod, and Playwright (this site runs on that stack). His backend history spans C#/.NET at Cavista and Laravel/PHP APIs at Azul, plus a school-management platform for 100,000+ users on Next.js, Node, Docker, and AWS.",
+    q: "Has he shipped LLM features to clients?",
+    a: "Yes. As a forward-deployed AI engineer he replaced a third-party document-parsing vendor with an LLM extraction pipeline (schema-constrained outputs, deterministic decoding, async queue workers) guarded by a grounding validator that rejects fields it cannot trace to the source. He also built a realtime voice intake agent and a propose-then-approve order assistant. Client names stay private.",
+  },
+  {
+    q: "What does his research cover?",
+    a: "LLMs for financial compliance at Ontario Tech University: a multi-provider LLM adjudication panel in LangGraph over 20,000 regulation-disclosure pairs, where a learned stacking ensemble reached 81.3% weighted-F1 under nested cross-validation, plus red-teaming with indirect prompt injection and payloads hidden in PDFs. Earlier work on poisoning-resistant bagging was published at PST 2025 (IEEE).",
   },
   {
     q: "What are his credentials?",
-    a: "Best Graduating Student of the School of Computing & Engineering Sciences at Babcock University (First Class, 4.88/5.0, top 1%), an MSc in Computer Science at Ontario Tech University on a Dean's Graduate Scholarship, a peer-reviewed publication at PST 2025 (IEEE Xplore), a $20,000 MITACS research award, and AWS Machine Learning Specialty certification.",
-  },
-  {
-    q: "What systems does he build under AI agents?",
-    a: "The infrastructure that lets language models plan and act on real code: agent orchestration loops, tool-execution layers, Model Context Protocol (MCP) clients, runtimes, and memory, designed for structured, multi-file work on real repositories rather than one-shot prompting.",
+    a: "MSc in Computer Science at Ontario Tech University on a Dean's Graduate Scholarship, Best Graduating Student of the School of Computing & Engineering Sciences at Babcock University (First Class, 4.88/5.0), a peer-reviewed paper at PST 2025 (IEEE Xplore), a $20,000 MITACS research award, and AWS Machine Learning Specialty certification.",
   },
   {
     q: "What do colleagues say about working with him?",
@@ -65,34 +66,34 @@ export const FAQ = [
 export type ProofLabel = "Currently" | "Shipped" | "Foundation" | "Research";
 
 export const PROOF = [
-  { label: "Currently", value: "Agentic AI Systems Engineer, Farpoint (Fabric)" },
-  { label: "Shipped", value: "Software Engineer, Cavista (healthcare)" },
+  { label: "Currently", value: "Agentic AI Engineer, Farpoint" },
+  { label: "Shipped", value: "MCP client · tool-call approval · agent memory" },
+  { label: "Research", value: "MSc · LLM auditing · PST 2025 (IEEE)" },
   { label: "Foundation", value: "Best Graduating Student · First Class 4.88/5.0" },
-  { label: "Research", value: "MSc CS · PST 2025 (IEEE) · $20K MITACS" },
-] satisfies { label: ProofLabel; value: string }[];
+]
 
 // "How I build": three engineering pillars, each grounded in real work.
 export const PILLARS = [
   {
-    id: "platform",
-    name: "Systems & platform",
-    tagline: "The infrastructure under AI agents.",
-    body: "The runtime that lets agents plan, call tools, and act on real code. At Farpoint I architect the agent infrastructure behind Fabric, an agentic coding IDE: MCP for structured tool invocation and multi-step orchestration, tool-abstraction and execution layers, context-lifecycle and memory pipelines, and distributed pipelines for large-scale codebase analysis and autonomous code improvement.",
-    stack: ["MCP", "Orchestration", "Tool execution", "Memory pipelines", "Distributed", "TypeScript"],
+    id: "agents",
+    name: "Agent infrastructure",
+    tagline: "How agents call tools safely.",
+    body: "I built the MCP client in an agentic desktop app on the official TypeScript SDK: stdio, Streamable HTTP and SSE transports, multi-server orchestration, OAuth 2.1 with PKCE, health monitoring with backoff reconnection, and paginated tool discovery. Agent tool calls go through two-phase prepare and approve gating with mode-aware policies. I also restructured the prompt-cache prefix and deferred tool-schema loading to cut token cost and latency.",
+    stack: ["MCP", "Tool calling", "Human-in-the-loop", "Prompt caching", "TypeScript", "Python"],
   },
   {
-    id: "fullstack",
-    name: "Full-stack product",
-    tagline: "Shipped end to end, desktop to web.",
-    body: "Fabric, Farpoint's agentic coding IDE, is a cross-platform Electron + React + TypeScript desktop app: a Monaco editor, Tree-sitter parsing across a dozen languages, embedded terminals (xterm + node-pty), database awareness, and multi-provider LLM adapters, tested with Vitest and Playwright. On the web I've shipped a school-management platform for 100,000+ users (Next.js, Node, Docker, AWS), this site (Next.js 15, React Query, Zod, Playwright), and apps in Laravel and Django.",
-    stack: ["Electron", "React", "TypeScript", "Monaco", "Next.js", "Node"],
+    id: "eval",
+    name: "Evaluation and security",
+    tagline: "Measured, then attacked.",
+    body: "My MSc research runs a multi-provider LLM adjudication panel in LangGraph with structured outputs over 20,000 regulation-disclosure pairs, backed by 9,171 expert annotations; a stacking ensemble reached 81.3% weighted-F1 under nested cross-validation. I red-team the same pipeline with indirect prompt injection and payloads embedded in PDFs. On my own time I benchmarked one agent across five frameworks with a mechanical scorer and Phoenix traces.",
+    stack: ["LangGraph", "Structured outputs", "Prompt injection", "Calibration", "Phoenix", "BM25 / RRF"],
   },
   {
-    id: "backend",
-    name: "Backend & data",
-    tagline: "Made it fast and correct.",
-    body: "At Cavista I built healthcare-claims parsing in C#/.NET, optimized SQL with EF/LINQ, and handled race conditions for an 80% process improvement, with unit and integration tests and production log analysis. Solid CS fundamentals, kept sharp with competitive coding.",
-    stack: ["C#/.NET", "SQL Server", "EF/LINQ", "Postgres", "Docker", "AWS"],
+    id: "deployed",
+    name: "Forward-deployed product",
+    tagline: "LLM features clients actually use.",
+    body: "With enterprise clients I turn requirements into shipped LLM features behind feature flags: an extraction pipeline with schema-constrained outputs and a grounding validator that replaced a parsing vendor, a realtime voice intake agent, and approval-gated assistants. Before AI I spent four years on production software: C#/.NET healthcare claims at Cavista, Laravel and Django at Azul.",
+    stack: ["FastAPI", "Next.js", "Postgres", "Docker", "AWS", "GitHub Actions"],
   },
 ];
 
@@ -187,38 +188,50 @@ export const TESTIMONIALS = [
 // Surfaced work history (was buried in a popup). Concise, employer-facing.
 export const EXPERIENCE = [
   {
+    role: "Forward Deployed AI Engineer (Contract)",
+    org: "Farpoint Technologies",
+    period: "May 2026 to present",
+    note: "Technical counterpart to an enterprise client: LLM extraction with schema-constrained outputs and a grounding validator that replaced a parsing vendor, a realtime voice intake agent, and approval-gated assistants shipped behind feature flags.",
+  },
+  {
     role: "Agentic AI Systems Engineer (Contract)",
-    org: "Farpoint Technologies (Fabric)",
-    period: "2026 to present",
-    note: "Architecting the agent infrastructure behind Fabric, an agentic AI coding IDE: MCP for structured tool invocation and multi-step orchestration, tool-execution and memory pipelines, and distributed pipelines for large-scale codebase analysis and autonomous code improvement.",
+    org: "Farpoint Technologies",
+    period: "Jan 2026 to May 2026",
+    note: "Built the MCP client in an agentic desktop app on the official TypeScript SDK (stdio, Streamable HTTP, SSE, OAuth 2.1 with PKCE), two-phase human-in-the-loop approval for tool calls, and agent memory search chosen after benchmarking BM25, dense and hybrid retrieval.",
+  },
+  {
+    role: "Graduate Researcher, LLMs for Financial Compliance",
+    org: "Ontario Tech University",
+    period: "2025 to present",
+    note: "Multi-provider LLM adjudication panel in LangGraph over 20,000 regulation-disclosure pairs; a stacking ensemble reached 81.3% weighted-F1 under nested cross-validation. Red-teaming with indirect prompt injection.",
   },
   {
     role: "Software Engineer (Healthcare)",
     org: "Cavista Technologies",
     period: "2023 to 2024",
-    note: "C#/.NET healthcare-claims parsing, SQL optimization, race-condition handling (80% process improvement), unit/integration testing.",
+    note: "C#/.NET healthcare-claims parsing (ANSI X12 837P), Entity Framework and SQL optimization, race-condition fixes for an 80% process improvement, xUnit test suites.",
   },
   {
     role: "Full-Stack Engineer",
     org: "Azul",
     period: "2021 to 2023",
-    note: "Laravel/PHP REST APIs, MySQL optimization and indexing, JWT auth, and TypeScript/Next.js/React front ends.",
+    note: "Laravel/PHP REST APIs, JWT auth and RBAC, Django services with Celery workers, MySQL tuning and indexing.",
   },
 ];
 
 export const ABOUT_NARRATIVE = [
-  "I'm a systems and full-stack engineer. I build the infrastructure that lets AI agents plan, call tools, and act on real code (agent orchestration, tool execution, MCP clients, runtimes, memory), and I ship full-stack product end to end. Right now I'm the agent-infrastructure engineer behind Fabric, Farpoint's agentic coding IDE: MCP for tool invocation and orchestration, tool-execution and memory pipelines, and distributed pipelines for large-scale codebase analysis and autonomous code improvement.",
-  "I ship across the stack. This site runs on Next.js 15, React, TypeScript, Tailwind, React Query, Zod, and Playwright. Before grad school I was a software engineer at Cavista in healthcare (C#/.NET claims parsing, SQL optimization, and tests) and a full-stack engineer building APIs and product in Laravel and Django. The foundation is solid CS: Best Graduating Student of my school at Babcock University (First Class, 4.88/5.0, top 1%) and an MSc in Computer Science at Ontario Tech University on a Dean's scholarship.",
-  "My research adds rigor: a peer-reviewed PST 2025 publication (IEEE Xplore) and a $20K MITACS award. I work best engineer-to-engineer, inside a team that ships: reviewing thoroughly, asking the questions that surface intent, and owning the outcome.",
+  "I'm an agentic AI engineer. I build agents that hold up in production: the MCP layer they call tools through, the approval gates around risky actions, the retrieval and memory they lean on, and the evaluations that say whether any of it works. At Farpoint I built the MCP client in an agentic desktop app, then moved into forward-deployed work, shipping LLM features with an enterprise client.",
+  "My MSc research at Ontario Tech asks how far you can trust LLMs to check financial filings, and what happens when the company being checked writes text aimed at the model. Before that I published poisoning-resistant bagging at PST 2025 (IEEE) and won a $20K MITACS award for agentic-coding research.",
+  "AI sits on four years of production software: C#/.NET healthcare claims at Cavista, Laravel and Django at Azul. The foundation is solid CS: Best Graduating Student of my school at Babcock University (First Class, 4.88/5.0, top 1%). I work best inside a team that ships: reviewing thoroughly, asking the questions that surface intent, and owning the outcome.",
 ];
 
 export const EXPERTISE = [
-  { k: "Systems & platform", v: "Agent orchestration, tool routing, MCP clients, runtimes, memory" },
-  { k: "Agentic coding infra", v: "MCP, tool execution, memory pipelines, distributed codebase analysis (Fabric)" },
-  { k: "Full-stack product", v: "Electron desktop + Next.js / React / TypeScript web, typed end to end" },
-  { k: "Backend & APIs", v: "C#/.NET, Laravel, Django; REST APIs; SQL optimization" },
-  { k: "Cloud & data", v: "AWS, Docker, Terraform; Postgres, MySQL, Redis; vector stores" },
-  { k: "Quality & testing", v: "xUnit, Playwright, React Query, Zod; typed and tested end to end" },
+  { k: "Agents & MCP", v: "MCP clients and servers, tool calling, structured outputs, human-in-the-loop approval" },
+  { k: "Retrieval & memory", v: "BM25, dense and hybrid retrieval, reciprocal rank fusion, pgvector, agent memory" },
+  { k: "Evaluation", v: "Mechanical scorers, LLM ensembles, calibration (ECE), tracing with Phoenix" },
+  { k: "AI security", v: "Indirect prompt injection, grounding validation, adversarial ML, red-teaming" },
+  { k: "Frameworks & models", v: "LangGraph, CrewAI, Strands, Google ADK, OpenAI, Gemini, local llama.cpp" },
+  { k: "Engineering", v: "Python, TypeScript, FastAPI, Next.js, Postgres, Docker, AWS, GitHub Actions" },
 ];
 
 // Top nav: real destinations only (no in-page section jumps). Contact stays a

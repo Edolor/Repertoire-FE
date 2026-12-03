@@ -14,9 +14,9 @@ import { twitterHandle } from "@/urls";
 export const SITE_URL = "https://www.aghoghomena.com";
 export const SITE_NAME = "Aghoghomena Akasukpe";
 export const SITE_TITLE =
-  "Aghoghomena Akasukpe | Systems & Full-Stack Engineer";
+  "Aghoghomena Akasukpe | Agentic AI Engineer";
 export const SITE_DESCRIPTION =
-  "Systems and full-stack engineer. I build the infrastructure under AI agents (agent orchestration, tool execution, MCP clients, runtimes, memory) and ship full-stack product end to end in Next.js, React, and TypeScript. Currently the agent-infrastructure engineer behind Fabric, Farpoint's agentic coding IDE (MCP, tool execution, memory pipelines, distributed codebase analysis). Best Graduating Student (First Class, 4.88/5.0), MSc Computer Science, peer-reviewed PST 2025 (IEEE), $20K MITACS. Open to full-time roles.";
+  "Agentic AI engineer. I build AI agents that hold up in production: Model Context Protocol (MCP) clients and tool calling, human-in-the-loop approval, hybrid retrieval and agent memory, LLM evaluation and prompt-injection red-teaming. Forward-deployed LLM features for enterprise clients; MSc research on LLMs for financial compliance at Ontario Tech; peer-reviewed at PST 2025 (IEEE); $20K MITACS. Open to full-time AI engineering roles.";
 export const TWITTER_HANDLE = `@${twitterHandle}`;
 export const LOCALE = "en_US";
 

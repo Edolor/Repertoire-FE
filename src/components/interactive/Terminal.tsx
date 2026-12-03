@@ -21,7 +21,7 @@ const BOOT: Line[] = [
   { kind: "in", text: "whoami" },
   {
     kind: "out",
-    text: "Aghoghomena Akasukpe, systems & full-stack engineer. I build the infrastructure under AI agents and ship full-stack product end to end.",
+    text: "Aghoghomena Akasukpe, agentic AI engineer. I build AI agents that hold up in production: MCP tool calling, retrieval, evaluation, guardrails.",
   },
 ];
 
@@ -167,7 +167,7 @@ export function Terminal() {
           echo,
           {
             kind: "out",
-            text: "Aghoghomena Akasukpe. Systems & full-stack engineer. Best Graduating Student (First Class, 4.88/5.0). MSc CS @ Ontario Tech. Builds agent infra at Farpoint; open to roles.",
+            text: "Aghoghomena Akasukpe. Agentic AI engineer. MCP, tool calling, LLM evaluation, agent security. MSc CS @ Ontario Tech. Builds agents at Farpoint; open to AI roles.",
           },
         ]);
         break;

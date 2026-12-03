@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { graph, abs, breadcrumbNode, SITE_URL } from "@/lib/seo";
 
 const WRITING_DESCRIPTION =
-  "Notes on building systems and shipping product: agent infrastructure, reliability, full-stack engineering, and lessons from real builds.";
+  "Notes on building and measuring AI agents: frameworks, MCP, evaluation, and lessons from real builds.";
 
 export const metadata: Metadata = {
   title: "Writing",

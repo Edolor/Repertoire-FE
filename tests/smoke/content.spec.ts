@@ -9,7 +9,7 @@ test("home hero shows the current positioning and renders cleanly", async ({
 
   // The repositioned hero copy must be present.
   await expect(
-    page.getByText("Agentic AI Systems Engineer").first()
+    page.getByText("Agentic AI Engineer").first()
   ).toBeVisible();
 
   assertNoErrors(errors, testInfo);

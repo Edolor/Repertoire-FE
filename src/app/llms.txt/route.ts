@@ -12,7 +12,7 @@ export function GET() {
 
 > ${PERSON.role}. ${PERSON.outcome}
 
-Aghoghomena Akasukpe is a systems and full-stack engineer. He builds the infrastructure under AI agents (agent orchestration, tool execution, Model Context Protocol clients, runtimes, and memory) and ships full-stack product end to end in Next.js, React, and TypeScript. He is currently the agent-infrastructure engineer behind Fabric, Farpoint's agentic coding IDE (MCP tool invocation and orchestration, tool-execution and memory pipelines, and distributed pipelines for large-scale codebase analysis and autonomous code improvement). Best Graduating Student (First Class, 4.88/5.0), MSc Computer Science at Ontario Tech, peer-reviewed at PST 2025 (IEEE), $20,000 MITACS award. Open to full-time roles; available for contract.
+Aghoghomena Akasukpe is an agentic AI engineer. He builds AI agents that hold up in production: Model Context Protocol (MCP) clients and tool calling, human-in-the-loop approval for agent actions, hybrid retrieval and agent memory, and LLM evaluation and prompt-injection red-teaming. At Farpoint he built the MCP client in an agentic desktop app and ships forward-deployed LLM features for enterprise clients. MSc Computer Science at Ontario Tech (LLMs for financial compliance), peer-reviewed at PST 2025 (IEEE), $20,000 MITACS award, Best Graduating Student (First Class, 4.88/5.0). Open to full-time AI engineering roles.
 
 ## Key facts
 

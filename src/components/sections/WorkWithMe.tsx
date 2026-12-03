@@ -9,7 +9,7 @@ export function WorkWithMe() {
       id="how-i-build"
       eyebrow="How I build"
       title="How I build, and what I've shipped"
-      intro="Three things I do well, each grounded in real work: the agentic-coding infrastructure at Farpoint, the healthcare backend at Cavista, and full-stack product across the stack."
+      intro="Three things I do well, each grounded in shipped work: agent infrastructure, LLM evaluation and security, and LLM features deployed with clients."
     >
       <div className="grid gap-5 sm:gap-6 md:grid-cols-3">
         {PILLARS.map((p, idx) => (

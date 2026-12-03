@@ -16,7 +16,7 @@ test("hero terminal runs a canned command and routes into a section", async ({
 
   // Routes to #selected-work; that section heading must come into view.
   await expect(
-    page.getByRole("heading", { name: "Featured work" }),
+    page.getByRole("heading", { name: "AI work I've shipped" }),
   ).toBeVisible();
 
   assertNoErrors(errors, testInfo);

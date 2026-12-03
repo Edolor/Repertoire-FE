@@ -33,9 +33,10 @@ export const metadata: Metadata = {
   formatDetection: { email: false, address: false, telephone: false },
   keywords: [
     "Aghoghomena Akasukpe",
-    "Systems Engineer",
-    "Full-Stack Engineer",
-    "Platform Engineer",
+    "Agentic AI Engineer",
+    "AI Engineer",
+    "LLM evaluation",
+    "AI security",
     "AI agent infrastructure",
     "Model Context Protocol",
     "MCP",
