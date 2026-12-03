@@ -1,7 +1,5 @@
 import ResumeProvider from "@/context/ResumeContext/ResumeContext";
 import { ScrollProgress } from "@/components/primitives/ScrollProgress";
-import { Crosshair } from "@/components/primitives/Crosshair";
-import { Spotlight } from "@/components/primitives/Spotlight";
 import { SmoothScroll } from "@/components/primitives/SmoothScroll";
 import { SectionRail } from "@/components/primitives/SectionRail";
 import { ScrollToTop } from "@/components/primitives/ScrollToTop";
@@ -34,9 +32,7 @@ export default function RootGroupLayout({
           <ChunkRecover />
           <CommandPalette />
           <SmoothScroll />
-          <Spotlight />
           <ScrollProgress />
-          <Crosshair />
           <SectionRail />
           <ScrollToTop />
           <Toaster />

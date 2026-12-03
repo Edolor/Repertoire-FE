@@ -82,7 +82,6 @@
     .decor-heavy {
       display: none !important;
     }
-    .hero-glow,
     .hero-word,
     .hero-rise {
       animation: none !important;
@@ -511,53 +510,6 @@
     }
   }
 
-  /* Film grain: a faint noise overlay. The noise lives on a ::after pseudo so
-     it is NOT treated as a Largest-Contentful-Paint candidate (a plain
-     background-image element would be, and the turbulence rasterizes late). */
-  .grain {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .grain::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    /* soft-light + low opacity: a faint paper tooth, never harsh speckle. */
-    opacity: 0.12;
-    mix-blend-mode: soft-light;
-    background-image: url("/noise.png");
-    background-size: 140px 140px;
-  }
-  .dark .grain::after {
-    opacity: 0.28;
-    mix-blend-mode: soft-light;
-  }
-
-  /* Receding "systems horizon": a perspective grid plane that fades into the
-     distance. Pure CSS transforms, decorative, theme-aware. */
-  .horizon {
-    position: absolute;
-    left: 50%;
-    bottom: -8%;
-    width: 180%;
-    height: 70%;
-    transform: translateX(-50%) perspective(420px) rotateX(68deg);
-    transform-origin: bottom center;
-    background-image:
-      linear-gradient(rgb(var(--accent-2) / 0.18) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(var(--accent-2) / 0.14) 1px, transparent 1px);
-    background-size: 40px 40px;
-    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 72%);
-    mask-image: linear-gradient(to top, #000 0%, transparent 72%);
-    opacity: 0.5;
-  }
-  .dark .horizon {
-    background-image:
-      linear-gradient(rgb(var(--accent) / 0.16) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(var(--accent) / 0.12) 1px, transparent 1px);
-    opacity: 0.55;
-  }
   /* Generic on-load fade-up for hero satellite blocks (subhead, CTAs, panel). */
   .hero-rise {
     animation: hero-rise 0.7s cubic-bezier(0.21, 0.47, 0.32, 0.98) both;
@@ -572,54 +524,9 @@
       transform: translateY(0);
     }
   }
-  /* One-time light sweep (proof metrics) — a highlight passes across once. */
-  .shimmer {
-    position: relative;
-    overflow: hidden;
-  }
-  .shimmer::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    transform: translateX(-130%);
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgb(var(--accent) / 0.16),
-      transparent
-    );
-    animation: shimmer-sweep 1.5s cubic-bezier(0.21, 0.47, 0.32, 0.98) 0.35s both;
-  }
-  @keyframes shimmer-sweep {
-    to {
-      transform: translateX(130%);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .shimmer::after {
-      display: none;
-    }
-  }
-
-  /* Ambient hero glow: slow, theme-aware breathing. Decorative only. */
-  .hero-glow {
-    animation: hero-glow 14s ease-in-out infinite alternate;
-  }
-  @keyframes hero-glow {
-    from {
-      opacity: 0.55;
-      transform: translate3d(-2%, -1%, 0) scale(1);
-    }
-    to {
-      opacity: 0.9;
-      transform: translate3d(2%, 1%, 0) scale(1.08);
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     .hero-word,
-    .hero-rise,
-    .hero-glow {
+    .hero-rise {
       animation: none !important;
     }
   }
