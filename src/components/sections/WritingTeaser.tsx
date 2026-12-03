@@ -10,7 +10,7 @@ export function WritingTeaser() {
       eyebrow="Writing"
       title="Notes on building systems and shipping product"
       intro={
-        <Link href="/writing" className="text-accent-2 hover:underline">
+        <Link href="/writing" className="text-link hover:underline">
           Full index &amp; RSS &gt;
         </Link>
       }
@@ -23,7 +23,7 @@ export function WritingTeaser() {
               className="group flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:justify-between"
             >
               <div className="max-w-2xl">
-                <h3 className="text-lg font-bold group-hover:text-accent-2">
+                <h3 className="text-lg font-bold group-hover:text-link">
                   {p.title}
                 </h3>
                 <p className="mt-1 text-sm text-text/65">{p.description}</p>

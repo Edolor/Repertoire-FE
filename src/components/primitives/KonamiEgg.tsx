@@ -26,7 +26,7 @@ export function KonamiEgg() {
         i += 1;
         if (i === SEQ.length) {
           i = 0;
-          showToast("↑↑↓↓←→←→ba — agent unlocked. running the tour.");
+          showToast("↑↑↓↓←→←→ba: agent unlocked. running the tour.");
           window.dispatchEvent(new CustomEvent("start-tour"));
         }
       } else {

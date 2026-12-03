@@ -206,7 +206,7 @@ export function Terminal() {
           echo,
           {
             kind: "out",
-            text: "nice try. this shell runs least-privilege — like the agents I build. permission denied (and logged).",
+            text: "nice try. this shell runs least-privilege, like the agents I build. permission denied (and logged).",
           },
         ]);
         break;
@@ -345,7 +345,7 @@ export function Terminal() {
               autoComplete="off"
               spellCheck={false}
               disabled={typing !== null}
-              placeholder="type a command — try `help`"
+              placeholder="type a command, or try `help`"
               className="w-full bg-transparent outline-none placeholder:text-text/40"
             />
             <Cursor className="hidden sm:inline-block" />

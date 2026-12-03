@@ -61,11 +61,11 @@ export default function WritingIndex() {
         Building reliable systems
       </h1>
       <p className="mt-3 text-text/70">
-        <a href="/feed.xml" className="text-accent-2 hover:underline">
+        <a href="/feed.xml" className="text-link hover:underline">
           RSS
         </a>
         {" · "}
-        <a href="/feed.json" className="text-accent-2 hover:underline">
+        <a href="/feed.json" className="text-link hover:underline">
           JSON Feed
         </a>
       </p>
@@ -104,7 +104,7 @@ export default function WritingIndex() {
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="text-xl font-bold group-hover:text-accent-2">
+                  <h2 className="text-xl font-bold group-hover:text-link">
                     {p.title}
                   </h2>
                   <span className="font-mono text-xs text-text/45">

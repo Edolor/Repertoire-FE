@@ -15,7 +15,7 @@ export default function NotFound() {
           <span className="h-2.5 w-2.5 rounded-full bg-accent" />
           <span className="h-2.5 w-2.5 rounded-full bg-accent-3" />
           <span className="h-2.5 w-2.5 rounded-full bg-accent-2" />
-          <span className="ml-2 text-xs text-text/50">agent shell — 404</span>
+          <span className="ml-2 text-xs text-text/50">agent shell · 404</span>
         </div>
         <div className="graph-paper space-y-1 p-4">
           <p className="text-text/70">

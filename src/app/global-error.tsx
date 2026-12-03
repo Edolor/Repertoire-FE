@@ -28,7 +28,7 @@ export default function GlobalError({
               <span className="h-2.5 w-2.5 rounded-full bg-accent" />
               <span className="h-2.5 w-2.5 rounded-full bg-accent-3" />
               <span className="h-2.5 w-2.5 rounded-full bg-accent-2" />
-              <span className="ml-2 text-xs text-text/50">agent shell — fatal</span>
+              <span className="ml-2 text-xs text-text/50">agent shell · fatal</span>
             </div>
             <div className="graph-paper space-y-1 p-4">
               <p className="text-text/70">
@@ -61,7 +61,7 @@ export default function GlobalError({
                 {/* Full-document nav on purpose: the router may be the thing
                     that failed, so avoid next/link here. */}
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                <a href="/" className="ml-1 text-accent-2 underline-offset-2 hover:underline">
+                <a href="/" className="ml-1 text-link underline-offset-2 hover:underline">
                   &gt; cd ~ · home
                 </a>
               </div>

@@ -25,7 +25,7 @@ export default function Error({
           <span className="h-2.5 w-2.5 rounded-full bg-accent" />
           <span className="h-2.5 w-2.5 rounded-full bg-accent-3" />
           <span className="h-2.5 w-2.5 rounded-full bg-accent-2" />
-          <span className="ml-2 text-xs text-text/50">agent shell — error</span>
+          <span className="ml-2 text-xs text-text/50">agent shell · error</span>
         </div>
         <div className="graph-paper space-y-1 p-4">
           {stale ? (
@@ -82,7 +82,7 @@ export default function Error({
             )}
             <Link
               href="/"
-              className="ml-1 text-accent-2 underline-offset-2 hover:underline"
+              className="ml-1 text-link underline-offset-2 hover:underline"
             >
               &gt; cd ~ · home
             </Link>

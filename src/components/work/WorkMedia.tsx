@@ -8,6 +8,7 @@ export type WorkMediaItem = {
   alt: string;
   caption?: string;
   poster?: string;
+  fit?: "cover" | "contain";
 };
 
 const isVideo = (src: string) => /\.(webm|mp4)$/.test(src);
@@ -43,7 +44,11 @@ export function WorkMedia({
     return () => io.disconnect();
   }, []);
 
-  const frame = cn("block h-full w-full object-cover object-top", className);
+  const frame = cn(
+    "block h-full w-full",
+    item.fit === "contain" ? "object-contain" : "object-cover object-top",
+    className,
+  );
 
   if (video) {
     return (

@@ -47,7 +47,7 @@ export function WorkGrid({
                 <div
                   className={cn(
                     "overflow-hidden border-b border-divider bg-bg",
-                    large ? "aspect-[16/10]" : "aspect-[16/9]",
+                    "aspect-video",
                   )}
                 >
                   <WorkMedia item={w.cover} />
@@ -60,7 +60,7 @@ export function WorkGrid({
                 </div>
                 <h3
                   className={cn(
-                    "mt-3 font-bold leading-snug transition-colors group-hover:text-accent-2",
+                    "mt-3 font-bold leading-snug transition-colors group-hover:text-link",
                     large ? "text-xl" : "text-lg",
                   )}
                 >
@@ -75,7 +75,7 @@ export function WorkGrid({
                     <Badge key={t}>{t}</Badge>
                   ))}
                 </div>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-5 font-mono text-xs text-accent-2">
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-5 font-mono text-xs text-link">
                   <span className="group-hover:underline">
                     {w.locked ? "read the writeup (NDA-safe)" : "read the writeup"}
                   </span>

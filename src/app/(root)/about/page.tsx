@@ -17,7 +17,7 @@ import {
 } from "@/lib/seo";
 
 const ABOUT_DESCRIPTION =
-  "Aghoghomena Akasukpe, Agentic AI Engineer. Background, experience, education, and honours: agent infrastructure and forward-deployed LLM work at Farpoint, Software Engineer at Cavista, Best Graduating Student (First Class), MSc Computer Science at Ontario Tech, PST 2025, $20K MITACS.";
+  "Aghoghomena Akasukpe, Agentic AI Engineer. Background, experience, education, and honours: agent infrastructure and forward-deployed LLM work at Farpoint, Software Engineer at Cavista, Best Graduating Student (First Class), MSc Computer Science at Ontario Tech, PST 2025, $20K Mitacs BSI award.";
 
 export const metadata: Metadata = {
   title: "About",
@@ -85,13 +85,13 @@ export default async function AboutPage() {
       </div>
 
       <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-mono text-sm">
-        <Link href="/work" className="link-underline text-accent-2">
+        <Link href="/work" className="link-underline text-link">
           Selected work &gt;
         </Link>
-        <Link href="/research" className="link-underline text-accent-2">
+        <Link href="/research" className="link-underline text-link">
           Research &amp; publications &gt;
         </Link>
-        <Link href="/writing" className="link-underline text-accent-2">
+        <Link href="/writing" className="link-underline text-link">
           Writing &gt;
         </Link>
       </div>

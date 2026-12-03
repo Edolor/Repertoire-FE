@@ -103,7 +103,7 @@ export default async function PostPage({
       <div className="mt-10 border-t border-divider pt-6">
         <Link
           href="/#contact"
-          className="font-mono text-sm text-accent-2 hover:underline"
+          className="font-mono text-sm text-link hover:underline"
         >
           &gt; reach out
         </Link>

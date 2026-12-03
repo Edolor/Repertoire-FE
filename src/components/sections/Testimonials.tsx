@@ -37,7 +37,7 @@ export function Testimonials({ className }: { className?: string }) {
                   href={t.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-1.5 inline-block text-xs text-accent-2 hover:underline"
+                  className="mt-1.5 inline-block text-xs text-link hover:underline"
                 >
                   full recommendation on LinkedIn &gt;
                 </a>

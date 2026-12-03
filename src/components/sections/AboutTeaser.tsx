@@ -14,14 +14,14 @@ export function AboutTeaser() {
       eyebrow="About"
       title="Short version"
       intro={
-        <Link href="/about" className="link-underline text-accent-2">
+        <Link href="/about" className="link-underline text-link">
           Full background, experience &amp; honours &gt;
         </Link>
       }
     >
       <div className="grid gap-8 sm:grid-cols-[200px_1fr] sm:gap-10">
         <figure className="max-w-[200px]">
-          <div className="panel border border-divider bg-surface p-1.5 transition-colors hover:border-accent-2">
+          <div className="panel border border-divider bg-surface p-1.5 transition-colors hover:border-link">
             <Image
               src={portrait}
               alt={PERSON.name}

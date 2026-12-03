@@ -13,7 +13,7 @@ const STEPS = [
   { id: "selected-work", say: "act: selected work, NDA-sanitized" },
   { id: "agent-demo", say: "observe: the agent loop I structure" },
   { id: "writing", say: "act: notes on building systems" },
-  { id: "contact", say: "reflect: that's the tour — here's how to reach me" },
+  { id: "contact", say: "reflect: that's the tour. here's how to reach me" },
 ];
 
 export function SelfDrivingTour() {

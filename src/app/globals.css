@@ -14,7 +14,8 @@
     --surface: 229 231 224; /* #E5E7E0 raised surface */
     --divider: 208 209 201; /* #D0D1C9 dashed divider token */
     --accent: 245 78 0; /* #F54E00 warm primary */
-    --accent-2: 29 74 255; /* #1D4AFF electric, links/CTA */
+    --accent-2: 29 74 255; /* #1D4AFF electric, focus rings and code */
+    --link: 184 58 0; /* #B83A00, 5.0:1 on paper */
     --accent-3: 220 147 0; /* #DC9300 tertiary */
     --accent-fg: 255 255 255; /* text on accent blocks */
     --selection: 245 78 0;
@@ -27,6 +28,7 @@
     --divider: 75 75 75; /* #4B4B4B */
     --accent: 245 78 0; /* #F54E00 */
     --accent-2: 29 74 255; /* #1D4AFF */
+    --link: 245 78 0; /* #F54E00, 5.2:1 on #151515 */
     --accent-3: 241 168 44; /* #F1A82C */
     --accent-fg: 255 255 255;
     --selection: 245 78 0;
@@ -303,7 +305,7 @@
     color: rgb(var(--text) / 0.95);
   }
   .prose a {
-    color: rgb(var(--accent-2));
+    color: rgb(var(--link));
     text-decoration: underline;
     text-underline-offset: 2px;
   }
@@ -436,7 +438,7 @@
     color: rgb(var(--text) / 0.55);
   }
   .hljs-link {
-    color: rgb(var(--accent-2));
+    color: rgb(var(--link));
     text-decoration: underline;
   }
   .hljs-emphasis {
@@ -492,7 +494,6 @@
   .hero-word {
     display: inline-block;
     overflow: hidden;
-    margin-right: 0.26em;
     padding: 0.02em 0.04em 0.14em;
     margin-bottom: -0.14em;
     vertical-align: bottom;

@@ -50,6 +50,7 @@ export type WorkMediaItem = {
   alt: string;
   caption?: string;
   poster?: string;
+  fit?: "cover" | "contain";
 };
 
 export const posts = postsJson as Post[];

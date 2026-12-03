@@ -10,8 +10,18 @@ type Item = WorkCardItem & { kind: Kind };
 
 const ORDER: Kind[] = ["agents", "research", "ml", "3d", "product", "earlier"];
 
-/** Filter chips over every published project. Featured items sort first. */
-export function WorkExplorer({ items }: { items: Item[] }) {
+/**
+ * Filter chips over every published project. With `featuredAbove`, the
+ * unfiltered view leaves out the flagships already shown above it; a kind
+ * filter still lists every match.
+ */
+export function WorkExplorer({
+  items,
+  featuredAbove = false,
+}: {
+  items: Item[];
+  featuredAbove?: boolean;
+}) {
   const [kind, setKind] = useState<Kind | "all">("all");
 
   const counts = useMemo(() => {
@@ -20,7 +30,8 @@ export function WorkExplorer({ items }: { items: Item[] }) {
     return c;
   }, [items]);
 
-  const shown = kind === "all" ? items : items.filter((w) => w.kind === kind);
+  const rest = featuredAbove ? items.filter((w) => !w.featured) : items;
+  const shown = kind === "all" ? rest : items.filter((w) => w.kind === kind);
   const chips: (Kind | "all")[] = [
     "all",
     ...ORDER.filter((k) => counts.has(k)),
@@ -35,7 +46,7 @@ export function WorkExplorer({ items }: { items: Item[] }) {
       >
         {chips.map((k) => {
           const active = k === kind;
-          const n = k === "all" ? items.length : counts.get(k);
+          const n = k === "all" ? rest.length : counts.get(k);
           return (
             <button
               key={k}
@@ -49,7 +60,7 @@ export function WorkExplorer({ items }: { items: Item[] }) {
                   : "border-divider text-text/75 hover:border-text/50 hover:text-text",
               )}
             >
-              {k === "all" ? "All" : KIND_LABEL[k]}{" "}
+              {k === "all" ? (featuredAbove ? "Everything else" : "All") : KIND_LABEL[k]}{" "}
               <span className={active ? "text-bg/70" : "text-text/45"}>{n}</span>
             </button>
           );

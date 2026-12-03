@@ -36,4 +36,13 @@ describe("WorkExplorer", () => {
     fireEvent.click(screen.getByRole("button", { name: /All/ }));
     expect(screen.getAllByRole("article")).toHaveLength(3);
   });
+
+  it("leaves flagships out of the unfiltered view when they are shown above", () => {
+    const withFlagship = [{ ...items[0], featured: true }, items[1], items[2]];
+    render(<WorkExplorer items={withFlagship} featuredAbove />);
+    expect(screen.getByRole("button", { name: /Everything else 2/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByText("Agent one")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Agents & MCP 2/ }));
+    expect(screen.getByText("Agent one")).toBeInTheDocument();
+  });
 });

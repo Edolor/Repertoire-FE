@@ -72,7 +72,7 @@ export function ContactForm() {
         ) : (
           <a
             href={`mailto:${PERSON.email}`}
-            className="mt-4 inline-block text-accent-2 hover:underline"
+            className="mt-4 inline-block text-link hover:underline"
           >
             or email me directly &gt;
           </a>
@@ -169,7 +169,7 @@ export function ContactForm() {
         </Button>
         <a
           href={`mailto:${PERSON.email}`}
-          className="font-mono text-sm text-accent-2 hover:underline"
+          className="font-mono text-sm text-link hover:underline"
         >
           or just email me &gt;
         </a>

@@ -116,7 +116,7 @@ export function AgentGraph() {
           viewBox={`0 0 ${W} ${H}`}
           className="h-auto w-full"
           role="img"
-          aria-label="A graph of the agent system primitives — orchestration, tool execution, MCP, runtime, and memory — connected in a loop."
+          aria-label="A graph of the agent system primitives (orchestration, tool execution, MCP, runtime, and memory) connected in a loop."
         >
           {/* edges */}
           {PTS.map((p, i) => {

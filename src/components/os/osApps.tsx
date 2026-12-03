@@ -111,7 +111,7 @@ function WritingApp() {
               className="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between"
             >
               <div className="max-w-2xl">
-                <h3 className="font-bold group-hover:text-accent-2">
+                <h3 className="font-bold group-hover:text-link">
                   {p.title}
                 </h3>
                 <p className="mt-1 text-sm text-text/65">{p.description}</p>

@@ -42,6 +42,8 @@ const media = s.object({
   // Still frame shown before a video loads, and in place of it under
   // prefers-reduced-motion.
   poster: s.string().optional(),
+  // "contain" shows the whole frame (charts, portrait figures); default crops.
+  fit: s.enum(["cover", "contain"]).optional(),
 });
 
 const work = defineCollection({

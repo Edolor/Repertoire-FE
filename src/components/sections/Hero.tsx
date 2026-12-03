@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { Terminal } from "@/components/interactive/Terminal";
 import { AgentGraph } from "@/components/interactive/AgentGraph";
@@ -27,9 +28,12 @@ export function Hero() {
             className="t-display mt-4 text-balance font-bold"
           >
             {words.map((w, i) => (
-              <span key={i} className="hero-word">
-                <span style={{ animationDelay: `${0.12 + i * 0.028}s` }}>{w}</span>
-              </span>
+              <Fragment key={i}>
+                {i > 0 && " "}
+                <span className="hero-word">
+                  <span style={{ animationDelay: `${0.12 + i * 0.028}s` }}>{w}</span>
+                </span>
+              </Fragment>
             ))}
           </h1>
           <p

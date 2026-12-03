@@ -74,10 +74,10 @@ export default function WorkIndex() {
           id="all-work"
           className="font-mono text-xs uppercase tracking-[0.15em] text-text/60"
         >
-          All projects
+          More projects
         </h2>
         <div className="mt-5">
-          <WorkExplorer items={publishedWork} />
+          <WorkExplorer items={publishedWork} featuredAbove />
         </div>
       </section>
 
@@ -85,11 +85,11 @@ export default function WorkIndex() {
       <div className="mt-14 border-t border-divider pt-8 sm:mt-16">
         <p className="max-w-2xl text-pretty text-text/75">
           Building an agent platform or shipping product end to end?{" "}
-          <Link href="/#contact" className="link-underline text-accent-2">
+          <Link href="/#contact" className="link-underline text-link">
             Let&apos;s talk
           </Link>
           , or read the{" "}
-          <Link href="/about" className="link-underline text-accent-2">
+          <Link href="/about" className="link-underline text-link">
             full background
           </Link>
           .

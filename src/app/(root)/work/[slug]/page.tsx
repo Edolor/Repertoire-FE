@@ -123,7 +123,7 @@ export default async function WorkPage({
                   {...(href.startsWith("/")
                     ? {}
                     : { target: "_blank", rel: "noopener noreferrer" })}
-                  className="text-accent-2 hover:underline"
+                  className="text-link hover:underline"
                 >
                   {label} &gt;
                 </a>
@@ -180,7 +180,7 @@ export default async function WorkPage({
       <div className="mt-10 border-t border-divider pt-6">
         <Link
           href="/#contact"
-          className="font-mono text-sm text-accent-2 hover:underline"
+          className="font-mono text-sm text-link hover:underline"
         >
           &gt; talk to me about work like this
         </Link>

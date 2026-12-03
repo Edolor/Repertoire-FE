@@ -26,6 +26,7 @@ const config: Config = {
         divider: withAlpha("--divider"),
         accent: withAlpha("--accent"),
         "accent-2": withAlpha("--accent-2"),
+        link: withAlpha("--link"),
         "accent-3": withAlpha("--accent-3"),
         "accent-fg": withAlpha("--accent-fg"),
       },

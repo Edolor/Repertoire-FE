@@ -19,7 +19,7 @@ export function Footer() {
             <span className="inline-flex items-center gap-1.5">
               <a
                 href={`mailto:${PERSON.email}`}
-                className="link-underline text-accent-2"
+                className="link-underline text-link"
               >
                 {PERSON.email}
               </a>

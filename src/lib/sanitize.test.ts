@@ -86,6 +86,22 @@ describe("sanitizeAbout", () => {
     expect(out.education).toEqual(education);
   });
 
+  it("orders experiences ongoing first, then by end date", () => {
+    const e = (institution: string, start_date: string, end_date?: string) =>
+      ({ institution, start_date, end_date, location: "", about: "" });
+    const about = {
+      experiences: [
+        e("Internship", "2022-01-01", "2022-06-30"),
+        e("Old job", "2021-08-01", "2023-08-31"),
+        e("Current", "2026-01-01"),
+      ],
+    } as unknown as AboutProps;
+
+    const out = sanitizeAbout(about);
+    expect(out.experiences.map((x) => x.institution)).toEqual(["Current", "Old job", "Internship"]);
+    expect(about.experiences[0].institution).toBe("Internship");
+  });
+
   it("does not mutate the original banner objects", () => {
     const award = { banner: "http://cdn/x.png" };
     const about = { awards: [award] } as unknown as AboutProps;

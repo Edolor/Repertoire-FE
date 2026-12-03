@@ -22,7 +22,7 @@ export function ResearchList({ items }: { items: ResearchItem[] }) {
               href={r.href}
               target="_blank"
               rel="noreferrer"
-              className="mt-auto inline-flex items-center gap-1.5 pt-4 font-mono text-xs text-accent-2"
+              className="mt-auto inline-flex items-center gap-1.5 pt-4 font-mono text-xs text-link"
             >
               <span className="group-hover:underline">{r.hrefLabel}</span>
               <span

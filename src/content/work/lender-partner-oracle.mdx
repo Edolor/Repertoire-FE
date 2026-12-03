@@ -14,9 +14,29 @@ role: "Sole engineer"
 stack: ["Python", "FastAPI", "PostgreSQL", "Alembic", "OpenAI API", "Tool calling", "OpenTelemetry", "Docker", "pytest"]
 featured: false
 cover:
-  src: "/media/work/lender-partner-oracle/architecture.svg"
-  alt: "Architecture: drafts and key terms feed a parse, shortlist, judge, verify and redline pipeline; flags go to an assistant and an analyst; a gold set scores judge models"
-  caption: "Code finds candidates and checks evidence. The model judges and drafts. A person decides."
+  src: /media/work/lender-partner-oracle/cover.mp4
+  poster: /media/work/lender-partner-oracle/cover-poster.webp
+  alt: "The app's guided tour: the drafts list with open issue counts, one draft's flagged clause with its quote and redline, the key terms table, and the assistant answering from a loan's own clauses."
+  caption: "The built-in tour over the demo data: four public SEC EDGAR filings, reviewed."
+gallery:
+  - src: /media/work/lender-partner-oracle/architecture.svg
+    alt: "Architecture: drafts and key terms feed a parse, shortlist, judge, verify and redline pipeline; flags go to an assistant and an analyst; a gold set scores judge models"
+    caption: "Code finds candidates and checks evidence. The model judges and drafts. A person decides."
+  - src: /media/work/lender-partner-oracle/workspace.webp
+    alt: "All drafts: four reviewed EDGAR agreements with counterparties, open material and minor issue counts, and review status."
+    caption: "Every draft the team has run through a first review, with what is still open."
+  - src: /media/work/lender-partner-oracle/review.webp
+    alt: "A limited partnership agreement with clause 4.3(c)(ii) flagged: the reason, the quoted wording, a tracked redline in the draft and the panel, the fallback, and 'Quote checked against the draft'."
+    caption: "One flag: why it matters, the exact wording, the redline, the fallback. The quote is verified in code before it is shown."
+  - src: /media/work/lender-partner-oracle/terms.webp
+    alt: "Key terms table: topic, preferred position, fallback, source and whether a miss is material or minor."
+    caption: "The standard positions every draft is checked against. Thresholds are compared in code, not by the model."
+  - src: /media/work/lender-partner-oracle/assistant.webp
+    alt: "The assistant answering 'What does the Tradeport loan say about cross-default?': its search and read steps, an answer citing clause 5.1(c), and one source listed, Clause 5.1."
+    caption: "The assistant shows the steps it took and lists only the clauses it actually read."
+  - src: /media/work/lender-partner-oracle/tour.webp
+    alt: "A guided tour step, 10 of 19, explaining that every issue carries its reason, wording, redline, fallback and precedent."
+    caption: "A 19-step tour walks a first-time user through the workspace, a review, key terms, the assistant and settings."
 ---
 
 A real-estate developer's finance team reviews loan agreements, guaranties and partnership agreements against its own standard positions. I built a tool that does the first review. It checks every clause, down to each sub-paragraph, and each issue comes with the exact wording from the draft, a proposed redline, the fallback position and a precedent. The demo runs on public SEC EDGAR filings behind a passcode, with sample users in different roles.

@@ -14,8 +14,8 @@ describe("Button", () => {
   it("applies the secondary variant classes", () => {
     render(<Button variant="secondary">Go</Button>);
     const btn = screen.getByRole("button", { name: "Go" });
-    expect(btn).toHaveClass("text-accent-2");
-    expect(btn).toHaveClass("border-accent-2");
+    expect(btn).toHaveClass("text-link");
+    expect(btn).toHaveClass("border-link");
     expect(btn).not.toHaveClass("bg-accent");
   });
 

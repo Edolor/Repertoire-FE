@@ -9,7 +9,7 @@ export function ContactSection() {
       id="contact"
       eyebrow="Contact"
       title="Let's talk"
-      intro="Open to full-time systems / platform and full-stack roles, and available for contract. Hiring, or just want to talk shop? Use the form, or reach me directly below."
+      intro="Open to full-time AI engineering roles: agents, LLM evaluation, applied ML. Hiring, or just want to talk shop? Use the form, or reach me directly below."
     >
       <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
         <ContactForm />
@@ -19,7 +19,7 @@ export function ContactSection() {
             <li className="flex items-center gap-2">
               <a
                 href={`mailto:${PERSON.email}`}
-                className="link-underline text-accent-2"
+                className="link-underline text-link"
               >
                 &gt; {PERSON.email}
               </a>

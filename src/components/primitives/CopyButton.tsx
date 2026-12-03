@@ -19,7 +19,7 @@ export function CopyButton({
       playTick();
       showToast(`copied ${label ?? value}`);
     } catch {
-      showToast("copy failed — select and copy manually");
+      showToast("copy failed. select and copy manually");
     }
   };
   return (
@@ -29,7 +29,7 @@ export function CopyButton({
       aria-label={`Copy ${label ?? value}`}
       className={
         className ??
-        "border border-divider px-2 py-1 font-mono text-[11px] uppercase tracking-widest text-text/60 transition-colors hover:border-accent hover:text-accent focus-visible:border-accent-2 focus-visible:outline-none"
+        "border border-divider px-2 py-1 font-mono text-[11px] uppercase tracking-widest text-text/60 transition-colors hover:border-accent hover:text-accent focus-visible:border-link focus-visible:outline-none"
       }
     >
       copy

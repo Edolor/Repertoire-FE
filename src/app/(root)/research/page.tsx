@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { graph, abs, breadcrumbNode, SITE_URL } from "@/lib/seo";
 
 const RESEARCH_DESCRIPTION =
-  "Research & publications by Aghoghomena Akasukpe: a peer-reviewed paper at PST 2025 (IEEE Xplore) and a $20,000 MITACS research award funding agentic-coding infrastructure (MCP) — external evidence the engineering holds up under scrutiny.";
+  "Research & publications by Aghoghomena Akasukpe: a peer-reviewed paper at PST 2025 (IEEE Xplore) and a $20K Mitacs BSI award for agentic AI work: external evidence the engineering holds up under scrutiny.";
 
 // Posts that expand on the research (cross-link, not duplicated content).
 const RELATED_POSTS = publishedPosts
@@ -58,7 +58,7 @@ export default function ResearchPage() {
       <PageHeader
         eyebrow="Research & publications"
         title="External evidence, in plain language"
-        intro="Peer review and competitive funding are external evidence the work holds up under scrutiny by people paid to find holes in it — the same bar I hold my engineering to."
+        intro="Peer review and competitive funding are external evidence the work holds up under scrutiny by people whose job is to find holes in it. I hold my engineering to the same bar."
       />
 
       <section aria-labelledby="publications" className="mt-10 sm:mt-12">
@@ -85,7 +85,7 @@ export default function ResearchPage() {
         </ul>
         <p className="mt-6 text-pretty text-text/75">
           The full timeline lives on the{" "}
-          <Link href="/about" className="link-underline text-accent-2">
+          <Link href="/about" className="link-underline text-link">
             about page
           </Link>
           .
@@ -104,7 +104,7 @@ export default function ResearchPage() {
                   href={p.permalink}
                   className="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between"
                 >
-                  <span className="font-medium text-text/85 group-hover:text-accent-2">
+                  <span className="font-medium text-text/85 group-hover:text-link">
                     {p.title}
                   </span>
                   <span className="shrink-0 font-mono text-xs text-text/55 sm:pl-6">
