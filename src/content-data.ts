@@ -33,8 +33,23 @@ export type Work = {
   outcome: string;
   locked: boolean;
   draft: boolean;
+  kind: "agents" | "research" | "ml" | "product" | "3d" | "earlier";
+  year: number;
+  role?: string;
+  stack: string[];
+  featured: boolean;
+  cover?: WorkMediaItem;
+  gallery: WorkMediaItem[];
+  links: { github?: string; live?: string; paper?: string; article?: string };
   body: string;
   permalink: string;
+};
+
+export type WorkMediaItem = {
+  src: string;
+  alt: string;
+  caption?: string;
+  poster?: string;
 };
 
 export const posts = postsJson as Post[];

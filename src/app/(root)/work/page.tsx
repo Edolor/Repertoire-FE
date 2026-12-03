@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { publishedWork } from "@/lib/content";
 import { WorkGrid } from "@/components/work/WorkGrid";
+import { WorkExplorer } from "@/components/work/WorkExplorer";
 import { PageHeader } from "@/components/primitives/PageHeader";
 import { JsonLd } from "@/components/JsonLd";
 import { graph, abs, breadcrumbNode, SITE_URL } from "@/lib/seo";
 import { PERSON } from "@/content/site";
 
 const WORK_DESCRIPTION =
-  "Selected engineering work by Aghoghomena Akasukpe: agent infrastructure for Fabric (Farpoint), the healthcare claims backend at Cavista, a school-management platform for 100,000+ users, and more — each with the context, the constraint, the decisions, and the outcome, sanitized where under NDA.";
+  "AI agents, LLM evaluation and ML research by Aghoghomena Akasukpe: MCP tool calling, a five-framework agent benchmark, an agentic video editor, LLM auditors under prompt injection, and earlier product work. Client work is described without client names.";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -45,21 +46,39 @@ const workLd = graph(
 );
 
 export default function WorkIndex() {
+  const featured = publishedWork.filter((w) => w.featured);
   return (
     <div className="mx-auto w-full max-w-content px-5 pb-16 pt-6 sm:px-8 sm:pb-24 sm:pt-10">
       <JsonLd data={workLd} />
 
       <PageHeader
-        eyebrow="Selected work"
+        eyebrow="Work"
         title="What I've built"
-        intro="Engineering writeups across systems, full-stack product, and backend work — the context, the constraint, the decisions, and what I'd do differently. Sanitized where under NDA."
+        intro="AI agents, LLM evaluation, ML research, and the product work before it. Each writeup covers the problem, what I built, the decisions, and what I'd change. Client work is described without client names."
       />
 
-      <section aria-labelledby="all-work" className="mt-10 sm:mt-12">
-        <h2 id="all-work" className="sr-only">
-          All work
+      <section aria-labelledby="flagships" className="mt-10 sm:mt-12">
+        <h2
+          id="flagships"
+          className="font-mono text-xs uppercase tracking-[0.15em] text-text/60"
+        >
+          Flagship projects
         </h2>
-        <WorkGrid items={publishedWork} />
+        <div className="mt-5">
+          <WorkGrid items={featured} large />
+        </div>
+      </section>
+
+      <section aria-labelledby="all-work" className="mt-16 sm:mt-20">
+        <h2
+          id="all-work"
+          className="font-mono text-xs uppercase tracking-[0.15em] text-text/60"
+        >
+          All projects
+        </h2>
+        <div className="mt-5">
+          <WorkExplorer items={publishedWork} />
+        </div>
       </section>
 
       {/* Contact CTA */}

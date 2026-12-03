@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { work } from "#content";
 import { Badge } from "@/components/ui/Badge";
+import { WorkMedia } from "@/components/work/WorkMedia";
+import { KIND_LABEL } from "@/components/work/WorkGrid";
 import { JsonLd } from "@/components/JsonLd";
 import { graph, articleNode, breadcrumbNode } from "@/lib/seo";
 
@@ -47,6 +49,15 @@ export default async function WorkPage({
   const w = work.find((x) => x.slug === slug && !x.draft);
   if (!w) notFound();
 
+  const links = (
+    [
+      ["Article", w.links.article],
+      ["Paper", w.links.paper],
+      ["Code", w.links.github],
+      ["Live", w.links.live],
+    ] satisfies [string, string | undefined][]
+  ).filter((l): l is [string, string] => Boolean(l[1]));
+
   const ld = graph(
     articleNode({
       section: "Case study",
@@ -58,7 +69,7 @@ export default async function WorkPage({
     }),
     breadcrumbNode([
       { name: "Home", path: "/" },
-      { name: "Selected work", path: "/#selected-work" },
+      { name: "Work", path: "/work" },
       { name: w.title, path: w.permalink },
     ]),
   );
@@ -67,13 +78,13 @@ export default async function WorkPage({
     <article className="mx-auto w-full max-w-3xl px-5 pb-8 pt-6 sm:px-8 sm:pb-12 sm:pt-10">
       <JsonLd data={ld} />
       <Link
-        href="/#selected-work"
+        href="/work"
         className="font-mono text-xs text-text/55 hover:text-text"
       >
-        &lt; selected work
+        &lt; all work
       </Link>
-      <p className="mt-6 font-mono text-[11px] uppercase tracking-widest text-text/45">
-        {w.client}
+      <p className="mt-6 font-mono text-[11px] uppercase tracking-widest text-text/55">
+        {KIND_LABEL[w.kind]} · {w.client} · {w.year}
       </p>
       <h1 className="mt-2 text-balance text-3xl font-bold leading-tight sm:text-4xl">
         {w.title}
@@ -88,10 +99,82 @@ export default async function WorkPage({
         {w.outcome}
       </p>
 
+      <dl className="mt-8 grid gap-x-8 gap-y-4 border-y border-divider py-5 font-mono text-xs sm:grid-cols-3">
+        {w.role && (
+          <div>
+            <dt className="uppercase tracking-widest text-text/50">Role</dt>
+            <dd className="mt-1 text-text/85">{w.role}</dd>
+          </div>
+        )}
+        {w.stack.length > 0 && (
+          <div className="sm:col-span-2">
+            <dt className="uppercase tracking-widest text-text/50">Stack</dt>
+            <dd className="mt-1 text-text/85">{w.stack.join(" · ")}</dd>
+          </div>
+        )}
+        {links.length > 0 && (
+          <div className="sm:col-span-3">
+            <dt className="uppercase tracking-widest text-text/50">Links</dt>
+            <dd className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+              {links.map(([label, href]) => (
+                <a
+                  key={label}
+                  href={href}
+                  {...(href.startsWith("/")
+                    ? {}
+                    : { target: "_blank", rel: "noopener noreferrer" })}
+                  className="text-accent-2 hover:underline"
+                >
+                  {label} &gt;
+                </a>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      {w.cover && (
+        <figure className="mt-10 sm:-mx-16">
+          <div className="overflow-hidden border border-divider bg-bg">
+            <WorkMedia item={w.cover} eager className="h-auto object-contain" />
+          </div>
+          {w.cover.caption && (
+            <figcaption className="mt-2 text-sm text-text/60">
+              {w.cover.caption}
+            </figcaption>
+          )}
+        </figure>
+      )}
+
       <div
         className="prose mt-10"
         dangerouslySetInnerHTML={{ __html: w.body }}
       />
+
+      {w.gallery.length > 0 && (
+        <section aria-labelledby="gallery" className="mt-12 sm:-mx-16">
+          <h2
+            id="gallery"
+            className="font-mono text-xs uppercase tracking-[0.15em] text-text/60"
+          >
+            Screens
+          </h2>
+          <div className="mt-4 grid gap-6 sm:grid-cols-2">
+            {w.gallery.map((m) => (
+              <figure key={m.src}>
+                <div className="overflow-hidden border border-divider bg-bg">
+                  <WorkMedia item={m} className="h-auto object-contain" />
+                </div>
+                {m.caption && (
+                  <figcaption className="mt-2 text-sm text-text/60">
+                    {m.caption}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
 
       <div className="mt-10 border-t border-divider pt-6">

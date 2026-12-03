@@ -36,8 +36,8 @@ describe("WorkGrid", () => {
     ]);
   });
 
-  it("renders the title, summary, and outcome text for each item", () => {
-    render(<WorkGrid items={items} />);
+  it("renders the title, summary, and outcome text for each item in large mode", () => {
+    render(<WorkGrid items={items} large />);
     for (const w of items) {
       expect(screen.getByText(w.title)).toBeInTheDocument();
       expect(screen.getByText(w.summary)).toBeInTheDocument();
@@ -52,8 +52,34 @@ describe("WorkGrid", () => {
     }
   });
 
-  it("shows the NDA label only for the locked item", () => {
+  it("leaves the outcome off compact cards", () => {
     render(<WorkGrid items={items} />);
-    expect(screen.getAllByText("details under NDA")).toHaveLength(1);
+    expect(screen.queryByText(items[0].outcome)).not.toBeInTheDocument();
+  });
+
+  it("marks only the locked item's link as NDA-safe", () => {
+    render(<WorkGrid items={items} />);
+    expect(screen.getAllByText("read the writeup (NDA-safe)")).toHaveLength(1);
+  });
+
+  it("renders a video cover as a muted loop with its poster", () => {
+    const { container } = render(
+      <WorkGrid
+        items={[
+          {
+            ...items[0],
+            cover: {
+              src: "/media/work/ledger/demo.mp4",
+              alt: "The ledger dashboard settling a batch",
+              poster: "/media/work/ledger/poster.webp",
+            },
+          },
+        ]}
+      />,
+    );
+    const video = container.querySelector("video");
+    expect(video).not.toBeNull();
+    expect(video!.muted).toBe(true);
+    expect(video!.getAttribute("poster")).toBe("/media/work/ledger/poster.webp");
   });
 });

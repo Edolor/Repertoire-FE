@@ -35,6 +35,15 @@ const posts = defineCollection({
     .transform((d) => ({ ...d, permalink: `/writing/${d.slug}` })),
 });
 
+const media = s.object({
+  src: s.string().regex(/^\/media\/work\/[a-z0-9-]+\/[\w.-]+\.(webp|png|jpg|avif|svg|webm|mp4)$/),
+  alt: s.string().min(8).max(240),
+  caption: s.string().max(240).optional(),
+  // Still frame shown before a video loads, and in place of it under
+  // prefers-reduced-motion.
+  poster: s.string().optional(),
+});
+
 const work = defineCollection({
   name: "Work",
   pattern: "work/**/*.mdx",
@@ -50,6 +59,25 @@ const work = defineCollection({
       outcome: s.string(),
       locked: s.boolean().default(false),
       draft: s.boolean().default(false),
+      // Filter facet on /work. One per project; tags carry the detail.
+      kind: s.enum(["agents", "research", "ml", "product", "3d", "earlier"]),
+      year: s.number().int().min(2018).max(2030),
+      role: s.string().max(80).optional(),
+      stack: s.array(s.string()).default([]),
+      // Flagships get the large card with cover media on /work and home.
+      featured: s.boolean().default(false),
+      // Same-origin only (CSP img-src/media-src 'self'): files live under
+      // public/media/work/<slug>/. A .webm/.mp4 src renders as a muted loop.
+      cover: media.optional(),
+      gallery: s.array(media).default([]),
+      links: s
+        .object({
+          github: s.string().url().optional(),
+          live: s.string().url().optional(),
+          paper: s.string().url().optional(),
+          article: s.string().optional(),
+        })
+        .default({}),
       body: s.markdown(),
     })
     .transform((d) => ({ ...d, permalink: `/work/${d.slug}` })),

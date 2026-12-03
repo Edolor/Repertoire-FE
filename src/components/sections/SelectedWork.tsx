@@ -5,16 +5,16 @@ import { WorkGrid } from "@/components/work/WorkGrid";
 
 export function SelectedWork() {
   const all = publishedWork;
-  const featured = all.slice(0, 2);
+  const featured = all.filter((w) => w.featured).slice(0, 4);
 
   return (
     <Section
       id="selected-work"
       eyebrow="Selected work"
-      title="Featured work"
-      intro="A couple of representative builds. Each writeup: the context, the constraint, the decisions, and what I would do differently — sanitized where under NDA."
+      title="AI work I've shipped"
+      intro="Agents, evaluation, and research, each with screens, the decisions behind it, and what I would change. Client work is described without client names."
     >
-      <WorkGrid items={featured} />
+      <WorkGrid items={featured} large />
       <div className="mt-8">
         <Link
           href="/work"
