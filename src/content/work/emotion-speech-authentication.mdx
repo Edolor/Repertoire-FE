@@ -1,0 +1,20 @@
+---
+title: "Speech authentication that refuses a frightened speaker"
+slug: emotion-speech-authentication
+order: 43
+client: "Solo project"
+summary: "A neural network that recognises emotion in speech, used as a gate in front of a spoken passphrase check: if the speaker sounds afraid, access is refused."
+tags: ["machine-learning", "audio", "security"]
+outcome: "An emotion classifier trained on more than 7,000 labelled audio clips, wired into a passphrase check that only runs when the detected emotion is not fear."
+locked: false
+draft: false
+kind: earlier
+year: 2022
+role: "Data scientist"
+stack: ["Python", "Keras", "scikit-learn", "pandas", "NumPy"]
+featured: false
+---
+
+The idea was a duress check. Someone forced to log in under threat may sound afraid, so the system should notice before it checks the password. I trained a Keras neural network to classify emotion from speech on more than 7,000 audio clips, each labelled with an emotion.
+
+Authentication runs in two steps. The model classifies the speaker's emotion first. Only if the result is not fear does the system compare the spoken keyword with the saved passphrase and grant access.

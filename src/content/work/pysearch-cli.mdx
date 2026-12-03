@@ -1,0 +1,22 @@
+---
+title: "Pysearch: package search for the command line"
+slug: pysearch-cli
+order: 46
+client: "Joint project"
+summary: "A command-line replacement for pip search that scrapes pypi.org and lists matching packages in the terminal."
+tags: ["python", "cli"]
+outcome: "A small CLI, installed by a Bash script that puts it on the PATH, that finds PyPI packages without opening a browser."
+locked: false
+draft: false
+kind: earlier
+year: 2021
+role: "Co-developer"
+stack: ["Python", "Beautiful Soup", "urllib", "Bash"]
+featured: false
+links:
+  github: https://github.com/Edolor/pysearch
+---
+
+`pip search` stopped working, and we wanted package search back in the terminal. Pysearch scrapes pypi.org with urllib and Beautiful Soup and prints the matching packages.
+
+A Bash installer edits `.bashrc` so the command works from any directory. I co-built it with a collaborator.

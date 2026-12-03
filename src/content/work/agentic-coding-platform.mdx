@@ -1,50 +1,62 @@
 ---
-title: "Agent infrastructure for Fabric, an agentic coding IDE"
+title: "Agent infrastructure for an AI coding desktop app"
 slug: agentic-coding-platform
-order: 1
-client: "Farpoint Technologies (Fabric)"
-summary: "Fabric is an agentic AI coding IDE that plans first and codes second. I architect the infrastructure underneath: how agents invoke tools, hold context, and act on large, multi-file codebases."
+order: 3
+client: "AI coding desktop app (current role)"
+summary: "An agentic desktop app where a model plans, calls tools and edits real projects. I build the layer it acts through: the MCP client, connectors and their proxy, the agent worker, installable apps and the Office-file skills."
 tags: ["agent-systems", "mcp", "platform"]
-outcome: "Agents work on real repositories through structured tool calls, persistent context, and distributed analysis, not brittle one-file text edits. Metrics under NDA."
+outcome: "The agent reaches MCP servers, third-party accounts, installed apps and Office files through typed tool calls with permission checks. Product metrics stay private."
 locked: true
+draft: false
+kind: agents
+year: 2026
+role: "Agent infrastructure engineer"
+stack: ["TypeScript", "Electron", "React", "Node.js", "MCP (official TypeScript SDK)", "OAuth 2.1 with PKCE", "Vitest", "Python"]
+featured: true
+cover:
+  src: "/media/work/agentic-coding-platform/apps-runtime.webp"
+  alt: "An installed app open inside the desktop agent: a release checklist on the left and the app's own assistant panel on the right"
+  caption: "An installed app running inside the agent's window. The app ships its own MCP server, so the agent can work it from chat."
+gallery:
+  - src: "/media/work/agentic-coding-platform/mcp-tool-search.webp"
+    alt: "A chat turn where the agent uses tool_search to list which connected MCP tools can send email, without calling any of them"
+    caption: "Deferred tool discovery: the model searches the MCP tool catalogue instead of carrying every schema in its prompt."
 ---
 
 ## Context
 
-Current work at Farpoint on **Fabric** (codewithfabric.com): a sovereign,
-agentic AI coding IDE that plans first and codes second. My focus is the
-agent infrastructure, the layer that lets the model invoke tools, hold
-context across steps, and act reliably on large codebases.
+I work on an agentic desktop app for software teams. A model plans the work, then acts on the user's projects through tools. The codebase has many authors. My part is the agent infrastructure: how the model reaches tools and accounts, how those calls run, and the UI that shows what the agent is doing. Everything below is work I wrote and merged.
 
-## Problem and constraint
+## The problem
 
-Text-only agents edit code the way a person pastes into a single file: no
-real model of the project, no durable context, no coordination across files.
-That breaks down on large, multi-file work and on SQL that has to stay
-correct. The job was to give the agent structured, observable access to the
-codebase and tools without every call becoming an unbounded side effect.
+An agent is only as useful as the tools it can reach, and every new tool is a new way to fail. MCP servers crash, drop connections and expire tokens. Third-party accounts need consent before the model touches them. A tool that hangs or returns a wall of JSON stalls the whole turn. The user also needs to see what the agent is about to do before it does something that can't be undone.
 
-## Approach and key decisions
+## What I built
 
-- Architected **Model Context Protocol (MCP)** infrastructure for structured
-  tool invocation and multi-step agent orchestration, so capabilities are
-  explicit, typed tool calls rather than free-form text.
-- Built **tool-abstraction and execution layers** for secure LLM-to-system
-  interactions, with the boundary observable: a call that cannot proceed
-  becomes a structured signal the agent can reason about.
-- Implemented **context-lifecycle and memory pipelines** for long-running
-  autonomous workflows, so the working context stays relevant over many steps.
-- Designed **distributed processing pipelines** for large-scale codebase
-  analysis and transformation, plus iterative reasoning loops for autonomous
-  code improvement beyond traditional code completion.
+**MCP client.** I built the client that connects the app to MCP servers over stdio, Streamable HTTP and SSE. It handles OAuth 2.1 with PKCE, roots for workspace boundaries, resources in the @-mention menu, and prompts as slash commands. A health monitor pings each server and reconnects stale transports. My first version spoke JSON-RPC by hand. Later I moved it onto the official MCP TypeScript SDK, which removed most of that code. I also added `tool_search`, so the model discovers tools on demand instead of loading every schema up front.
 
-## Outcome (sanitized)
+**Connectors and the connector proxy.** Connectors give the agent the user's accounts: mail, calendar, drive, issue trackers. I wrote the proxy service that serves each connector as its own MCP endpoint and relays streaming traffic to the vendor. The proxy pins tool arguments the model should not choose, fills defaults like the user's time zone, and trims bulky fields so results stay readable inline. When an account is missing or expired, the model gets a tool error that names the fix and tells it to stop and ask the user. It never sees a raw vendor error it might retry forever. On the desktop side I wrote the connectors service and the settings pages, including a consent walkthrough per provider and a preview of what a write will do before it runs.
 
-Agents operate on real repositories through structured tool calls, persistent
-context, and distributed analysis instead of one-file text patches. Concrete
-metrics are under NDA; happy to walk through specifics in an interview.
+**The agent worker.** Model calls and tool execution run in a separate worker process. I wrote much of its tool layer and LLM adapters: a proxy that carries MCP calls between the main process and the worker, a classifier for transient provider errors with jittered retry, and a recovery ladder for context overflow. Every tool call also carries a short statement of intent, which the UI shows as a live status line.
 
-## What I'd do differently
+**Apps.** I built the runtime for installable apps. An app is a small local web app plus its own MCP server, packaged as one file. The host supervises the app's server with a restart policy and health checks, hot-reloads apps during development, and asks for consent before an app gets network access. An app can declare scheduled routines that the agent runs for it.
 
-Invest in the observability stream even earlier. The decisions that mattered
-most only became obvious once each step of the loop was inspectable.
+**Office and PDF skills.** I wrote the bundled skills that let the agent read, create and edit Word, Excel and PowerPoint files, and read tables and forms out of PDFs. Each skill ships its own scripts, so the agent runs tested code instead of writing a parser from scratch on every request.
+
+**Chat and thinking UI.** I rebuilt how a turn reads while it runs. One live phase line replaced the old indicators. Goal cards fold into a "Worked for" summary when the turn ends. Long thinking shows elapsed time and a token count, and a short provider outage shows a retry card with a countdown.
+
+## How it works / key decisions
+
+- **Tools fail in words the model can act on.** A missing connection, an expired token or a refused write comes back as a structured tool error with the next step in it. The error also tells the model not to retry or try another route until the user says the problem is fixed.
+- **Risky calls wait for a person.** MCP tool calls go through a two-phase prepare and permission step, and the policy follows the chat's permission mode. Unattended routines get their own permission type, so a scheduled run never sits on a prompt nobody will see.
+- **Discovery is lazy.** With many servers connected, sending every tool schema on every turn wastes context. `tool_search` lets the model find the few tools it needs.
+- **Use the protocol's own SDK.** Replacing a hand-rolled JSON-RPC layer with the official SDK meant transports, pagination and spec changes stopped being my code to maintain.
+- **Tests sit beside each layer.** The MCP client, connectors, proxy, apps and skills each carry Vitest suites, and the Office skills have their own test folder.
+
+## Results
+
+All of the work above is merged into the product and ships to users. Usage and benchmark figures belong to the company, so I keep them for interviews.
+
+## What I'd do next
+
+I would let each connector declare its argument pinning and result trimming as config, so a new connector needs no proxy code. I would also run the Office-skill evaluation in CI, so a model or prompt change has to pass it before release.

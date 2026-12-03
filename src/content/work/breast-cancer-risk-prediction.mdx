@@ -1,0 +1,22 @@
+---
+title: "Breast cancer risk prediction with classical models"
+slug: breast-cancer-risk-prediction
+order: 42
+client: "Joint project"
+summary: "A comparison of logistic regression, a decision tree and a random forest for predicting malignant versus benign tumours on a public Kaggle dataset."
+tags: ["machine-learning", "python"]
+outcome: "The random forest scored best, at 96.491% accuracy on the held-out test split."
+locked: false
+draft: false
+kind: earlier
+year: 2022
+role: "Data scientist"
+stack: ["Python", "Jupyter", "scikit-learn", "pandas", "NumPy", "Matplotlib"]
+featured: false
+links:
+  github: https://github.com/Edolor/Breast-Cancer-Risk-Prediction
+---
+
+We trained three models on a breast cancer dataset from Kaggle and compared them on the same test split. The random forest came out ahead of logistic regression and the single decision tree, at 96.491% accuracy.
+
+Looking back, accuracy on one split was the wrong headline for a medical question. Today I would report recall on the malignant class, use cross-validation, and check whether the predicted probabilities are calibrated.

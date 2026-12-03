@@ -1,0 +1,27 @@
+---
+title: "An online store with a content-based recommender"
+slug: ecommerce-recommender
+order: 41
+client: "Joint project"
+summary: "A Django and React store that shows similar products on every product page, using TF-IDF vectors and cosine similarity. I built the backend."
+tags: ["django", "recommender", "python"]
+outcome: "A deployed store whose product pages list related items, with the recommender trained once and cached at startup."
+locked: false
+draft: false
+kind: earlier
+year: 2023
+role: "Backend developer"
+stack: ["Django", "Django REST Framework", "React", "scikit-learn", "pandas", "NumPy"]
+featured: false
+cover:
+  src: /media/work/ecommerce-recommender/product-detail.webp
+  alt: "Product detail page of the demo store showing a phone, its price in naira, a description panel and an add-to-cart button."
+links:
+  github: https://github.com/Edolor/E-commerce-Recommendation-System
+  live: https://bazaar-henna.vercel.app
+  article: /writing/content-based-recommendation-django
+---
+
+When a shopper opens a product, the page lists others like it. The recommender turns each product's text into TF-IDF vectors with scikit-learn and ranks the rest of the catalogue by cosine similarity. The model is fitted once and cached with pickle when the app starts, so a product page does not pay for training.
+
+I was the backend developer on a team of two, writing the Django REST Framework API and the recommendation endpoint the React front end calls. The linked article walks through the recommender step by step.

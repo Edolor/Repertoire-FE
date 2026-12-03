@@ -1,41 +1,24 @@
 ---
-title: "Semantic memory for long-horizon agent sessions"
+title: "Conversation memory for a coding agent"
 slug: semantic-memory
-order: 4
-client: "Independent exploration"
-summary: "A prototype exploring how an agent can keep its working context small over long sessions by querying a memory layer, instead of relying on an ever-bigger window."
+order: 13
+client: "AI coding desktop app (current role)"
+summary: "Search over the user's past agent sessions, exposed to the agent as a tool it calls when the user refers back to earlier work. I designed a hybrid lexical and vector pipeline, measured it, and shipped the part that held up."
 tags: ["agent-systems", "semantic-memory", "context-engineering"]
-outcome: "A design where memory is a tool the agent calls deliberately (query, write, forget), keeping retrieval from derailing the plan. A personal exploration, not a delivered product."
+outcome: "The agent searches past sessions on demand through a local BM25 index with a recency and workspace rerank. The vector tier was designed and benchmarked, then held back for reliability."
+locked: true
+draft: false
+kind: agents
+year: 2026
+role: "Designed and built the memory search"
+stack: ["TypeScript", "Node.js", "SQLite FTS5", "BM25", "fastembed", "all-MiniLM-L6-v2", "Electron"]
+featured: false
 ---
 
-## Context
+A coding agent forgets last week's work the moment a new chat starts. I built conversation memory for the desktop agent: a search over the user's own past sessions, indexed locally on their machine.
 
-A personal exploration of a familiar agent problem: quality decays as a
-session grows because relevant facts get buried, not lost. This is my own
-prototype and thinking, not delivered client work.
+The first version injected a memory block into the prompt on every turn, whether the turn needed it or not. I changed the design so memory is a tool the agent calls when the user refers back to earlier work. Its results are data the agent weighs, not instructions. A second command opens any hit in full so the agent can read the surrounding turns.
 
-## Problem and constraint
+I designed a hybrid retriever: BM25 over a full-text index plus all-MiniLM-L6-v2 sentence embeddings, fused with reciprocal rank fusion, falling back to lexical search when no vector index exists. I benchmarked lexical, semantic and hybrid retrieval against each other on a labelled query set. The vector tier retrieved better on long-tail queries, but its model install and index build were not reliable across platforms, so I removed it and shipped lexical search with timer-driven indexing and retries when the index is locked.
 
-A bigger context window just delays the cliff and costs more. The goal was a
-memory the agent treats as a tool it can query, write to, and forget from,
-so the working context stays small and relevant over long, multi-step tasks.
-
-## Approach and key decisions
-
-- Made memory a retrieval-backed tool the agent calls deliberately, with
-  explicit write and forget steps, rather than an ever-growing flat context.
-- Kept retrieval from derailing the plan: memory returns are data the agent
-  weighs, not instructions it follows.
-- Treated what to remember and when to forget as the real design surface;
-  that, not the embedding store, is where the behavior lives.
-
-## What I explored
-
-Where a deliberate remember/forget policy holds up better than a flat,
-ever-growing context on long, multi-step tasks, and where it doesn't. The
-interesting part is the policy, not the vector store.
-
-## What I'd do differently
-
-Instrument memory hit/miss against task outcomes from the start, so the
-remember/forget policy is tuned on evidence rather than intuition.
+The rerank does most of the work. Hits collapse to one per session, sessions whose files are gone are dropped, and anything far below the top score is cut. The score blends normalised BM25 with a recency decay over 30 days and a bonus for the current workspace. The benchmark figures stay with the company.
