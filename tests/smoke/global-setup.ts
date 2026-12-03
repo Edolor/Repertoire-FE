@@ -22,7 +22,7 @@ async function globalSetup(config: FullConfig) {
     "/research",
     "/about",
     "/writing",
-    "/writing/agent-reliability-is-a-systems-problem",
+    "/writing/pst2025-industry-summit",
     "/work/agentic-coding-platform",
     "/feed.xml",
     "/feed.json",
