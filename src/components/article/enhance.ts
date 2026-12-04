@@ -71,6 +71,24 @@ export function enhanceArticle(
     cleanups.push(() => el.removeEventListener(type, fn));
   };
 
+  // One polite live region per article: copy results reach screen readers.
+  let live: HTMLElement | null = null;
+  const announce = (message: string) => {
+    if (!live) {
+      live = document.createElement("p");
+      live.className = "sr-only";
+      live.setAttribute("role", "status");
+      live.setAttribute("aria-live", "polite");
+      root.appendChild(live);
+      const made = live;
+      cleanups.push(() => made.remove());
+    }
+    // Cleared first, so the same message twice is still read out.
+    live.textContent = "";
+    const at = live;
+    window.setTimeout(() => (at.textContent = message), 50);
+  };
+
   root.querySelectorAll<HTMLImageElement>(".prose figure:not(.chart) img").forEach((img) => {
     img.classList.add("zoomable");
     img.loading = "lazy";
@@ -83,17 +101,23 @@ export function enhanceArticle(
     const code = fig.querySelector("pre code") as HTMLElement | null;
     if (!btn || !code) return;
     const label = btn.querySelector(".code-copy-label");
+    // "Copy app.ts": the button's name carries the state while it shows.
+    const name = btn.getAttribute("aria-label");
+    const file = name?.replace(/^Copy\s*/, "") ?? "";
     let timer = 0;
-    const set = (text: string, cls?: string) => {
+    const set = (text: string, cls?: string, spoken?: string) => {
       btn.classList.remove("is-copied", "is-error");
       if (cls) btn.classList.add(cls);
       if (label) label.textContent = text;
+      if (name) btn.setAttribute("aria-label", spoken ?? name);
     };
     btn.hidden = false;
     on(btn, "click", async () => {
       const ok = await copyText(code.innerText);
       window.clearTimeout(timer);
-      set(ok ? "Copied" : "Failed", ok ? "is-copied" : "is-error");
+      if (ok) set("Copied", "is-copied", `Copied ${file}`.trim());
+      else set("Failed", "is-error", file ? `Copy failed: ${file}` : "Copy failed");
+      announce(ok ? "Copied" : "Copy failed");
       timer = window.setTimeout(() => set("Copy"), RESET_MS);
     });
     cleanups.push(() => window.clearTimeout(timer));
@@ -108,6 +132,7 @@ export function enhanceArticle(
       const id = decodeURIComponent(a.hash.slice(1));
       const url = `${location.origin}${permalink ?? location.pathname}#${id}`;
       void copyText(url).then((ok) => {
+        announce(ok ? "Link copied" : "Could not copy the link");
         if (!ok) return;
         a.classList.add("is-copied");
         window.clearTimeout(timer);

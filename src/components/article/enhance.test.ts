@@ -50,6 +50,32 @@ describe("enhanceArticle", () => {
     expect(btn).toHaveClass("is-error");
   });
 
+  it("announces each copy result politely and names it on the button", async () => {
+    const codeFig = codeFigure.replace('class="code-copy" hidden', 'class="code-copy" hidden aria-label="Copy a.ts"');
+    const write = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText: write } });
+    const root = mount(codeFig + '<div class="hd"><h2 id="results">Results</h2><a class="hd-anchor" href="#results">#</a></div>');
+    root.querySelector("h2")!.scrollIntoView = () => {};
+    enhanceArticle(root, { onZoom: () => {} });
+    const status = () => root.querySelector('[role="status"][aria-live="polite"]');
+    const btn = root.querySelector<HTMLButtonElement>(".code-copy")!;
+
+    btn.click();
+    await vi.waitFor(() => expect(status()).toHaveTextContent("Copied"));
+    expect(btn).toHaveAccessibleName("Copied a.ts");
+
+    root.querySelector(".hd-anchor")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(status()).toHaveTextContent("Link copied"));
+
+    write.mockRejectedValue(new Error("no"));
+    document.execCommand = vi.fn(() => false);
+    btn.click();
+    await vi.waitFor(() => expect(status()).toHaveTextContent("Copy failed"));
+    expect(btn).toHaveAccessibleName("Copy failed: a.ts");
+    root.querySelector(".hd-anchor")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(status()).toHaveTextContent("Could not copy the link"));
+  });
+
   it("opens figure images in the zoom view, but not chart art", () => {
     const onZoom = vi.fn();
     const root = mount(
