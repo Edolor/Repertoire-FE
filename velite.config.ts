@@ -1,6 +1,7 @@
 import { defineConfig, defineCollection, s } from "velite";
 import rehypeHighlight from "rehype-highlight";
 import { markerKeys } from "./src/lib/inline-media";
+import { wrapTables } from "./src/lib/tables";
 
 // Build-time, Zod-validated content. No remote/runtime MDX: every post and
 // case study is compiled and type-checked at build, then imported as data.
@@ -33,7 +34,7 @@ const posts = defineCollection({
       metadata: s.metadata(), // reading time + word count
       excerpt: s.excerpt(),
     })
-    .transform((d) => ({ ...d, permalink: `/writing/${d.slug}` })),
+    .transform((d) => ({ ...d, body: wrapTables(d.body), permalink: `/writing/${d.slug}` })),
 });
 
 // A case-study file: an image or a muted loop under public/media/work/<slug>/,
@@ -109,7 +110,7 @@ const work = defineCollection({
         .default({}),
       body: s.markdown(),
     })
-    .transform((d) => ({ ...d, permalink: `/work/${d.slug}` })),
+    .transform((d) => ({ ...d, body: wrapTables(d.body), permalink: `/work/${d.slug}` })),
 });
 
 export default defineConfig({

@@ -346,6 +346,37 @@
     color: rgb(var(--text) / 0.7);
     font-style: italic;
   }
+  /* Tables: ruled cells with even padding. The wrapper (added at build time
+     by wrapTables) scrolls a wide table sideways on small screens. */
+  .prose .table-wrap {
+    margin: 1.6em 0;
+    overflow-x: auto;
+  }
+  .prose .table-wrap:focus-visible {
+    outline: 2px solid rgb(var(--link));
+    outline-offset: 2px;
+  }
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .prose th,
+  .prose td {
+    border: 1px solid rgb(var(--divider));
+    padding: 0.6rem 0.9rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose thead th {
+    background: rgb(var(--surface));
+    color: rgb(var(--text) / 0.95);
+    font-weight: 600;
+  }
+  .prose td code {
+    white-space: nowrap;
+  }
   /* Cloned long-form posts: image-and-code heavy. */
   .prose figure {
     margin: 1.6em 0;
