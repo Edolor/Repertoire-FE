@@ -40,6 +40,8 @@ const RESET_MS = 1800;
  *  - figure images open in a zoom view and load lazily
  *  - each code header's Copy button appears and copies its block
  *  - each heading's "#" copies the section's link and goes there
+ *  - other links within the article (references, notes) glide there and
+ *    land where a rail jump does
  *  - charts below the fold draw in once when they come into view
  *  - a table that scrolls sideways fades at the edge it can scroll to
  * `permalink` is the article's own path, for when it is shown somewhere
@@ -101,6 +103,20 @@ export function enhanceArticle(
       scrollToId(id);
     });
     cleanups.push(() => window.clearTimeout(timer));
+  });
+
+  // In-text links to a place in the article take the rail's path rather
+  // than the page-wide smooth scroll, so every jump lands in the same spot.
+  root.querySelectorAll<HTMLAnchorElement>('.prose a[href^="#"]:not(.hd-anchor)').forEach((a) => {
+    on(a, "click", (e) => {
+      const ev = e as MouseEvent;
+      if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      const id = decodeURIComponent(a.hash.slice(1));
+      const target = document.getElementById(id);
+      if (!target || !root.contains(target)) return;
+      e.preventDefault();
+      scrollToId(id);
+    });
   });
 
   // A table wider than its column fades at the edge it can still scroll to.

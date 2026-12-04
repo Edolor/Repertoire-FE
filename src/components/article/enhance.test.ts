@@ -102,6 +102,26 @@ describe("enhanceArticle", () => {
     expect(write).not.toHaveBeenCalled();
   });
 
+  it("sends an in-text link to a reference the same way as a rail jump", () => {
+    const root = mount('<p>Shown before<sup><a href="#ref-2">2</a></sup>.</p><ol><li id="ref-2">The source.</li></ol>');
+    const ref = root.querySelector<HTMLElement>("#ref-2")!;
+    const into = vi.fn();
+    ref.scrollIntoView = into;
+    enhanceArticle(root, { onZoom: () => {} });
+    const a = root.querySelector("sup a")!;
+    // Handled here, so the page-wide smooth-scroll handler (offset -72) leaves it.
+    expect(a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))).toBe(false);
+    expect(into).toHaveBeenCalledWith(expect.objectContaining({ block: "start" }));
+    expect(window.location.hash).toBe("#ref-2");
+    expect(ref).toHaveFocus();
+  });
+
+  it("leaves a link to something outside the article to the browser", () => {
+    const root = mount('<p><a href="#contact">Contact</a></p>');
+    enhanceArticle(root, { onZoom: () => {} });
+    expect(root.querySelector("a")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))).toBe(true);
+  });
+
   it("fades a wide table at the edge it can still scroll to", () => {
     const root = mount('<div class="table-wrap"><table></table></div>');
     const wrap = root.querySelector<HTMLElement>(".table-wrap")!;

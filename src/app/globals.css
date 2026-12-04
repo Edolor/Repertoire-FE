@@ -988,10 +988,10 @@
       line-height: 26px;
     }
   }
-  .prose h2,
-  .prose h3,
-  .prose figure[id] {
-    /* With the page's 80px scroll-padding: lands 112px down. */
+  .prose [id] {
+    /* With the page's 80px scroll-padding: lands 112px down, clear of the
+       header and the chapter bar, for headings, figures, notes and
+       references alike. */
     scroll-margin-top: 32px;
   }
   .prose h4 {
