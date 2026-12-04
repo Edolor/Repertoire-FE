@@ -13,6 +13,7 @@ import { el, isBlank, isEl, text, type Element } from "./hast";
 import { icon } from "./icons";
 
 const MARKER = /^\s*\[!(NOTE|CAVEAT|WARNING)\][ \t]*([^\n]*)\n?/i;
+const ANY_MARKER = /^\s*\[!([A-Za-z]+)\]/;
 export const MAX_CALLOUTS = 2;
 
 type Kind = "note" | "caveat";
@@ -25,8 +26,16 @@ export function rehypeCallouts() {
       const p = node.children.find((c): c is Element => isEl(c, "p"));
       if (!p) return;
       const head = p.children[0];
-      const m = head?.type === "text" ? MARKER.exec(head.value) : null;
-      if (head?.type !== "text" || !m) return;
+      if (head?.type !== "text") return;
+      const m = MARKER.exec(head.value);
+      if (!m) {
+        // Any other alert type would ship as a quote with the marker in it.
+        const other = ANY_MARKER.exec(head.value);
+        if (other) {
+          throw new Error(`Unknown callout [!${other[1]}]: use [!NOTE], [!CAVEAT] or [!WARNING].`);
+        }
+        return;
+      }
 
       const kind: Kind = m[1].toUpperCase() === "NOTE" ? "note" : "caveat";
       const label = m[2].trim() || (kind === "note" ? "Note" : "Caveat");

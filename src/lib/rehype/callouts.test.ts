@@ -44,6 +44,15 @@ describe("rehypeCallouts", () => {
     expect(out.querySelector("aside")).toBeNull();
   });
 
+  it("stops the build on an alert type it does not know", () => {
+    expect(() => run(quote("[!TIP]"), rehypeCallouts)).toThrow(
+      "Unknown callout [!TIP]: use [!NOTE], [!CAVEAT] or [!WARNING].",
+    );
+    expect(() => run(quote("[!important] Read this"), rehypeCallouts)).toThrow(/Unknown callout \[!important\]/);
+    // Brackets later in a quote are only text.
+    expect(() => run(quote("As the docs say, [!TIP] marks a tip."), rehypeCallouts)).not.toThrow();
+  });
+
   it("allows two callouts in one piece", () => {
     const two = [quote("[!NOTE]"), quote("[!CAVEAT]")].join("\n");
     expect(dom(run(two, rehypeCallouts)).querySelectorAll("aside.callout")).toHaveLength(2);
