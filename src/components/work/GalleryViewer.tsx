@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { cn } from "@/lib/cn";
 import { isLivePage, isVideo } from "@/lib/inline-media";
 import { WorkMedia, type WorkMediaItem } from "./WorkMedia";
+import { InlineCode, plainCaption } from "@/components/article/InlineCode";
 
 /** The small picture for a thumbnail button: a clip or live page shows its poster. */
 export const thumbOf = (m: WorkMediaItem) =>
@@ -14,8 +15,8 @@ export const thumbOf = (m: WorkMediaItem) =>
  *
  * Unlike the carousels in the body, it never moves on by itself: the reader
  * steps through with the arrow buttons, the thumbnails or the arrow keys.
- * Every slide sits in the same grid cell, so the stage keeps the height of
- * the tallest screen and the page does not jump between slides.
+ * The frame takes the shape of the screen on show, so there is no empty band
+ * under a short one; the others wait behind it, faded out.
  */
 export function GalleryViewer({
   items,
@@ -48,7 +49,7 @@ export function GalleryViewer({
       onKeyDown={onKeyDown}
     >
       <div className="relative">
-        <div className="grid overflow-hidden border-y border-divider bg-bg md:border">
+        <div className="relative overflow-hidden border-y border-divider bg-bg md:border">
           {items.map((m, i) => {
             const on = i === index;
             return (
@@ -59,8 +60,8 @@ export function GalleryViewer({
                 aria-label={`${i + 1} of ${n}`}
                 aria-hidden={!on || undefined}
                 className={cn(
-                  "col-start-1 row-start-1 flex items-center justify-center transition-opacity duration-500 motion-reduce:transition-none",
-                  on ? "opacity-100" : "invisible opacity-0",
+                  "flex items-center justify-center transition-opacity duration-500 motion-reduce:transition-none",
+                  on ? "relative opacity-100" : "invisible absolute inset-x-0 top-0 opacity-0",
                 )}
               >
                 <WorkMedia
@@ -105,25 +106,23 @@ export function GalleryViewer({
             {index + 1}/{n}
           </span>
         )}
-        {current.caption ?? current.alt}
+        <InlineCode text={current.caption ?? current.alt} />
       </p>
 
       {n > 1 && (
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 max-md:px-5">
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-2 max-md:px-5">
           {items.map((m, i) => {
             const thumb = thumbOf(m);
             return (
               <button
                 key={m.src}
                 type="button"
-                aria-label={`Screen ${i + 1}: ${m.caption ?? m.alt}`}
+                aria-label={`Screen ${i + 1}: ${plainCaption(m.caption ?? m.alt)}`}
                 aria-current={i === index ? "true" : undefined}
                 onClick={() => go(i)}
                 className={cn(
-                  "h-14 w-24 shrink-0 overflow-hidden border bg-bg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link motion-reduce:transition-none",
-                  i === index
-                    ? "border-text/70"
-                    : "border-divider opacity-70 hover:opacity-100",
+                  "h-14 w-24 shrink-0 overflow-hidden border-b-2 bg-bg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link motion-reduce:transition-none",
+                  i === index ? "border-text" : "border-transparent hover:border-divider",
                 )}
               >
                 {thumb ? (

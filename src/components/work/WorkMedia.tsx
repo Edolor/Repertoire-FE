@@ -172,7 +172,7 @@ export function WorkMedia({
           type="button"
           aria-label={`Full screen: ${item.alt}`}
           onClick={() => ref.current && openFullscreen(ref.current)}
-          className="absolute right-2 top-2 border border-divider bg-bg px-2 py-1 font-mono text-xs text-text/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link sm:hidden"
+          className="block w-full px-3 py-2 text-right font-mono text-xs text-text/70 underline decoration-divider underline-offset-4 hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link sm:hidden"
         >
           Full screen
         </button>
