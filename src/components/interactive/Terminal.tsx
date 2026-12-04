@@ -252,7 +252,7 @@ export function Terminal() {
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="group/ctl flex h-5 w-5 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-2"
+      className="group/ctl flex h-5 w-5 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
     >
       <span className={cn("flex h-2.5 w-2.5 items-center justify-center rounded-full", color)}>
         <span
@@ -356,7 +356,7 @@ export function Terminal() {
                 key={c}
                 type="button"
                 onClick={() => run(c)}
-                className={`border border-divider px-2 py-1 text-xs text-text/70 transition-colors hover:bg-bg hover:text-text focus-visible:border-accent-2 focus-visible:outline-none${
+                className={`border border-divider px-2 py-1 text-xs text-text/70 transition-colors hover:bg-bg hover:text-text focus-visible:border-link focus-visible:outline-none${
                   c === "research" || c === "contact" ? " hidden sm:inline-flex" : ""
                 }`}
               >

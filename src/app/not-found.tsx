@@ -27,7 +27,7 @@ export default function NotFound() {
           <div className="pt-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 border border-accent bg-accent px-3 py-1.5 text-accent-fg transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-2"
+              className="inline-flex items-center gap-2 border border-accent bg-accent px-3 py-1.5 text-accent-fg transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
             >
               <span aria-hidden>&gt;</span> cd ~{" "}
               <span className="opacity-80">· back home</span>

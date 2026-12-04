@@ -58,7 +58,7 @@ export default function Error({
               <button
                 type="button"
                 onClick={hardReload}
-                className="border border-accent bg-accent px-3 py-1.5 text-accent-fg transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-2"
+                className="border border-accent bg-accent px-3 py-1.5 text-accent-fg transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
               >
                 Reload latest
               </button>
@@ -67,14 +67,14 @@ export default function Error({
                 <button
                   type="button"
                   onClick={() => reset()}
-                  className="border border-accent bg-accent px-3 py-1.5 text-accent-fg transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-2"
+                  className="border border-accent bg-accent px-3 py-1.5 text-accent-fg transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
                 >
                   Try again
                 </button>
                 <button
                   type="button"
                   onClick={hardReload}
-                  className="border border-divider px-3 py-1.5 text-text/70 transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-2"
+                  className="border border-divider px-3 py-1.5 text-text/70 transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
                 >
                   Reload
                 </button>

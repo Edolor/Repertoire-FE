@@ -18,7 +18,7 @@ export function SelectedWork() {
       <div className="mt-8">
         <Link
           href="/work"
-          className="group inline-flex items-center gap-1.5 border border-divider px-4 py-2.5 font-mono text-sm text-text/80 transition-colors hover:border-accent hover:text-accent focus-visible:border-accent-2 focus-visible:outline-none"
+          className="group inline-flex items-center gap-1.5 border border-divider px-4 py-2.5 font-mono text-sm text-text/80 transition-colors hover:border-accent hover:text-accent focus-visible:border-link focus-visible:outline-none"
         >
           See all work
           <span className="text-text/45 group-hover:text-accent">
