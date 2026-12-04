@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { isLivePage, isVideo } from "@/lib/inline-media";
 import { isNarrowScreen, prefersReducedMotion } from "@/lib/media";
@@ -67,6 +67,11 @@ export function WorkMedia({
   onFullscreen?: (on: boolean) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  // Reduced motion: clips never start on their own, so give the reader the
+  // player's own controls to start one when they choose. Read after mount so
+  // the server and first client render match.
+  const [manual, setManual] = useState(false);
+  useEffect(() => setManual(prefersReducedMotion()), []);
 
   useEffect(() => {
     const el = ref.current;
@@ -146,6 +151,7 @@ export function WorkMedia({
         muted
         loop={loop}
         playsInline
+        controls={manual}
         preload="none"
         aria-label={item.alt}
         onEnded={onEnded ? (e) => onEnded(e.currentTarget) : undefined}

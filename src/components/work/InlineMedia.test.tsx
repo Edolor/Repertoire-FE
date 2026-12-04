@@ -177,3 +177,29 @@ describe("InlineMedia full screen", () => {
     }
   });
 });
+
+describe("InlineMedia under reduced motion", () => {
+  function stubMotion(reduce: boolean) {
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: reduce && q === "(prefers-reduced-motion: reduce)",
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    window.matchMedia = globalThis.matchMedia;
+  }
+
+  it("never starts a clip but gives the reader controls to start it", () => {
+    stubMotion(true);
+    render(<InlineMedia media={{ items: [clip] }} />);
+    expect(video().controls).toBe(true);
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+  });
+
+  it("plays on its own without controls when motion is fine", () => {
+    stubMotion(false);
+    render(<InlineMedia media={{ items: [clip] }} />);
+    expect(video().controls).toBe(false);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
+  });
+});
