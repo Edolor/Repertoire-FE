@@ -47,6 +47,12 @@ function shownNote(id: string): HTMLElement | null {
   return float instanceof HTMLElement && float.classList.contains("mnote-float") ? float : inline;
 }
 
+export type Zoom = { src: string; alt: string; tone: "shot" | "diagram" };
+
+// White-ground diagrams; the dark theme flips these rather than dimming them
+// (the same selectors as the html.dark rules in globals.css).
+const DIAGRAM = '.diagram, .prose figure img[src*="/fig-"], .prose figure img[src$="/bench.webp"]';
+
 /**
  * Wires up compiled article HTML (src/lib/rehype), all additive so the piece
  * reads the same if this never runs:
@@ -61,12 +67,6 @@ function shownNote(id: string): HTMLElement | null {
  * else (the desktop reader window); it defaults to the current page.
  * Returns a cleanup function.
  */
-export type Zoom = { src: string; alt: string; tone: "shot" | "diagram" };
-
-// White-ground diagrams; the dark theme flips these rather than dimming them
-// (the same selectors as the html.dark rules in globals.css).
-const DIAGRAM = '.diagram, .prose figure img[src*="/fig-"], .prose figure img[src$="/bench.webp"]';
-
 export function enhanceArticle(
   root: HTMLElement,
   { onZoom, permalink }: { onZoom: (img: Zoom) => void; permalink?: string },
