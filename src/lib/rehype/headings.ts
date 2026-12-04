@@ -6,9 +6,27 @@
 import type { Root } from "hast";
 import { el, isEl, slugify, text, textOf, walk } from "./hast";
 
+/**
+ * Ids the page around an article already uses: the skip-link target, the
+ * case-study Screens heading, the rail's figure list, the theme icon's mask,
+ * and the hashes that open a window in the desktop (OS) mode.
+ */
+export const RESERVED_IDS = [
+  "main",
+  "gallery",
+  "rail-figures",
+  "theme-moon",
+  "about",
+  "selected-work",
+  "writing",
+  "research",
+  "agent-demo",
+  "contact",
+];
+
 export function rehypeHeadings() {
   return (tree: Root) => {
-    const used = new Set<string>();
+    const used = new Set<string>(RESERVED_IDS);
     // Ids already in the body (references, figures) must not be reused.
     walk(tree, (n) => {
       if (typeof n.properties?.id === "string") used.add(n.properties.id);

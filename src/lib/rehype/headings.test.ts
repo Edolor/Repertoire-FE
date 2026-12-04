@@ -22,6 +22,20 @@ describe("rehypeHeadings", () => {
     expect([...out.querySelectorAll("h2")].map((h) => h.id)).toEqual(["results-2", "results-3"]);
   });
 
+  it("never takes an id the page around the article already uses", () => {
+    const titles = ["Main", "Gallery", "Rail figures", "About", "Contact", "Writing", "Selected work"];
+    const out = dom(run(titles.map((t) => `<h2>${t}</h2>`).join(""), rehypeHeadings));
+    expect([...out.querySelectorAll("h2")].map((h) => h.id)).toEqual([
+      "main-2",
+      "gallery-2",
+      "rail-figures-2",
+      "about-2",
+      "contact-2",
+      "writing-2",
+      "selected-work-2",
+    ]);
+  });
+
   it("keeps an id the author set and never hands it to another heading", () => {
     const out = dom(run('<h2 id="custom">Title</h2><h3>Custom</h3>', rehypeHeadings));
     expect(out.querySelector("h2")!.id).toBe("custom");
