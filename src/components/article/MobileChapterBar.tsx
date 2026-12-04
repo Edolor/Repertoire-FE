@@ -36,7 +36,9 @@ export function MobileChapterBar({ sections }: { sections: Section[] }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
-        button.current?.focus();
+        // The bar sticks inside the page's scroll padding, so a plain focus()
+        // counts it as covered and scrolls the page up to "reveal" it.
+        button.current?.focus({ preventScroll: true });
       }
     };
     const onDown = (e: PointerEvent) => {
@@ -78,7 +80,13 @@ export function MobileChapterBar({ sections }: { sections: Section[] }) {
         className={cn("chapter-bar-button", current && "has-current")}
         aria-expanded={open}
         aria-controls={sheetId}
-        onClick={() => setOpen((o) => !o)}
+        // A press would focus the button the browser's way, which scrolls the
+        // page (see Escape above); it takes focus here instead, in place.
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => {
+          button.current?.focus({ preventScroll: true });
+          setOpen((o) => !o);
+        }}
       >
         <span className="chapter-bar-num">{current ? pad2(index + 1) : "00"}</span>
         <span className="chapter-bar-title">{current ? current.title : "On this page"}</span>

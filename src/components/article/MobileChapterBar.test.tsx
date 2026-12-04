@@ -54,6 +54,21 @@ describe("MobileChapterBar", () => {
     expect(toggle()).toHaveFocus();
   });
 
+  it("moves focus to its button without scrolling the page, on a press and on Escape", () => {
+    render(<MobileChapterBar sections={sections} />);
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    // The browser's own focus on press is held back; the click focuses in place.
+    expect(fireEvent.mouseDown(toggle())).toBe(false);
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-expanded", "true");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(toggle()).toHaveFocus();
+    fireEvent.click(toggle());
+    fireEvent.click(toggle());
+    expect(focus.mock.calls.length).toBeGreaterThan(0);
+    for (const [opts] of focus.mock.calls) expect(opts).toEqual({ preventScroll: true });
+  });
+
   it("closes on a pointer press outside, not inside", () => {
     render(<MobileChapterBar sections={sections} />);
     fireEvent.click(toggle());
