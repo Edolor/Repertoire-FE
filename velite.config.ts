@@ -172,10 +172,6 @@ function introGaps(w: {
   ).filter((v, i, a) => a.indexOf(v) === i);
 }
 
-// Cards written before the check existed. Each is reported on every build
-// until its page states the figures; a new card cannot join this list.
-const INTRO_PENDING = new Set(["agentic-coding-platform"]);
-
 export default defineConfig({
   root: "src/content",
   output: {
@@ -217,9 +213,9 @@ export default defineConfig({
       }
       const gaps = introGaps(w);
       if (gaps.length) {
-        const msg = `${w.slug}: the cover card states ${gaps.map((g) => `"${g}"`).join(", ")}, which the page never does`;
-        if (!INTRO_PENDING.has(w.slug)) throw new Error(msg);
-        console.warn(`[intro] ${msg} (pending a copy pass)`);
+        throw new Error(
+          `${w.slug}: the cover card states ${gaps.map((g) => `"${g}"`).join(", ")}, which the page never does`,
+        );
       }
       const used = markerKeys(w.body);
       const declared = Object.keys(w.inline);

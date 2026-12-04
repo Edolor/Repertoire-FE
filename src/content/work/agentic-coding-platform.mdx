@@ -129,64 +129,75 @@ gallery:
     caption: "Tool search: the agent finds the few tools it needs instead of loading all of them."
 ---
 
-## Context
+I built 8 of the capabilities the agent has in an AI coding desktop app for software teams. You describe the work in chat, and the agent plans it, then acts on your projects and accounts. All of it is merged into the product and ships to users.
 
-I work on an AI coding desktop app for software teams. You describe the work in chat, and an agent plans it and then acts on your projects and accounts. The codebase has many authors. Everything on this page is a feature I built and merged. The clips are screen recordings from a development build, sped up through the waiting.
+The codebase has many authors, and this page covers only the features I built and merged. Each section below is one capability, with a clip of it working.
 
-## Connect tools, then find the right one from chat
+> [!CAVEAT] What this page leaves out
+> Usage figures belong to the company, so I keep them for interviews. The clips are screen recordings from a development build, sped up through the waiting.
 
-The agent works through MCP servers and the accounts you connect: mail, calendar, drive, issue trackers. Before it writes to an account, it shows what the write will do. Ask whether your servers are healthy and it checks each one and tells you. With many tools connected, it does not load all of them on every turn. Ask what can send an email and it searches the list, names the matches and calls nothing.
+## It finds the right tool from chat
 
-When an account is missing or its sign-in has expired, the agent says which one and how to fix it, then stops and waits for you instead of retrying.
+The agent works through MCP servers and the accounts you connect, such as mail, calendar, drive and issue trackers. Before it writes to an account, it shows what the write will do. With many tools connected, it does not load all of them on every turn.
+
+Under all of this sits the MCP client I built, covered by 1,200+ tests. It connects over 3 transports (stdio, Streamable HTTP and SSE) and signs in with OAuth 2.1 and PKCE.
+
+When an account is missing or its sign-in has expired, the agent says which one and how to fix it. Then it stops and waits for you instead of retrying.
+
+The clips show two requests. Ask whether your servers are healthy and it checks each one and tells you. Ask what can send an email and it searches the list, names the matches and calls nothing.
 
 [[media:tools]]
 
 ## It asks before it acts
 
-When a task has open choices, the agent asks them all at once in a small stepper: one multiple-choice question per step, with back and next. Your answers go straight back into the same turn. Risky tool calls wait for your approval, and that rule follows the permission mode you picked for the chat.
+Risky tool calls wait for your approval, and that rule follows the permission mode you picked for the chat. When a task has open choices, the agent asks them all at once in a small stepper, with one multiple-choice question per step. Your answers go straight back into the same turn.
 
 [[media:questions]]
 
-## Watch it work
+## One status line shows what it is doing
 
-The agent states its goal, then works step by step. One live status line says what it is doing right now, such as "Reading package scripts". When the turn ends, the steps fold into a short "Worked for 23s" summary with the result underneath. Long thinking shows how long it has run and how many tokens it has used, and a short provider outage shows a retry card with a countdown.
+The agent states its goal, then works step by step. One live status line says what it is doing right now, such as "Reading package scripts".[^status] When the turn ends, the steps fold into a short "Worked for 23s" summary with the result underneath.
+
+[^status]: Long thinking shows how long it has run and how many tokens it has used. A short provider outage shows a retry card with a countdown.
 
 [[media:status]]
 
-## Agents on a schedule
+## Scheduled routines wait for your OK
 
-Ask for a routine in plain words, like "draft release notes every Friday at 16:00". The agent sets it up, checks the details with you and asks you to approve the schedule. Nothing is scheduled without your OK. A routine runs as its own agent. You can also run it now and read the result in the chat. Unattended runs have their own permission rules, so a scheduled run never sits on a prompt nobody will see.
+Ask for a routine in plain words, like "draft release notes every Friday at 16:00". The agent sets it up, checks the details with you and asks you to approve the schedule. Nothing is scheduled without your OK.
+
+A routine runs as its own agent. Unattended runs have their own permission rules, so a scheduled run never sits on a prompt nobody will see. You can also run a routine now and read the result in the chat, as the second clip shows.
 
 [[media:routines]]
 
-## A browser of its own
+## It has a browser of its own
 
 The agent can open a page in a built-in browser beside the chat, read it, click through and tell you what it found. The clip at the top of this page is one of those runs.
 
-## Office and PDF files
+## It reads and writes Office and PDF files
 
 Bundled skills let the agent read, create and edit Word, Excel and PowerPoint files, and pull tables and forms out of PDFs. Ask for a one-page PDF about a repo and it loads the PDF skill, drafts the page, checks the layout and saves the file. Ask which skill can make a slide deck and it finds it without running it.
 
 [[media:skills]]
 
-## Memory across chats
+## It remembers projects and past chats
 
 Tell the agent a rule for a project, like "a release needs a green CI run on main", and it saves it to that project's memory. A brand-new chat in the same project already knows it.
 
-It can also search your past conversations. Ask where a decision was made and it finds the chat, gives you the answer and names the chat it came from. The search runs on your machine, and the agent calls it only when you refer back to earlier work. What it finds is treated as notes to weigh, not as instructions.
+It can also search your past conversations. The search runs on your machine, and the agent calls it only when you refer back to earlier work. It treats what it finds as notes to weigh, never as instructions. Ask where a decision was made and it finds the chat, gives you the answer and names the chat it came from.
 
 [[media:memory]]
 
-## Apps that run inside the app
+## Apps it builds run inside the app
 
-Ask the agent to build a small tool, a release checklist for example, and it writes the page and the app's own tools, tests it in its browser and packs it as one file. You install that file yourself, after the app says in plain words what it may do and reach. It then opens inside the desktop app. You can work it by hand or from chat: ask for a new step and the checklist updates. Apps can send you notifications, and an update that wants a new permission asks for it first.
+Ask the agent to build a small tool, a release checklist for example. It writes the page and the app's own tools, tests it in its browser and packs it as one file.
+
+You install that file yourself, after the app says in plain words what it may do and reach. It then opens inside the desktop app. An update that wants a new permission asks for it first.
+
+The clips follow one checklist from chat to install and back. You can work it by hand or from chat: ask for a new step and the checklist updates. Apps can also send you notifications.
 
 [[media:apps]]
 
-## Results
-
-All of the work above is merged into the product and ships to users. Usage figures belong to the company, so I keep them for interviews.
-
-## What I'd do next
+## Next: test Office files on every release
 
 I would run the Office-file evaluation on every release, so a model or prompt change has to pass it before it ships.
