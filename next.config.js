@@ -48,11 +48,19 @@ const nextConfig = {
       "school-management-platform",
       "voice-intake-agent",
     ];
-    return retired.map((slug) => ({
-      source: `/work/${slug}`,
-      destination: "/work",
-      permanent: false,
-    }));
+    return [
+      ...retired.map((slug) => ({
+        source: `/work/${slug}`,
+        destination: "/work",
+        permanent: false,
+      })),
+      // Folded into the coding-app case study.
+      {
+        source: "/work/semantic-memory",
+        destination: "/work/agentic-coding-platform",
+        permanent: false,
+      },
+    ];
   },
   async headers() {
     // Dev mode (React Refresh / HMR) evaluates modules via eval(), which

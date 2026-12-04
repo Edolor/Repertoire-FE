@@ -3,9 +3,9 @@ title: "Agent infrastructure for an AI coding desktop app"
 slug: agentic-coding-platform
 order: 3
 client: "AI coding desktop app (current role)"
-summary: "An agentic desktop app where a model plans, calls tools and edits real projects. I build the layer it acts through: the MCP client, connectors and their proxy, the agent worker, installable apps and the Office-file skills."
+summary: "A desktop app where you describe the work in chat and an agent does it on your projects. I built much of what that agent can reach and do: tools and accounts, scheduled runs, a browser, Office files, memory and installable apps."
 tags: ["agent-systems", "mcp", "platform"]
-outcome: "The agent reaches MCP servers, third-party accounts, installed apps and Office files through typed tool calls with permission checks. Product metrics stay private."
+outcome: "The agent connects to your tools and accounts, asks before risky steps, runs on a schedule, uses a browser, works with Office and PDF files, remembers each project and runs installed apps. All of it is merged and shipping. Product metrics stay private."
 locked: true
 draft: false
 kind: agents
@@ -14,49 +14,168 @@ role: "Agent infrastructure engineer"
 stack: ["TypeScript", "Electron", "React", "Node.js", "MCP (official TypeScript SDK)", "OAuth 2.1 with PKCE", "Vitest", "Python"]
 featured: true
 cover:
-  src: "/media/work/agentic-coding-platform/apps-runtime.webp"
-  alt: "An installed app open inside the desktop agent: a release checklist on the left and the app's own assistant panel on the right"
-  caption: "An installed app running inside the agent's window. The app ships its own MCP server, so the agent can work it from chat."
+  src: "/media/work/agentic-coding-platform/browser-lookup.mp4"
+  poster: "/media/work/agentic-coding-platform/browser-lookup.webp"
+  aspect: "320/201"
+  alt: "The agent is asked to look something up on iana.org. It opens the site in its own browser beside the chat, clicks Domain Names, then answers in one line."
+  caption: "Asked to look something up, the agent opens the page in its own browser, clicks through and answers in one line. Recorded from a development build and sped up."
+inline:
+  tools:
+    caption: "Connected tools, checked and searched from chat."
+    items:
+      - src: "/media/work/agentic-coding-platform/servers-check.mp4"
+        poster: "/media/work/agentic-coding-platform/servers-check.webp"
+        aspect: "320/201"
+        alt: "A chat where the user asks the agent to check their MCP servers. It replies that the one configured server is ready with 106 tools and nothing needs fixing."
+        caption: "Ask whether your servers are healthy. It checks each one and answers in a few lines."
+      - src: "/media/work/agentic-coding-platform/tool-search.mp4"
+        poster: "/media/work/agentic-coding-platform/tool-search.webp"
+        aspect: "320/201"
+        alt: "The user asks which connected tools could send an email. The agent lists five mail tools by name and notes that it called none of them."
+        caption: "Ask what can send an email. It searches the tool list, names the matches and calls nothing."
+  questions:
+    items:
+      - src: "/media/work/agentic-coding-platform/question-stepper.mp4"
+        poster: "/media/work/agentic-coding-platform/question-stepper.webp"
+        aspect: "320/201"
+        alt: "The agent shows three multiple-choice questions in one card, one per step. The user picks a package, a branch and whether to run tests, then submits, and the agent confirms the answers."
+        caption: "Three questions, one card. The answers go straight back into the same turn."
+  status:
+    items:
+      - src: "/media/work/agentic-coding-platform/live-status.mp4"
+        poster: "/media/work/agentic-coding-platform/live-status.webp"
+        aspect: "320/201"
+        alt: "The agent is asked to add a CONTRIBUTING guide. It states its plan, works through labelled steps under one live status line, then folds them into a short summary with the result."
+        caption: "A goal, one live status line while it works, and a short summary when it is done."
+  routines:
+    caption: "A routine is set up in chat and runs as its own agent."
+    items:
+      - src: "/media/work/agentic-coding-platform/schedule-routine.mp4"
+        poster: "/media/work/agentic-coding-platform/schedule-routine.webp"
+        aspect: "320/201"
+        alt: "The user asks for release notes to be drafted every Friday at 16:00. The agent asks where the notes should go, asks for approval of the schedule, and confirms the routine once approved."
+        caption: "Ask for release notes every Friday. It asks where the notes should go, then waits for your OK before anything is scheduled."
+      - src: "/media/work/agentic-coding-platform/routine-result.mp4"
+        poster: "/media/work/agentic-coding-platform/routine-result.webp"
+        aspect: "320/201"
+        alt: "The user asks to run the Friday routine now. The agent starts it, waits for the run to finish and reports the result in two lines."
+        caption: "Run it now and the result comes back to the chat."
+  skills:
+    caption: "Office and PDF skills, used from chat."
+    items:
+      - src: "/media/work/agentic-coding-platform/pdf-skill.mp4"
+        poster: "/media/work/agentic-coding-platform/pdf-skill.webp"
+        aspect: "320/201"
+        alt: "The user asks for a one-page PDF overview of a repository. The agent loads its PDF skill, reads the repo, checks the layout and saves the file, which opens in a viewer beside the chat."
+        caption: "Ask for a one-page PDF about a repo. It loads the PDF skill, drafts the page, checks the layout and saves the file."
+      - src: "/media/work/agentic-coding-platform/skill-search.mp4"
+        poster: "/media/work/agentic-coding-platform/skill-search.webp"
+        aspect: "320/201"
+        alt: "The user asks which installed skill can make a slide deck. The agent names the PowerPoint skill and what it does, without running it."
+        caption: "Ask which skill can make a slide deck. It finds the right one without running it."
+  memory:
+    caption: "Memory per project, and search across past chats."
+    items:
+      - src: "/media/work/agentic-coding-platform/project-memory.mp4"
+        poster: "/media/work/agentic-coding-platform/project-memory.webp"
+        aspect: "320/201"
+        alt: "The user tells the agent a release rule and it saves it to project memory. In a new chat the user asks what a release needs, and the agent answers with that rule."
+        caption: "Tell it a rule once. A brand-new chat in the same project already knows it."
+      - src: "/media/work/agentic-coding-platform/conversation-search.mp4"
+        poster: "/media/work/agentic-coding-platform/conversation-search.webp"
+        aspect: "320/201"
+        alt: "The user asks where a deployment decision was made. The agent searches past conversations and answers with the decision, the date and the name of the chat it came from."
+        caption: "Ask where a decision was made. It searches your past chats and names the one it came from."
+  apps:
+    caption: "An app built from chat, installed by hand, then worked from both sides."
+    items:
+      - src: "/media/work/agentic-coding-platform/build-app.mp4"
+        poster: "/media/work/agentic-coding-platform/build-app.webp"
+        aspect: "320/201"
+        alt: "The user asks for a small release checklist app. The agent writes it, opens it in its browser to test it and packs it as a single file."
+        caption: "Ask for a small app. It writes the page and the app's tools, tests it in its browser and packs it as one file."
+      - src: "/media/work/agentic-coding-platform/install-app.mp4"
+        poster: "/media/work/agentic-coding-platform/install-app.webp"
+        aspect: "320/201"
+        alt: "The user installs the app file. A dialog lists what the app may do, a details panel says what it can reach, and the checklist opens inside the desktop app where steps are ticked off."
+        caption: "You install it yourself, after it says in plain words what it may do. Then it opens inside the app."
+      - src: "/media/work/agentic-coding-platform/app-from-chat.mp4"
+        poster: "/media/work/agentic-coding-platform/app-from-chat.webp"
+        aspect: "320/201"
+        alt: "Back in chat, the user asks the agent to add a step to the checklist. It uses the app's own tool, reports what is left, and the new step appears in the app."
+        caption: "Ask in chat to add a step. The agent uses the app's own tool and the checklist updates."
+      - src: "/media/work/agentic-coding-platform/app-notification.mp4"
+        poster: "/media/work/agentic-coding-platform/app-notification.webp"
+        aspect: "320/201"
+        alt: "After a step is added from chat, the app shows a notification in the corner of the desktop app, and one click opens the checklist."
+        caption: "Apps can notify you, and one click takes you to them."
 gallery:
+  - src: "/media/work/agentic-coding-platform/apps-runtime.webp"
+    alt: "An installed app open inside the desktop agent: a release checklist on the left and the app's own assistant panel on the right"
+    caption: "An installed app running inside the agent's window, with its own assistant beside it."
   - src: "/media/work/agentic-coding-platform/mcp-tool-search.webp"
-    alt: "A chat turn where the agent uses tool_search to list which connected MCP tools can send email, without calling any of them"
-    caption: "Deferred tool discovery: the model searches the MCP tool catalogue instead of carrying every schema in its prompt."
+    alt: "A chat turn where the agent searches its connected tools for ones that can send email and lists them without calling any"
+    caption: "Tool search: the agent finds the few tools it needs instead of loading all of them."
 ---
 
 ## Context
 
-I work on an agentic desktop app for software teams. A model plans the work, then acts on the user's projects through tools. The codebase has many authors. My part is the agent infrastructure: how the model reaches tools and accounts, how those calls run, and the UI that shows what the agent is doing. Everything below is work I wrote and merged.
+I work on an AI coding desktop app for software teams. You describe the work in chat, and an agent plans it and then acts on your projects and accounts. The codebase has many authors. Everything on this page is a feature I built and merged. The clips are screen recordings from a development build, sped up through the waiting.
 
-## The problem
+## Connect tools, then find the right one from chat
 
-An agent is only as useful as the tools it can reach, and every new tool is a new way to fail. MCP servers crash, drop connections and expire tokens. Third-party accounts need consent before the model touches them. A tool that hangs or returns a wall of JSON stalls the whole turn. The user also needs to see what the agent is about to do before it does something that can't be undone.
+The agent works through MCP servers and the accounts you connect: mail, calendar, drive, issue trackers. Before it writes to an account, it shows what the write will do. Ask whether your servers are healthy and it checks each one and tells you. With many tools connected, it does not load all of them on every turn. Ask what can send an email and it searches the list, names the matches and calls nothing.
 
-## What I built
+When an account is missing or its sign-in has expired, the agent says which one and how to fix it, then stops and waits for you instead of retrying.
 
-**MCP client.** I built the client that connects the app to MCP servers over stdio, Streamable HTTP and SSE. It handles OAuth 2.1 with PKCE, roots for workspace boundaries, resources in the @-mention menu, and prompts as slash commands. A health monitor pings each server and reconnects stale transports. My first version spoke JSON-RPC by hand. Later I moved it onto the official MCP TypeScript SDK, which removed most of that code. I also added `tool_search`, so the model discovers tools on demand instead of loading every schema up front.
+[[media:tools]]
 
-**Connectors and the connector proxy.** Connectors give the agent the user's accounts: mail, calendar, drive, issue trackers. I wrote the proxy service that serves each connector as its own MCP endpoint and relays streaming traffic to the vendor. The proxy pins tool arguments the model should not choose, fills defaults like the user's time zone, and trims bulky fields so results stay readable inline. When an account is missing or expired, the model gets a tool error that names the fix and tells it to stop and ask the user. It never sees a raw vendor error it might retry forever. On the desktop side I wrote the connectors service and the settings pages, including a consent walkthrough per provider and a preview of what a write will do before it runs.
+## It asks before it acts
 
-**The agent worker.** Model calls and tool execution run in a separate worker process. I wrote much of its tool layer and LLM adapters: a proxy that carries MCP calls between the main process and the worker, a classifier for transient provider errors with jittered retry, and a recovery ladder for context overflow. Every tool call also carries a short statement of intent, which the UI shows as a live status line.
+When a task has open choices, the agent asks them all at once in a small stepper: one multiple-choice question per step, with back and next. Your answers go straight back into the same turn. Risky tool calls wait for your approval, and that rule follows the permission mode you picked for the chat.
 
-**Apps.** I built the runtime for installable apps. An app is a small local web app plus its own MCP server, packaged as one file. The host supervises the app's server with a restart policy and health checks, hot-reloads apps during development, and asks for consent before an app gets network access. An app can declare scheduled routines that the agent runs for it.
+[[media:questions]]
 
-**Office and PDF skills.** I wrote the bundled skills that let the agent read, create and edit Word, Excel and PowerPoint files, and read tables and forms out of PDFs. Each skill ships its own scripts, so the agent runs tested code instead of writing a parser from scratch on every request.
+## Watch it work
 
-**Chat and thinking UI.** I rebuilt how a turn reads while it runs. One live phase line replaced the old indicators. Goal cards fold into a "Worked for" summary when the turn ends. Long thinking shows elapsed time and a token count, and a short provider outage shows a retry card with a countdown.
+The agent states its goal, then works step by step. One live status line says what it is doing right now, such as "Reading package scripts". When the turn ends, the steps fold into a short "Worked for 23s" summary with the result underneath. Long thinking shows how long it has run and how many tokens it has used, and a short provider outage shows a retry card with a countdown.
 
-## How it works / key decisions
+[[media:status]]
 
-- **Tools fail in words the model can act on.** A missing connection, an expired token or a refused write comes back as a structured tool error with the next step in it. The error also tells the model not to retry or try another route until the user says the problem is fixed.
-- **Risky calls wait for a person.** MCP tool calls go through a two-phase prepare and permission step, and the policy follows the chat's permission mode. Unattended routines get their own permission type, so a scheduled run never sits on a prompt nobody will see.
-- **Discovery is lazy.** With many servers connected, sending every tool schema on every turn wastes context. `tool_search` lets the model find the few tools it needs.
-- **Use the protocol's own SDK.** Replacing a hand-rolled JSON-RPC layer with the official SDK meant transports, pagination and spec changes stopped being my code to maintain.
-- **Tests sit beside each layer.** The MCP client, connectors, proxy, apps and skills each carry Vitest suites, and the Office skills have their own test folder.
+## Agents on a schedule
+
+Ask for a routine in plain words, like "draft release notes every Friday at 16:00". The agent sets it up, checks the details with you and asks you to approve the schedule. Nothing is scheduled without your OK. A routine runs as its own agent. You can also run it now and read the result in the chat. Unattended runs have their own permission rules, so a scheduled run never sits on a prompt nobody will see.
+
+[[media:routines]]
+
+## A browser of its own
+
+The agent can open a page in a built-in browser beside the chat, read it, click through and tell you what it found. The clip at the top of this page is one of those runs.
+
+## Office and PDF files
+
+Bundled skills let the agent read, create and edit Word, Excel and PowerPoint files, and pull tables and forms out of PDFs. Ask for a one-page PDF about a repo and it loads the PDF skill, drafts the page, checks the layout and saves the file. Ask which skill can make a slide deck and it finds it without running it.
+
+[[media:skills]]
+
+## Memory across chats
+
+Tell the agent a rule for a project, like "a release needs a green CI run on main", and it saves it to that project's memory. A brand-new chat in the same project already knows it.
+
+It can also search your past conversations. Ask where a decision was made and it finds the chat, gives you the answer and names the chat it came from. The search runs on your machine, and the agent calls it only when you refer back to earlier work. What it finds is treated as notes to weigh, not as instructions.
+
+[[media:memory]]
+
+## Apps that run inside the app
+
+Ask the agent to build a small tool, a release checklist for example, and it writes the page and the app's own tools, tests it in its browser and packs it as one file. You install that file yourself, after the app says in plain words what it may do and reach. It then opens inside the desktop app. You can work it by hand or from chat: ask for a new step and the checklist updates. Apps can send you notifications, and an update that wants a new permission asks for it first.
+
+[[media:apps]]
 
 ## Results
 
-All of the work above is merged into the product and ships to users. Usage and benchmark figures belong to the company, so I keep them for interviews.
+All of the work above is merged into the product and ships to users. Usage figures belong to the company, so I keep them for interviews.
 
 ## What I'd do next
 
-I would let each connector declare its argument pinning and result trimming as config, so a new connector needs no proxy code. I would also run the Office-skill evaluation in CI, so a model or prompt change has to pass it before release.
+I would run the Office-file evaluation on every release, so a model or prompt change has to pass it before it ships.
