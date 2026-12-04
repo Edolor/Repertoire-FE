@@ -524,6 +524,12 @@
     .facts-rail {
       padding-top: 6px;
     }
+    /* A short body ends where its text does, not where the facts do; the
+       facts sit beside the colophon if they run longer. */
+    .article-rail:has(> .facts-rail) {
+      height: 0;
+      overflow: visible;
+    }
   }
   .fact-links {
     display: flex;
@@ -565,6 +571,69 @@
     font-size: 14px;
     line-height: 20px;
     color: rgb(var(--text) / 0.6);
+  }
+  /* The caption starts where the text column does. */
+  @media (min-width: 768px) {
+    .work-cover > .work-cover-caption,
+    .cover-intro-row {
+      padding-left: max(0px, (100% - 704px) / 2);
+    }
+  }
+  @media (min-width: 1280px) {
+    .work-cover > .work-cover-caption,
+    .cover-intro-row {
+      padding-left: 192px;
+    }
+  }
+
+  /* Flagship cover: a card of key figures that the clip wipes up over. */
+  .cover-intro-media {
+    position: relative;
+    /* Paper behind the clip, so the wipe covers the card edge to edge. */
+    background: rgb(var(--bg));
+  }
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    /* Short enough that the page title shows in the first screen. */
+    .cover-intro {
+      height: min(440px, 52vh);
+    }
+    .cover-intro-media {
+      position: absolute;
+      inset: 0;
+    }
+    .cover-intro-media > div {
+      height: 100%;
+    }
+  }
+  .cover-intro-row {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .cover-intro-row .work-cover-caption {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .cover-intro-toggle {
+    flex: none;
+    margin-top: 8px;
+    margin-left: auto;
+  }
+  @media (max-width: 767.98px) {
+    .cover-intro-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding-inline: var(--gutter);
+    }
+    .cover-intro-row .work-cover-caption {
+      padding-inline: 0;
+    }
+    .cover-intro-toggle {
+      margin-top: 0;
+      margin-left: 0;
+      padding-block: 6px;
+    }
   }
 
   /* Left rail: numbered H2 index, figures, date. */

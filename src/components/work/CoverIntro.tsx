@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { prefersReducedMotion } from "@/lib/media";
 import { WorkMedia, type WorkMediaItem } from "./WorkMedia";
@@ -11,17 +11,16 @@ export type CoverIntroData = {
 };
 
 /** How long the numbers stay up once the cover is on screen. */
-export const HOLD_MS = 2200;
-/** The card lifting off the clip. */
+export const HOLD_MS = 1600;
+/** The clip wiping up over the card. */
 export const REVEAL_MS = 900;
-/** The card coming back down on Replay, before the hold starts again. */
+/** The clip wiping back down on Replay, before the hold starts again. */
 export const CLOSE_MS = 450;
 
 // A gentle ease-out (quad): no snap at the start, settles without overshoot.
 const EASE = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
 
-// Card padding and stat gutter, in cqw of the frame.
-const PAD = 5;
+// Stat gutter, in cqw of the frame.
 const GUTTER = 3;
 
 const SM_COLS: Record<number, string> = {
@@ -32,29 +31,35 @@ const SM_COLS: Record<number, string> = {
 
 /**
  * One size for every figure on the card, the largest that keeps the longest
- * value on one line in its column. Bold KoHo figures run about half an em
- * wide; the extra bit is headroom.
+ * value on one line in its column, capped so the figures never outweigh the
+ * page title below. Bold KoHo figures run about half an em wide; the extra
+ * bit is headroom.
  */
 function figureSize(longest: number, cols: number) {
-  const column = (100 - 2 * PAD - (cols - 1) * GUTTER) / cols;
+  const column = (100 - 10 - (cols - 1) * GUTTER) / cols;
   const cqw = Math.min(column / (longest * 0.54), 9);
-  return `clamp(1.15rem, ${cqw.toFixed(2)}cqw, 4.75rem)`;
+  return `clamp(1.15rem, ${cqw.toFixed(2)}cqw, 3rem)`;
 }
 
 type Phase = "card" | "opening" | "open";
 
 /**
- * A flagship cover that opens on its numbers. The card sits in the media's
- * own box, holds once the cover is on screen, then lifts off and the clip
- * starts. Under reduced motion the card stays put above a still poster.
+ * A flagship cover that opens on its numbers. The card fills the cover's
+ * frame, holds once the cover is on screen, then the clip wipes up over it
+ * (a clip-path on the clip alone; the card never moves) and starts. From
+ * 768px the frame is at most min(440px, 52vh) tall, so the page title shows
+ * in the first screen. Under reduced motion the card stays above a still
+ * poster.
  */
 export function CoverIntro({
   item,
   intro,
+  caption,
   frameClassName,
 }: {
   item: WorkMediaItem;
   intro: CoverIntroData;
+  caption?: ReactNode;
   frameClassName?: string;
 }) {
   const frame = useRef<HTMLDivElement>(null);
@@ -97,103 +102,80 @@ export function CoverIntro({
     "--fig-narrow": figureSize(longest, 2),
     "--fig-wide": figureSize(longest, intro.stats.length),
   } as CSSProperties;
-  const slide = `transform ${shown ? CLOSE_MS : REVEAL_MS}ms ${EASE}`;
 
   return (
     <>
-      <div
-        ref={frame}
-        className={cn("relative [container-type:inline-size]", frameClassName)}
-      >
-        {/* The sheet slides up while its contents slide down by nearly as
-            much, so the type barely moves and the bottom edge wipes up the
-            frame with a hairline riding it. Both are transforms on one
-            curve, so they never drift apart. */}
+      <div ref={frame} className={cn("cover-intro relative [container-type:inline-size]", frameClassName)}>
         <div
           data-phase={phase}
-          className={cn(
-            "absolute inset-0 z-10 overflow-hidden",
-            "motion-reduce:static motion-reduce:border-b motion-reduce:border-divider",
-            !shown && "pointer-events-none",
-          )}
-          style={{
-            transform: shown ? "none" : "translateY(-100%)",
-            transition: slide,
-          }}
+          aria-hidden={phase === "open" || undefined}
+          className="cover-intro-card absolute inset-0 flex flex-col bg-bg p-4 text-text sm:p-[min(4cqw,40px)] motion-reduce:static"
         >
-          <div
-            className="flex h-full flex-col bg-bg text-text"
-            style={{
-              padding: `${PAD}cqw`,
-              transform: shown ? "none" : "translateY(95%)",
-              transition: slide,
-            }}
+          <p className="border-b border-text/20 pb-2 font-mono text-[11px] uppercase tracking-widest text-text/70">
+            At a glance
+          </p>
+          {intro.title && (
+            <p className="mt-3 text-[15px] font-semibold leading-5 text-text/80 sm:text-base">{intro.title}</p>
+          )}
+          <ul
+            role="list"
+            aria-label="Key figures"
+            className={cn("mt-auto grid grid-cols-2 pt-4", SM_COLS[intro.stats.length])}
+            style={{ columnGap: `${GUTTER}cqw`, rowGap: `${GUTTER}cqw`, ...sizes }}
           >
-            <p className="border-b border-text/20 pb-[1.4cqw] font-mono text-[clamp(10px,1.1cqw,12px)] uppercase tracking-widest text-text/55">
-              At a glance
-            </p>
-            {intro.title && (
-              <p className="mt-[3cqw] max-w-[20ch] text-[clamp(1.1rem,4.6cqw,3.4rem)] [text-wrap:balance] font-bold leading-[1.04] tracking-[-0.015em]">
-                {intro.title}
-              </p>
-            )}
-            <ul
-              role="list"
-              aria-label="Key figures"
-              className={cn(
-                "mt-auto grid grid-cols-2 pt-[4cqw]",
-                SM_COLS[intro.stats.length],
-              )}
-              style={{ columnGap: `${GUTTER}cqw`, rowGap: `${GUTTER}cqw`, ...sizes }}
-            >
-              {intro.stats.map((s) => (
-                <li
-                  key={s.label}
-                  className="border-t border-text/25 pt-[1.4cqw]"
-                >
-                  <span className="block whitespace-nowrap font-bold leading-none tracking-[-0.02em] tabular-nums [font-size:var(--fig-narrow)] sm:[font-size:var(--fig-wide)]">
-                    {s.value}
-                  </span>{" "}
-                  <span className="mt-[1cqw] block font-mono [text-wrap:balance] text-[clamp(10px,1.2cqw,13px)] leading-snug text-text/60">
-                    {s.label}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-accent motion-reduce:hidden"
-            style={{
-              opacity: phase === "opening" ? 1 : 0,
-              transition: "opacity 200ms linear",
-            }}
+            {intro.stats.map((s) => (
+              <li key={s.label} className="border-t border-text/25 pt-2">
+                <span className="block whitespace-nowrap font-bold leading-none tracking-[-0.02em] tabular-nums [font-size:var(--fig-narrow)] sm:[font-size:var(--fig-wide)]">
+                  {s.value}
+                </span>{" "}
+                <span className="mt-1.5 block font-mono text-[11px] leading-snug text-text/70 [text-wrap:balance] sm:text-xs">
+                  {s.label}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {/* The clip sits over the card and is uncovered from the bottom up.
+            Only its clip changes, so nothing slides or half-covers the card. */}
+        <div
+          data-reveal={shown ? "hidden" : "shown"}
+          className="cover-intro-media z-10"
+          style={
+            reduced
+              ? undefined
+              : {
+                  clipPath: shown ? "inset(100% 0 0 0)" : "inset(0 0 0 0)",
+                  transition: `clip-path ${shown ? CLOSE_MS : REVEAL_MS}ms ${EASE}`,
+                }
+          }
+        >
+          <WorkMedia
+            item={item}
+            eager
+            live
+            expandable
+            active={reduced || phase === "open"}
+            className="h-auto object-contain md:h-full md:w-full"
           />
         </div>
-        <WorkMedia
-          item={item}
-          eager
-          live
-          expandable
-          active={reduced || phase === "open"}
-          className="h-auto object-contain"
-        />
       </div>
-      {/* Floats so the caption that follows wraps round it. */}
-      <button
-        type="button"
-        onClick={() => {
-          if (shown) {
-            setPhase("opening");
-          } else {
-            holdFor.current = HOLD_MS + CLOSE_MS;
-            setPhase("card");
-          }
-        }}
-        className="float-right ml-4 mr-5 mt-2 font-mono text-xs text-text/55 hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link motion-reduce:hidden sm:mr-0"
-      >
-        {phase === "open" ? "Replay intro" : "Skip intro"}
-      </button>
+      <div className="cover-intro-row">
+        {caption && <figcaption className="work-cover-caption">{caption}</figcaption>}
+        <button
+          type="button"
+          onClick={() => {
+            if (shown) {
+              setPhase("opening");
+            } else {
+              holdFor.current = HOLD_MS + CLOSE_MS;
+              setPhase("card");
+            }
+          }}
+          className="cover-intro-toggle font-mono text-xs text-text/70 hover:text-text motion-reduce:hidden"
+        >
+          {phase === "open" ? "Replay intro" : "Skip intro"}
+        </button>
+      </div>
     </>
   );
 }

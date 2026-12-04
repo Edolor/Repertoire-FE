@@ -138,4 +138,30 @@ describe("CoverIntro", () => {
     tick(REVEAL_MS);
     expect(card(container)).toHaveAttribute("data-phase", "open");
   });
+
+  it("puts the caption in the row under the frame, before the toggle", () => {
+    const { container } = render(<CoverIntro item={clip} intro={intro} caption="The agent at work." />);
+    const row = container.querySelector(".cover-intro-row")!;
+    expect(row.previousElementSibling).toHaveClass("cover-intro");
+    const [cap, toggle] = Array.from(row.children);
+    expect(cap.tagName).toBe("FIGCAPTION");
+    expect(cap).toHaveTextContent("The agent at work.");
+    expect(toggle).toBe(screen.getByRole("button", { name: "Skip intro" }));
+  });
+
+  it("uncovers the clip with its clip path alone", () => {
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    const media = container.querySelector<HTMLElement>(".cover-intro-media")!;
+    expect(media.style.clipPath).toBe("inset(100% 0 0 0)");
+    tick(HOLD_MS);
+    expect(media.style.clipPath).toBe("inset(0 0 0 0)");
+    expect(media.style.transition).toContain(`${REVEAL_MS}ms`);
+    expect(card(container)).not.toHaveAttribute("style");
+  });
+
+  it("does not clip the clip under reduced motion", () => {
+    stubReducedMotion(true);
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    expect(container.querySelector<HTMLElement>(".cover-intro-media")!.style.clipPath).toBe("");
+  });
 });

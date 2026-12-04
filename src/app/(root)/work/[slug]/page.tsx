@@ -12,6 +12,7 @@ import { MobileChapterBar } from "@/components/article/MobileChapterBar";
 import { Colophon } from "@/components/article/Colophon";
 import { WorkMedia } from "@/components/work/WorkMedia";
 import { CoverIntro } from "@/components/work/CoverIntro";
+import { InlineCode } from "@/components/article/InlineCode";
 import { GalleryViewer } from "@/components/work/GalleryViewer";
 import { InlineMedia } from "@/components/work/InlineMedia";
 import { splitAtMarkers } from "@/lib/inline-media";
@@ -116,15 +117,26 @@ export default async function WorkPage({
   const cover = w.cover && (
     // The project's own clip leads the page, rising into place like the home
     // hero (still under reduced motion). Flagships open on their numbers first.
-    <figure className="hero-rise work-cover flow-root">
+    <figure className="hero-rise work-cover">
       {w.intro ? (
-        <CoverIntro item={w.cover} intro={w.intro} frameClassName={COVER_FRAME} />
+        <CoverIntro
+          item={w.cover}
+          intro={w.intro}
+          frameClassName={COVER_FRAME}
+          caption={w.cover.caption && <InlineCode text={w.cover.caption} />}
+        />
       ) : (
-        <div className={COVER_FRAME}>
-          <WorkMedia item={w.cover} eager live expandable className="h-auto object-contain" />
-        </div>
+        <>
+          <div className={COVER_FRAME}>
+            <WorkMedia item={w.cover} eager live expandable className="h-auto object-contain" />
+          </div>
+          {w.cover.caption && (
+            <figcaption className="work-cover-caption">
+              <InlineCode text={w.cover.caption} />
+            </figcaption>
+          )}
+        </>
       )}
-      {w.cover.caption && <figcaption className="work-cover-caption">{w.cover.caption}</figcaption>}
     </figure>
   );
 
