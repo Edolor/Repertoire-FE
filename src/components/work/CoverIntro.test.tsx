@@ -35,15 +35,27 @@ class NearIO {
   }
 }
 
+// The reader's motion setting, which can change while the page is open.
+let reduceMotion = false;
+const motionListeners = new Set<() => void>();
 function stubReducedMotion(reduce: boolean) {
+  reduceMotion = reduce;
+  motionListeners.clear();
   vi.stubGlobal("matchMedia", (q: string) => ({
-    matches: reduce && q === "(prefers-reduced-motion: reduce)",
+    get matches() {
+      return reduceMotion && q === "(prefers-reduced-motion: reduce)";
+    },
     media: q,
-    addEventListener: () => {},
-    removeEventListener: () => {},
+    addEventListener: (_: string, fn: () => void) => motionListeners.add(fn),
+    removeEventListener: (_: string, fn: () => void) => motionListeners.delete(fn),
   }));
   window.matchMedia = globalThis.matchMedia;
 }
+const switchMotion = (reduce: boolean) =>
+  act(() => {
+    reduceMotion = reduce;
+    motionListeners.forEach((fn) => fn());
+  });
 
 const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 const card = (c: HTMLElement) => c.querySelector("[data-phase]")!;
@@ -282,6 +294,63 @@ describe("CoverIntro", () => {
     expect(noscript).toMatch(/\.cover-intro-media\s*\{[^}]*clip-path:\s*none\s*!important/);
     expect(noscript).toMatch(/\.cover-intro-card\s*\{[^}]*position:\s*static\s*!important/);
     expect(noscript).toMatch(/\.cover-intro-toggle\s*\{[^}]*display:\s*none/);
+  });
+
+  it("settles at once when reduced motion is turned on mid-hold", () => {
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    const media = container.querySelector<HTMLElement>(".cover-intro-media")!;
+    tick(HOLD_MS - 200);
+    switchMotion(true);
+    // No wipe: the clip is uncovered without a transition, under the still card.
+    expect(media.style.clipPath).toBe("");
+    expect(media.style.transition).toBe("");
+    expect(media).not.toHaveAttribute("inert");
+    expect(container.querySelector("video")).toHaveAttribute("controls");
+    tick(HOLD_MS * 4);
+    expect(card(container)).toHaveAttribute("data-phase", "card");
+    expect(card(container)).not.toHaveAttribute("aria-hidden");
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it("pauses a running clip and stays put when reduced motion is turned on after it opens", () => {
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    tick(HOLD_MS);
+    tick(REVEAL_MS);
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    pause.mockClear();
+    switchMotion(true);
+    expect(pause).toHaveBeenCalled();
+    expect(card(container)).toHaveAttribute("data-phase", "card");
+    expect(card(container)).not.toHaveAttribute("aria-hidden");
+    expect(container.querySelector("video")).toHaveAttribute("controls");
+  });
+
+  it("runs the intro again, Skip included, when reduced motion is turned off", () => {
+    stubReducedMotion(true);
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    tick(HOLD_MS * 2);
+    switchMotion(false);
+    const media = container.querySelector<HTMLElement>(".cover-intro-media")!;
+    expect(container.querySelector("video")).not.toHaveAttribute("controls");
+    expect(media.style.clipPath).toBe("inset(100% 0 0 0)");
+    expect(card(container)).toHaveAttribute("data-phase", "card");
+    fireEvent.click(screen.getByRole("button", { name: "Skip intro" }));
+    expect(card(container)).toHaveAttribute("data-phase", "opening");
+    tick(REVEAL_MS);
+    expect(card(container)).toHaveAttribute("data-phase", "open");
+    expect(screen.getByRole("button", { name: "Replay intro" })).toBeInTheDocument();
+    expect(play).toHaveBeenCalled();
+  });
+
+  it("holds afresh, then opens, when reduced motion is turned off", () => {
+    stubReducedMotion(true);
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    switchMotion(false);
+    tick(HOLD_MS - 100);
+    expect(card(container)).toHaveAttribute("data-phase", "card");
+    tick(100);
+    tick(REVEAL_MS);
+    expect(card(container)).toHaveAttribute("data-phase", "open");
   });
 
   it("does not clip the clip under reduced motion", () => {

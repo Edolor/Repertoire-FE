@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { prefersReducedMotion } from "@/lib/media";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { WorkMedia, type WorkMediaItem } from "./WorkMedia";
 
 export type CoverIntroData = {
@@ -76,22 +77,30 @@ export function CoverIntro({
   const media = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("card");
   const [inView, setInView] = useState(false);
-  // Read after mount so the server and first client render match. Layout for
-  // reduced motion comes from motion-reduce classes, so nothing jumps.
-  const [reduced, setReduced] = useState(false);
+  // Read after mount so the server and first client render match, and kept
+  // live: a change mid-page is followed at once. Layout for reduced motion
+  // comes from motion-reduce classes, so nothing jumps.
+  const reduced = useReducedMotion();
 
-  useEffect(() => setReduced(prefersReducedMotion()), []);
+  // Under reduced motion the card sits still above the clip. Coming back to
+  // full motion starts from the card, with a fresh hold once it is in view.
+  useEffect(() => {
+    if (!reduced) return;
+    setPhase("card");
+    setInView(false);
+  }, [reduced]);
 
   useEffect(() => {
     const el = frame.current;
-    if (!el || prefersReducedMotion()) return;
+    // The hook reports after the first commit; ask directly until it has.
+    if (!el || reduced || prefersReducedMotion()) return;
     const io = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
       { threshold: 0.5 },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [reduced]);
 
   useEffect(() => {
     if (reduced) return;

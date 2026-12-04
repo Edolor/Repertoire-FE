@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { isLivePage, isVideo } from "@/lib/inline-media";
 import { isNarrowScreen, prefersReducedMotion } from "@/lib/media";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { LiveFrame } from "./LiveFrame";
 
 export type WorkMediaItem = {
@@ -69,9 +70,8 @@ export function WorkMedia({
   const ref = useRef<HTMLVideoElement>(null);
   // Reduced motion: clips never start on their own, so give the reader the
   // player's own controls to start one when they choose. Read after mount so
-  // the server and first client render match.
-  const [manual, setManual] = useState(false);
-  useEffect(() => setManual(prefersReducedMotion()), []);
+  // the server and first client render match, and followed when it changes.
+  const manual = useReducedMotion();
 
   useEffect(() => {
     const el = ref.current;
@@ -106,7 +106,11 @@ export function WorkMedia({
       if (el.currentTime > 0) el.currentTime = 0;
       return;
     }
-    if (prefersReducedMotion()) return;
+    if (manual || prefersReducedMotion()) {
+      // Switched to reduced motion mid-clip: stop, and leave it to the reader.
+      if (manual) el.pause();
+      return;
+    }
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) el.play().catch(() => {});
@@ -116,7 +120,7 @@ export function WorkMedia({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [active]);
+  }, [active, manual]);
 
   const frame = cn(
     "block h-full w-full",
