@@ -65,6 +65,12 @@ describe("ContactForm", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("falls back to the plain message for a 400 with no field reason", async () => {
+    reply = failWith(apiError(400, { detail: "Bad request." }));
+    fillAndSend();
+    expect((await screen.findByRole("alert")).textContent).toMatch(/didn't go through/);
+  });
+
   it("says when the daily limit is reached", async () => {
     reply = failWith(apiError(429, { detail: "Request was throttled." }));
     fillAndSend();

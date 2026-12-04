@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { isAxiosError } from "axios";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,8 +23,13 @@ export function ContactForm() {
     formState: { errors, isSubmitting },
   } = useForm<ContactInput>({ resolver: zodResolver(contactSchema) });
 
+  // True when the API's reason went under a field; the general alert then
+  // stays hidden. Any other failure, a 400 of another shape included, shows it.
+  const [shownOnField, setShownOnField] = useState(false);
+
   const onSubmit = (data: ContactInput) => {
     if (data.company_website) return; // honeypot tripped, drop silently
+    setShownOnField(false);
     mutation.mutate(
       { name: data.name, email: data.email, message: data.message },
       {
@@ -34,7 +40,10 @@ export function ContactForm() {
           const body = err.response.data as Partial<Record<"name" | "email" | "message", string[]>>;
           for (const field of ["name", "email", "message"] as const) {
             const reason = body?.[field]?.[0];
-            if (reason) setError(field, { message: reason });
+            if (reason) {
+              setError(field, { message: reason });
+              setShownOnField(true);
+            }
           }
         },
       },
@@ -167,7 +176,7 @@ export function ContactForm() {
         />
       </div>
 
-      {mutation.isError && status !== 400 && (
+      {mutation.isError && !shownOnField && (
         <p
           role="alert"
           className="mt-4 border border-accent/40 bg-accent/5 px-3 py-2 font-mono text-xs text-accent"
