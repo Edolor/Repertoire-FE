@@ -1,5 +1,5 @@
 import { prefersReducedMotion } from "@/lib/media";
-import { byId, decodeHash, scrollToId } from "./scroll";
+import { byId, decodeHash, reaim, scrollToId } from "./scroll";
 
 /**
  * Copy text to the clipboard, returning whether it worked. Prefers the async
@@ -195,6 +195,19 @@ export function enhanceArticle(
   if (/^note-\d+$/.test(hash)) {
     const note = shownNote(root, hash);
     if (note && note.id !== hash) note.scrollIntoView({ block: "start" });
+  }
+
+  // The browser's own landing on a #id deep link ends a few px short of
+  // where an in-page jump puts it (under the chapter bar below 1280px).
+  // Once the load and its scroll are done and the page is still, put it
+  // where a jump would. Only on the article's own page.
+  const landing = hash && record ? (/^note-\d+$/.test(hash) ? shownNote(root, hash) : byId(root, hash)) : null;
+  if (landing) {
+    let cancel = () => {};
+    const start = () => (cancel = reaim(landing, { settle: 20 }));
+    if (document.readyState === "complete") start();
+    else on(window as unknown as Element, "load", start);
+    cleanups.push(() => cancel());
   }
 
   // A table wider than its column fades at the edge it can still scroll to.

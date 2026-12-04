@@ -64,7 +64,10 @@ const MAX_FRAMES = 600;
  * glide, a native hash landing). Tries at most `tries` times and stops as
  * soon as the reader scrolls. Returns a function that cancels it.
  */
-export function reaim(el: HTMLElement, { tries = 3 }: { tries?: number } = {}): () => void {
+export function reaim(
+  el: HTMLElement,
+  { tries = 3, settle = STILL_FRAMES }: { tries?: number; settle?: number } = {},
+): () => void {
   let raf = 0;
   let frames = 0;
   let still = 0;
@@ -84,7 +87,7 @@ export function reaim(el: HTMLElement, { tries = 3 }: { tries?: number } = {}): 
     const y = window.scrollY;
     still = y === last ? still + 1 : 0;
     last = y;
-    if (still >= STILL_FRAMES) {
+    if (still >= settle) {
       const off = el.getBoundingClientRect().top - landingTop(el);
       const bottom = document.documentElement.scrollHeight - window.innerHeight;
       // Close enough, out of tries, or the page cannot scroll any further.

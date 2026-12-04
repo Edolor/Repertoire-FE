@@ -354,6 +354,45 @@ describe("enhanceArticle", () => {
     }
   });
 
+  it("moves a #id deep link to where an in-page jump lands, once the load scroll is done", () => {
+    history.replaceState(null, "", "#results");
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb));
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    const to = vi.fn();
+    vi.stubGlobal("scrollTo", to);
+    try {
+      const root = mount('<div class="hd"><h2 id="results">Results</h2></div>');
+      // The browser left it 8px short of the landing line (0 here: jsdom has no scroll padding).
+      root.querySelector("h2")!.getBoundingClientRect = () => ({ top: -8 }) as DOMRect;
+      const cleanup = enhanceArticle(root, { onZoom: () => {} });
+      for (let i = 0; i < 10; i++) frames.splice(0).forEach((f) => f(0));
+      expect(to).not.toHaveBeenCalled(); // still settling
+      for (let i = 0; i < 15; i++) frames.splice(0).forEach((f) => f(0));
+      expect(to).toHaveBeenCalledWith({ top: window.scrollY - 8, behavior: "instant" });
+      cleanup();
+    } finally {
+      history.replaceState(null, "", "/");
+    }
+  });
+
+  it("leaves the host page's scroll alone for a deep link when shown away from its page", () => {
+    history.replaceState(null, "", "#results");
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb));
+    const to = vi.fn();
+    vi.stubGlobal("scrollTo", to);
+    try {
+      const root = mount('<div class="hd"><h2 id="results">Results</h2></div>');
+      root.querySelector("h2")!.getBoundingClientRect = () => ({ top: 300 }) as DOMRect;
+      enhanceArticle(root, { onZoom: () => {}, permalink: "/writing/x" });
+      for (let i = 0; i < 40; i++) frames.splice(0).forEach((f) => f(0));
+      expect(to).not.toHaveBeenCalled();
+    } finally {
+      history.replaceState(null, "", "/");
+    }
+  });
+
   it("leaves a link to something outside the article to the browser", () => {
     const root = mount('<p><a href="#contact">Contact</a></p>');
     enhanceArticle(root, { onZoom: () => {} });
