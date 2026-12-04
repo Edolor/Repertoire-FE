@@ -15,19 +15,16 @@ export default function ThemeProvider({
 }: {
   children: React.ReactNode;
 }) {
-  // Initialized from the anti-FOUC script's class on <html>.
+  // Initialized from the class the anti-FOUC script put on <html>.
   const [theme, setTheme] = useState<string>("");
 
   useEffect(() => {
-    const isDark = document.documentElement.classList.contains("dark");
-    const stored = localStorage.getItem("theme");
-    setTheme(stored ?? (isDark ? "dark" : "light"));
+    setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
   }, []);
 
   useEffect(() => {
     if (theme !== "dark" && theme !== "light") return;
     document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem("theme", theme);
   }, [theme]);
 
   const toggle = useCallback(() => {
@@ -38,7 +35,14 @@ export default function ThemeProvider({
       el.classList.add("theme-anim");
       window.setTimeout(() => el.classList.remove("theme-anim"), 460);
     }
-    setTheme((t) => (t === "dark" ? "light" : "dark"));
+    setTheme((t) => {
+      const next = t === "dark" ? "light" : "dark";
+      // Saved only on an explicit switch, so light stays the default.
+      try {
+        localStorage.setItem("theme-choice", next);
+      } catch {}
+      return next;
+    });
   }, []);
 
   return (

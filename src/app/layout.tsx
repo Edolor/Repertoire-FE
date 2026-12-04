@@ -14,10 +14,7 @@ import {
 } from "@/lib/seo";
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#EEEFE9" },
-    { media: "(prefers-color-scheme: dark)", color: "#151515" },
-  ],
+  themeColor: "#EEEFE9",
 };
 
 export const metadata: Metadata = {
@@ -87,8 +84,10 @@ export const metadata: Metadata = {
 };
 
 // Anti-FOUC: set the theme class on <html> before first paint so the warm
-// paper / charcoal background never flashes the wrong color.
-const themeScript = `(function(){try{document.documentElement.classList.add('js');var t=localStorage.getItem('theme');var d=t==='dark'||(t===null&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+// paper / charcoal background never flashes the wrong color. Light is the
+// default; dark only when the visitor picked it with the toggle. The key is
+// new so choices the old code saved from the OS setting don't carry over.
+const themeScript = `(function(){try{document.documentElement.classList.add('js');var d=localStorage.getItem('theme-choice')==='dark';document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
 
 // Anti-FOUC for the opt-in "desktop OS" alternate skin: if the visitor
 // previously chose OS mode AND this is a desktop viewport (>= 1024px),
