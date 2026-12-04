@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { FigureRef, Section } from "@/lib/article-outline";
 import { cn } from "@/lib/cn";
+import { prefersReducedMotion } from "@/lib/media";
 import type { Fact } from "./FactsRail";
 import { plainCaption } from "./InlineCode";
 import { useScrollSpy } from "./useScrollSpy";
@@ -49,7 +50,10 @@ export function RailIndex({
     if (!box || !row || box.scrollHeight <= box.clientHeight) return;
     const top = row.offsetTop;
     if (top < box.scrollTop || top + row.offsetHeight > box.scrollTop + box.clientHeight) {
-      box.scrollTo({ top: Math.max(0, top - box.clientHeight / 3), behavior: "smooth" });
+      box.scrollTo({
+        top: Math.max(0, top - box.clientHeight / 3),
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
     }
   }, [active]);
 

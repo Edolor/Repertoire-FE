@@ -124,4 +124,34 @@ describe("RailIndex", () => {
     render(<RailIndex sections={sections} dateLabel="Updated" date="December 3, 2026" />);
     expect(screen.getByText("Updated December 3, 2026")).toBeInTheDocument();
   });
+
+  describe("in a rail taller than the window", () => {
+    const tall = (reduce: boolean) => {
+      vi.stubGlobal("matchMedia", (q: string) => ({
+        matches: reduce && q === "(prefers-reduced-motion: reduce)",
+        media: q,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+      window.matchMedia = globalThis.matchMedia;
+      const { container } = render(<RailIndex sections={sections} />);
+      const nav = container.querySelector<HTMLElement>("nav")!;
+      Object.defineProperties(nav, {
+        scrollHeight: { configurable: true, value: 2000 },
+        clientHeight: { configurable: true, value: 300 },
+      });
+      nav.scrollTop = 900;
+      nav.scrollTo = vi.fn() as typeof nav.scrollTo;
+      page.scrollTo({ setup: 100, result: 900, limits: 1700 });
+      return nav.scrollTo as ReturnType<typeof vi.fn>;
+    };
+
+    it("glides the active row into view", () => {
+      expect(tall(false)).toHaveBeenCalledWith(expect.objectContaining({ behavior: "smooth" }));
+    });
+
+    it("moves it there at once under reduced motion", () => {
+      expect(tall(true)).toHaveBeenCalledWith(expect.objectContaining({ behavior: "auto" }));
+    });
+  });
 });
