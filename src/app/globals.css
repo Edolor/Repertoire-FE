@@ -950,9 +950,10 @@
     padding-top: 24px;
     border-top: 1px solid rgb(var(--divider));
   }
-  /* A piece that opens on a heading: no rule against the byline's. */
-  .prose > .hd-2:first-child,
-  .article-body.is-long .prose > .hd-2:first-child {
+  /* A piece that opens on a heading: no rule against the byline's. Only
+     the first part counts: a case study restarts .prose after each clip. */
+  .prose:first-child > .hd-2:first-child,
+  .article-body.is-long .prose:first-child > .hd-2:first-child {
     margin-top: 0;
     padding-top: 0;
     border-top: 0;
