@@ -5,12 +5,17 @@ import { cn } from "@/lib/cn";
 import { prefersReducedMotion } from "@/lib/media";
 import type { WorkMediaItem } from "./WorkMedia";
 
+// Below this width the embedded page gets a link instead of a frame.
+const MIN_FRAME_WIDTH = 560;
+
 /**
  * A same-origin page from public/live/ running in a sandboxed iframe.
  *
  * The iframe is only created once the box gets near the viewport, and the
  * poster sits on top until the page reports it has loaded. Under reduced
- * motion the poster stays, with a button to start the page by hand.
+ * motion the poster stays, with a button to start the page by hand. On a
+ * narrow screen the page would be too cramped to use, so the poster links to
+ * it instead.
  */
 export function LiveFrame({
   item,
@@ -24,14 +29,19 @@ export function LiveFrame({
   const [started, setStarted] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const [narrow, setNarrow] = useState(false);
 
   useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    if (el.clientWidth < MIN_FRAME_WIDTH) {
+      setNarrow(true);
+      return;
+    }
     if (prefersReducedMotion()) {
       setReduced(true);
       return;
     }
-    const el = box.current;
-    if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -81,6 +91,16 @@ export function LiveFrame({
             loaded ? "opacity-100" : "opacity-0",
           )}
         />
+      )}
+      {narrow && (
+        <a
+          href={item.src}
+          target="_blank"
+          rel="noopener"
+          className="absolute bottom-3 left-3 border border-divider bg-bg/90 px-3 py-1.5 font-mono text-xs text-link hover:border-text/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-link"
+        >
+          Open the live page &gt;
+        </a>
       )}
       {reduced && !mount && (
         <button
