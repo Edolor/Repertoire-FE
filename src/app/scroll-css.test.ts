@@ -13,6 +13,12 @@ describe("scroll offsets under the chapter bar", () => {
     )?.[1] ?? "";
     expect(block).toMatch(/html:has\(\.chapter-bar\)\s*\{[^}]*scroll-padding-top:\s*112px/);
     // Jump targets keep landing 112px down rather than 32px lower still.
-    expect(block).toMatch(/html:has\(\.chapter-bar\) \.prose \[id\],\s*html:has\(\.chapter-bar\) \.prose \.mnote\s*\{[^}]*scroll-margin-top:\s*0/);
+    expect(block).toMatch(
+      /html:has\(\.chapter-bar\) \.prose \[id\],\s*html:has\(\.chapter-bar\) \.prose \.mnote,\s*html:has\(\.chapter-bar\) \.work-gallery-head\s*\{[^}]*scroll-margin-top:\s*0/,
+    );
+  });
+
+  it("lands a jump to a case study's gallery where a jump to a section lands", () => {
+    expect(css).toMatch(/\.prose \[id\],\s*\.prose \.mnote,\s*\.work-gallery-head\s*\{[^}]*scroll-margin-top:\s*32px/);
   });
 });

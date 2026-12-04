@@ -892,6 +892,14 @@
   .work-gallery {
     margin-top: 56px;
   }
+  .work-gallery .hd {
+    position: relative;
+  }
+  /* The heading is one small mono line: the # sits level with it. */
+  .work-gallery .hd-anchor {
+    height: 100%;
+    font-size: 0.75rem;
+  }
   .work-gallery-head {
     font-family: var(--font-mono);
     font-size: 0.75rem;
@@ -1002,7 +1010,8 @@
     }
   }
   .prose [id],
-  .prose .mnote {
+  .prose .mnote,
+  .work-gallery-head {
     /* With the page's 80px scroll-padding: lands 112px down, clear of the
        header and the chapter bar, for headings, figures, notes and
        references alike. */
@@ -1017,7 +1026,8 @@
       scroll-padding-top: 112px;
     }
     html:has(.chapter-bar) .prose [id],
-    html:has(.chapter-bar) .prose .mnote {
+    html:has(.chapter-bar) .prose .mnote,
+    html:has(.chapter-bar) .work-gallery-head {
       scroll-margin-top: 0;
     }
   }

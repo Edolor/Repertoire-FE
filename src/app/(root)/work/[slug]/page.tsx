@@ -25,6 +25,7 @@ import { graph, articleNode, breadcrumbNode } from "@/lib/seo";
 // from the CDN instead of spinning up an on-demand render.
 export const dynamicParams = false;
 
+const GALLERY = { id: "gallery", title: "Screens" };
 const COVER_FRAME = "overflow-hidden border-y border-divider bg-bg md:border";
 
 export function generateStaticParams() {
@@ -90,8 +91,11 @@ export default async function WorkPage({
     ]),
   );
 
-  const toc = sections(w.body);
-  const long = toc.length >= 3;
+  const body = sections(w.body);
+  const long = body.length >= 3;
+  // The gallery closes the piece: the last entry in the index, numbered and
+  // followed like the sections above it.
+  const toc = w.gallery.length > 0 ? [...body, GALLERY] : body;
   const figs = figureList(w.body, Infinity);
   const i = publishedWork.findIndex((x) => x.slug === w.slug);
   const next = publishedWork.length > 1 ? publishedWork[(i + 1) % publishedWork.length] : undefined;
@@ -175,18 +179,23 @@ export default async function WorkPage({
               <InlineMedia key={k} media={w.inline[part.key]} />
             ),
           )}
+          {/* Inside the enhancer, so its # link copies and jumps like the rest. */}
+          {w.gallery.length > 0 && (
+            <section aria-labelledby={GALLERY.id} className="work-gallery fig-wide max-md:-mx-5">
+              <div className="hd hd-2 max-md:mx-5">
+                <h2 id={GALLERY.id} className="work-gallery-head">
+                  {GALLERY.title}
+                </h2>
+                <a className="hd-anchor" href={`#${GALLERY.id}`} aria-label={`Copy link to “${GALLERY.title}”`}>
+                  <span aria-hidden="true">#</span>
+                </a>
+              </div>
+              <div className="mt-4">
+                <GalleryViewer items={w.gallery} />
+              </div>
+            </section>
+          )}
         </ArticleEnhancer>
-
-        {w.gallery.length > 0 && (
-          <section aria-labelledby="gallery" className="work-gallery fig-wide max-md:-mx-5">
-            <h2 id="gallery" className="work-gallery-head max-md:px-5">
-              Screens
-            </h2>
-            <div className="mt-4">
-              <GalleryViewer items={w.gallery} />
-            </div>
-          </section>
-        )}
       </ArticleFrame>
     </>
   );
