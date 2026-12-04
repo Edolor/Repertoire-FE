@@ -155,6 +155,8 @@ const nextConfig = {
             value: csp("frame-ancestors 'self'"),
           },
           { key: "Access-Control-Allow-Origin", value: "*" },
+          // The case study is the page to find; the bare demo is not.
+          { key: "X-Robots-Tag", value: "noindex" },
         ],
       },
     ];
