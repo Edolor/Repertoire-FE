@@ -34,6 +34,14 @@ export function ScrollToTop() {
   }, []);
 
   const toTop = () => {
+    // The button hides itself at the top. Move focus to the start of the
+    // content first so it is never left on a hidden control, and the next
+    // Tab continues from the top of the page.
+    const main = document.getElementById("main");
+    if (main) {
+      if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+      main.focus({ preventScroll: true });
+    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const lenis = getLenis();
     if (lenis && !reduced) {
