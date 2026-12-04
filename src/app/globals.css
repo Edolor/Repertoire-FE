@@ -1069,6 +1069,14 @@
   .hd-anchor:hover {
     color: rgb(var(--link));
   }
+  /* No hover to reveal it on a touch screen: while unseen it takes no taps,
+     so a tap in the gutter cannot copy a link and jump. Keyboard focus still
+     shows it and reaches it. */
+  @media (hover: none), (pointer: coarse) {
+    .hd-anchor:not(:focus-visible):not(.is-copied) {
+      pointer-events: none;
+    }
+  }
   .hd-anchor.is-copied::after {
     content: "copied";
     position: absolute;
