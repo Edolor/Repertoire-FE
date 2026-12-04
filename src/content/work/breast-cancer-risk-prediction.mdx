@@ -5,7 +5,7 @@ order: 42
 client: "Joint project"
 summary: "A comparison of logistic regression, a decision tree and a random forest for predicting malignant versus benign tumours on a public Kaggle dataset."
 tags: ["machine-learning", "python"]
-outcome: "The random forest scored best, at 96.491% accuracy on the held-out test split."
+outcome: "The random forest scored best: 93.6% accuracy on a held-out 30% split, catching about 90% of malignant cases."
 locked: false
 draft: false
 kind: earlier
@@ -21,6 +21,8 @@ links:
   github: https://github.com/Edolor/Breast-Cancer-Risk-Prediction
 ---
 
-We trained three models on a breast cancer dataset from Kaggle and compared them on the same test split. The random forest came out ahead of logistic regression and the single decision tree, at 96.491% accuracy.
+We trained three models on a breast cancer dataset from Kaggle and compared them on the same held-out split. The random forest came out ahead, at 93.6% accuracy (the median over 20 random seeds, range 92.4% to 94.7%), with logistic regression at 91.8% and a single decision tree at 83.6%. It caught about 90% of the malignant cases in the test set.
+
+The original notebook refit each model on the test split before scoring it, so the numbers it printed were really training accuracy. The figures here come from re-running it with every model trained on the training split only and scored once on the untouched test split.
 
 Looking back, accuracy on one split was the wrong headline for a medical question. Today I would report recall on the malignant class, use cross-validation, and check whether the predicted probabilities are calibrated.
