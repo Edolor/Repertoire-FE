@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Lightbox } from "@/components/primitives/Lightbox";
-import { enhanceArticle } from "@/components/article/enhance";
+import { enhanceArticle, type Zoom } from "@/components/article/enhance";
 import { cn } from "@/lib/cn";
 
 /**
@@ -23,7 +23,7 @@ export function ArticleBody({
   permalink?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
+  const [zoom, setZoom] = useState<Zoom | null>(null);
 
   useEffect(
     () => (ref.current ? enhanceArticle(ref.current, { onZoom: setZoom, permalink }) : undefined),
@@ -33,7 +33,7 @@ export function ArticleBody({
   return (
     <>
       <div ref={ref} className={cn("prose", className ?? "mt-10")} dangerouslySetInnerHTML={{ __html: html }} />
-      {zoom && <Lightbox src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
+      {zoom && <Lightbox src={zoom.src} alt={zoom.alt} tone={zoom.tone} onClose={() => setZoom(null)} />}
     </>
   );
 }

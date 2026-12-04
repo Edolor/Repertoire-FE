@@ -14,10 +14,13 @@ export function Lightbox({
   src,
   alt,
   onClose,
+  tone,
 }: {
   src: string;
   alt: string;
   onClose: () => void;
+  /** An article image: the dark theme dims a screenshot and flips a diagram. */
+  tone?: "shot" | "diagram";
 }) {
   const [shown, setShown] = useState(false);
   useScrollLock(true); // mounted only while open
@@ -60,6 +63,7 @@ export function Lightbox({
       <img
         src={src}
         alt={alt}
+        data-tone={tone}
         onClick={(e) => e.stopPropagation()}
         className="max-h-full max-w-full cursor-zoom-out border border-divider object-contain"
       />

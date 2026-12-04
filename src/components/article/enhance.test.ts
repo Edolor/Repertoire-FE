@@ -86,7 +86,19 @@ describe("enhanceArticle", () => {
     expect(img).toHaveClass("zoomable");
     expect(chartImg).not.toHaveClass("zoomable");
     img.click();
-    expect(onZoom).toHaveBeenCalledWith({ src: expect.stringContaining("/a.webp"), alt: "A" });
+    expect(onZoom).toHaveBeenCalledWith({ src: expect.stringContaining("/a.webp"), alt: "A", tone: "shot" });
+  });
+
+  it("tells the zoom view whether it shows a screenshot or a white-ground diagram", () => {
+    const onZoom = vi.fn();
+    const root = mount(
+      '<figure><img class="diagram" src="/d.svg" alt="D"></figure>' +
+        '<figure><img src="/media/x/fig-2.webp" alt="F"></figure>' +
+        '<figure><img src="/media/x/bench.webp" alt="B"></figure>',
+    );
+    enhanceArticle(root, { onZoom });
+    root.querySelectorAll("img").forEach((img) => img.click());
+    expect(onZoom.mock.calls.map(([z]) => z.tone)).toEqual(["diagram", "diagram", "diagram"]);
   });
 
   it("copies a heading's link and goes to the section on a plain click", async () => {

@@ -61,9 +61,15 @@ function shownNote(id: string): HTMLElement | null {
  * else (the desktop reader window); it defaults to the current page.
  * Returns a cleanup function.
  */
+export type Zoom = { src: string; alt: string; tone: "shot" | "diagram" };
+
+// White-ground diagrams; the dark theme flips these rather than dimming them
+// (the same selectors as the html.dark rules in globals.css).
+const DIAGRAM = '.diagram, .prose figure img[src*="/fig-"], .prose figure img[src$="/bench.webp"]';
+
 export function enhanceArticle(
   root: HTMLElement,
-  { onZoom, permalink }: { onZoom: (img: { src: string; alt: string }) => void; permalink?: string },
+  { onZoom, permalink }: { onZoom: (img: Zoom) => void; permalink?: string },
 ): () => void {
   const cleanups: Array<() => void> = [];
   const on = (el: Element, type: string, fn: EventListener) => {
@@ -93,7 +99,8 @@ export function enhanceArticle(
     img.classList.add("zoomable");
     img.loading = "lazy";
     img.decoding = "async";
-    on(img, "click", () => onZoom({ src: img.currentSrc || img.src, alt: img.alt }));
+    const tone = img.matches(DIAGRAM) ? "diagram" : "shot";
+    on(img, "click", () => onZoom({ src: img.currentSrc || img.src, alt: img.alt, tone }));
   });
 
   root.querySelectorAll<HTMLElement>(".code-figure").forEach((fig) => {

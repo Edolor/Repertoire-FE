@@ -1738,12 +1738,14 @@
 
   /* Dark theme: screenshots step down from full white; diagrams drawn on
      white flip to dark paper with their hues kept. */
-  html.dark .article figure img {
+  html.dark .article figure img,
+  html.dark img[data-tone="shot"] {
     filter: brightness(0.85);
   }
   html.dark .article figure img.diagram,
   html.dark .article .prose figure img[src*="/fig-"],
-  html.dark .article .prose figure img[src$="/bench.webp"] {
+  html.dark .article .prose figure img[src$="/bench.webp"],
+  html.dark img[data-tone="diagram"] {
     filter: invert(0.9) hue-rotate(180deg);
   }
 
