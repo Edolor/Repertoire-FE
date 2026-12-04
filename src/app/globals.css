@@ -1764,6 +1764,56 @@
     stroke-width: 1;
   }
 
+  /* High-contrast (forced colors) themes: the drawings take the system's
+     text and highlight colours, which their tinted fills would not get, and
+     the rail's current row is marked by more than a colour. After the chart
+     and flow rules, so these win at equal specificity. */
+  @media (forced-colors: active) {
+    .chart-svg,
+    .flow-svg {
+      forced-color-adjust: none;
+    }
+    .chart-svg text,
+    .chart-svg .c-value,
+    .chart-svg .c-group,
+    .chart-svg .c-axis,
+    .chart-svg .is-hl text,
+    .flow-svg text,
+    .flow-svg .f-name,
+    .flow-svg .f-label {
+      fill: CanvasText;
+    }
+    .chart-svg .c-bar,
+    .chart-svg .c-dot {
+      fill: CanvasText;
+    }
+    .chart-svg .c-whisker,
+    .chart-svg .c-cap,
+    .chart-svg .c-zero,
+    .flow-svg .f-line,
+    .flow-svg .f-tick {
+      stroke: CanvasText;
+    }
+    .flow-svg .f-node {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+    .chart-svg .is-hl .c-bar,
+    .chart-svg .is-hl .c-dot {
+      fill: Highlight;
+    }
+    .chart-svg .is-hl .c-whisker,
+    .chart-svg .is-hl .c-cap {
+      stroke: Highlight;
+    }
+    .rail-row.is-active .rail-title {
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+  }
+
   /* Wide screens: margin notes sit just right of the text, so anything that
      breaks out past the text starts below the note beside it. */
   @media (min-width: 1280px) {
