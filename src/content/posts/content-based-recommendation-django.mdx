@@ -7,45 +7,46 @@ description: "Building a content-based recommendation API with Django, Django RE
 cover: /blog/content-based-recommendation-django/cover.png
 ---
 
-In this article we will explore how we can utilize Django, Django Rest framework TF-IDF Vectorization, Scikit-learn and Cosine Similarity, to build a fully functional Recommendation system.
+I built a content-based recommendation API with Django and Django REST Framework. It uses scikit-learn's TF-IDF vectorizer and cosine similarity, and caches the trained model with pickle so it is ready when the app starts.
 
-**Propsed Recommendation model:**
+This walkthrough covers the setup, the model, the view and the startup hook that trains the model. Two links go with it:
+
+1. The finished project on [GitHub](https://github.com/Edolor/E-commerce-Recommendation-System)
+2. The research paper behind it, [here](https://docs.google.com/document/d/1t3HunS2GO3dCXLV9JKwN15is8W_XhSkV5-DCn9hT4U0/edit)
+
+The diagram shows the proposed recommendation model.
 
 <figure>
-  <img src="/blog/content-based-recommendation-django/img-2.jpg" alt="Proposed Recommendation model" />
-  <figcaption>Proposed Recommendation model</figcaption>
+  <img src="/blog/content-based-recommendation-django/img-2.jpg" alt="Proposed recommendation model" />
+  <figcaption>Proposed recommendation model</figcaption>
 </figure>
 
-**Tools to be used:**
+I used these tools:
 
 - Django
 - Scikit-Learn
 - Pandas / Numpy
-- Django Rest Framework
-- Pickle (For storing the cached model)
+- Django REST Framework
+- Pickle, for storing the cached model
 
-**Side Note 1:** Link to Github for the completed project - [Here](https://github.com/Edolor/E-commerce-Recommendation-System)
+## Prerequisites
 
-**Side Note 2:** Link to research paper - [Here](https://docs.google.com/document/d/1t3HunS2GO3dCXLV9JKwN15is8W_XhSkV5-DCn9hT4U0/edit)
+You need the following installed:
 
-## Prerequisites:
+1. Python 3.10 or later ([download](https://www.python.org/downloads/))
+2. Docker, which is [optional](https://www.docker.com/get-started/)
+3. Pipenv ([installation and guide](https://realpython.com/pipenv-guide/))
 
-You should have the following setup:
+## Set up the project
 
-1. **>= Python3.10** [Learn more](https://www.python.org/downloads/)
-2. Docker ([Optional](https://www.docker.com/get-started/))
-3. Pipenv ([Installation and Learning Resource](https://realpython.com/pipenv-guide/))
-
-## First Steps:
-
-Firstly we setup our Virtual environment using
+First I set up a virtual environment and install the requirements. The screenshot shows the commands.
 
 <figure>
-  <img src="/blog/content-based-recommendation-django/img-3.png" alt="Setting up virtual environment and installng Requirements." />
-  <figcaption>Setting up virtual environment and installng Requirements.</figcaption>
+  <img src="/blog/content-based-recommendation-django/img-3.png" alt="Setting up the virtual environment and installing requirements." />
+  <figcaption>Setting up the virtual environment and installing requirements.</figcaption>
 </figure>
 
-Below is the requirements.txt
+These are the pinned requirements:
 
 ```text title="requirements.txt"
 asgiref==3.6.0
@@ -93,33 +94,35 @@ urllib3==2.0.2
 whitenoise==6.4.0
 ```
 
-After that we setup Django using:
+Then I create the Django project:
 
 ```bash
 django-admin startproject ecommerce
 ```
 
-Next we create a new app using:
+Next I create the recommender app:
 
 ```bash
 django-admin startapp recommender
 ```
 
-Next we setup the app in our **ecommerce/**`settings.py`
+The app is then registered in `ecommerce/settings.py`, as the screenshot shows.
 
 <figure>
   <img src="/blog/content-based-recommendation-django/img-4.png" alt="settings.py" />
   <figcaption>settings.py</figcaption>
 </figure>
 
-Lets create a **recommender/**`models.py` file and include the below content ([File Here](https://github.com/Edolor/E-commerce-Recommendation-System/blob/master/recommender/models.py)):
+## Add the model and the view
+
+The model lives in `recommender/models.py` ([full file](https://github.com/Edolor/E-commerce-Recommendation-System/blob/master/recommender/models.py)). The screenshot shows its contents.
 
 <figure>
   <img src="/blog/content-based-recommendation-django/img-5.png" alt="models.py" />
   <figcaption>models.py</figcaption>
 </figure>
 
-We then register the file in **recommender/admin.py**
+I then register it in `recommender/admin.py`:
 
 ```python title="recommender/admin.py"
 from django.contrib import admin
@@ -128,14 +131,16 @@ from .models import SimilarityModel
 admin.site.register(SimilarityModel)
 ```
 
-Now in **recommender/`views.py`** we'll have **([File Here](https://github.com/Edolor/E-commerce-Recommendation-System/blob/master/recommender/views.py))**
+The view goes in `recommender/views.py` ([full file](https://github.com/Edolor/E-commerce-Recommendation-System/blob/master/recommender/views.py)). The screenshot shows the whole view.
 
 <figure>
   <img src="/blog/content-based-recommendation-django/img-6.png" alt="recommender/views.py" />
   <figcaption>recommender/views.py</figcaption>
 </figure>
 
-Finally for the recommender, we setup **recommender/`apps.py`** to ensure we train our models immediately our server is spawned on production ([Learn more about ready() and Django Signals](https://docs.djangoproject.com/en/5.0/topics/signals/)).
+## Train the model when the server starts
+
+Last, `recommender/apps.py` calls the training function from `ready()`, so the model trains as soon as the server starts in production. The Django docs explain [ready() and signals](https://docs.djangoproject.com/en/5.0/topics/signals/).
 
 ```python title="recommender/apps.py"
 from django.apps import AppConfig
@@ -149,16 +154,12 @@ class RecommenderConfig(AppConfig):
         train_model_init() # Handle initial setup of model
 ```
 
-The end.🔚
+This walkthrough covers only the fundamentals of a full content-based recommender in Django. The [completed project](https://www.geeksforgeeks.org/ml-content-based-recommender-system/) shows more of how the apps in the Django project work together.
 
-## Conclusion
-
-This article primarily **touched the fundamentals** of building a full-scale content-based recommendation systems with Django. View the [Completed Project](https://www.geeksforgeeks.org/ml-content-based-recommender-system/) to understand more how the various apps within the Django project communicate and interact.
-
-## Extra Resources
+## Further reading
 
 1. Learn more about [TF-IDF Vectorizer](https://www.geeksforgeeks.org/understanding-tf-idf-term-frequency-inverse-document-frequency/)
 2. Learn more about [Cosine Similarity](https://medium.com/@arjunprakash027/understanding-cosine-similarity-a-key-concept-in-data-science-72a0fcc57599)
 3. Learn more about [Content Based Recommendation Systems - Practical](https://medium.com/@prateekgaurav/step-by-step-content-based-recommendation-system-823bbfd0541c)
-4. View the Github Repository [Here](https://github.com/Edolor/E-commerce-Recommendation-System)
+4. View the GitHub repository [here](https://github.com/Edolor/E-commerce-Recommendation-System)
 5. Learn more about [Content Based Recommendation Systems - Theory](https://www.geeksforgeeks.org/ml-content-based-recommender-system/)
