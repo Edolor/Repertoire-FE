@@ -1831,10 +1831,12 @@
   }
 
   /* Dark theme: screenshots step down from full white; diagrams drawn on
-     white flip to dark paper with their hues kept. On the article page and
-     in the desktop reader window, which shows the same body. */
+     white flip to dark paper with their hues kept. On the article page
+     (gallery screens and their thumbnails included) and in the desktop
+     reader window, which shows the same body. */
   html.dark .article figure img,
   html.dark .os-reader figure img,
+  html.dark .work-gallery img,
   html.dark img[data-tone="shot"] {
     filter: brightness(0.85);
   }

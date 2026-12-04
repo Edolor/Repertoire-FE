@@ -19,6 +19,10 @@ describe("dark-theme image filters", () => {
     expect(shot).toContain("html.dark .os-reader figure img");
   });
 
+  it("dims a case study's gallery screens and thumbnails like its inline stills", () => {
+    expect(shot).toContain("html.dark .work-gallery img");
+  });
+
   it("flips white-ground diagrams in the desktop reader as on the page", () => {
     const page = diagram.filter((s) => s.startsWith("html.dark .article "));
     expect(page.length).toBeGreaterThan(0);
