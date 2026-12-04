@@ -172,7 +172,7 @@ Next we define some variables **(loginURLS, teacherURLS, studentURLS, protectedU
 
 Finally, we get to defining the actual middleware😤, the typical structure for **middlewares in NextJS is**
 
-```ts
+```ts title="middleware.ts"
 export default function middleware(req: NextRequest) {
     const res = NextResponse.next();
 
@@ -212,7 +212,7 @@ Yayy🍃, we are done.
 
 The completed code is attached below, brace yourself:)
 
-```ts
+```ts title="middleware.ts" lines
 import { deleteCookie, hasCookie } from "cookies-next";
 import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";

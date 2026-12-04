@@ -47,7 +47,7 @@ Firstly we setup our Virtual environment using
 
 Below is the requirements.txt
 
-```text
+```text title="requirements.txt"
 asgiref==3.6.0
 cachetools==4.2.4
 certifi==2022.12.7
@@ -121,7 +121,7 @@ Lets create a **recommender/**`models.py` file and include the below content ([F
 
 We then register the file in **recommender/admin.py**
 
-```python
+```python title="recommender/admin.py"
 from django.contrib import admin
 from .models import SimilarityModel
 
@@ -137,7 +137,7 @@ Now in **recommender/`views.py`** we'll have **([File Here](https://github.com/E
 
 Finally for the recommender, we setup **recommender/`apps.py`** to ensure we train our models immediately our server is spawned on production ([Learn more about ready() and Django Signals](https://docs.djangoproject.com/en/5.0/topics/signals/)).
 
-```python
+```python title="recommender/apps.py"
 from django.apps import AppConfig
 
 class RecommenderConfig(AppConfig):

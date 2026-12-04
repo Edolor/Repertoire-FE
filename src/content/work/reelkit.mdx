@@ -140,6 +140,10 @@ cuts between words, music under the edit.
 | Challenges passing every check | 95 to 110 | 96 to 114 |
 | Time for all 150 (run 1) | 13.8 h | 8.8 h |
 
+{chart=bar label=1 col=2,3 rows=1-2 max=100 title="Share of checks passed" caption="Each bar is one model's share of all checks in that run."}
+
+Table: Results from the desktop-app benchmark, for both local models.
+
 The first run found real bugs in the model loop. One broken tool call with invalid
 JSON stayed in the history, and llama-server refused every later turn: 13
 turns across 7 challenges were lost that way. Now such a call is kept as
