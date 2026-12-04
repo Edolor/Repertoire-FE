@@ -4,6 +4,7 @@ import Link from "next/link";
 import { work } from "#content";
 import { Badge } from "@/components/ui/Badge";
 import { WorkMedia } from "@/components/work/WorkMedia";
+import { CoverIntro } from "@/components/work/CoverIntro";
 import { GalleryViewer } from "@/components/work/GalleryViewer";
 import { InlineMedia } from "@/components/work/InlineMedia";
 import { splitAtMarkers } from "@/lib/inline-media";
@@ -15,6 +16,8 @@ import { graph, articleNode, breadcrumbNode } from "@/lib/seo";
 // closed: any slug outside generateStaticParams serves the static not-found
 // from the CDN instead of spinning up an on-demand render.
 export const dynamicParams = false;
+
+const COVER_FRAME = "overflow-hidden border-y border-divider bg-bg sm:border";
 
 export function generateStaticParams() {
   return work.filter((w) => !w.draft).map((w) => ({ slug: w.slug }));
@@ -89,16 +92,21 @@ export default async function WorkPage({
       {w.cover && (
         // The project's own clip leads the page: wider than the text column
         // and rising into place like the home hero (still under reduced motion).
-        <figure className="hero-rise mt-6 -mx-5 sm:-mx-8 min-[900px]:-mx-16 lg:-mx-32 xl:-mx-48">
-          <div className="overflow-hidden border-y border-divider bg-bg sm:border">
-            <WorkMedia
-              item={w.cover}
-              eager
-              live
-              expandable
-              className="h-auto object-contain"
-            />
-          </div>
+        // Flagships with an intro open on their numbers first.
+        <figure className="hero-rise mt-6 -mx-5 flow-root sm:-mx-8 min-[900px]:-mx-16 lg:-mx-32 xl:-mx-48">
+          {w.intro ? (
+            <CoverIntro item={w.cover} intro={w.intro} frameClassName={COVER_FRAME} />
+          ) : (
+            <div className={COVER_FRAME}>
+              <WorkMedia
+                item={w.cover}
+                eager
+                live
+                expandable
+                className="h-auto object-contain"
+              />
+            </div>
+          )}
           {w.cover.caption && (
             <figcaption className="mt-2 px-5 text-sm text-text/60 sm:px-0">
               {w.cover.caption}

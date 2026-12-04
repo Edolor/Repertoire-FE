@@ -73,6 +73,21 @@ const inlineMedia = s.object({
   caption: s.string().max(240).optional(),
 });
 
+// Numbers a flagship cover opens on before its clip plays. Lives on the
+// work entry, not on each media item, since it describes the project.
+const intro = s.object({
+  title: s.string().max(80).optional(),
+  stats: s
+    .array(
+      s.object({
+        value: s.string().max(14),
+        label: s.string().max(48),
+      }),
+    )
+    .min(2)
+    .max(4),
+});
+
 const work = defineCollection({
   name: "Work",
   pattern: "work/**/*.mdx",
@@ -98,6 +113,8 @@ const work = defineCollection({
       // Same-origin only (CSP img-src/media-src 'self'): files live under
       // public/media/work/<slug>/. A .webm/.mp4 src renders as a muted loop.
       cover: media.optional(),
+      // Shown over the cover first, then opened into it. Needs a cover.
+      intro: intro.optional(),
       gallery: s.array(media).default([]),
       inline: s.record(s.string().regex(/^[a-z0-9-]+$/), inlineMedia).default({}),
       links: s
@@ -134,6 +151,9 @@ export default defineConfig({
   prepare: ({ posts, work }) => {
     // Every [[media:key]] marker needs an entry, and every entry a marker.
     for (const w of work) {
+      if (w.intro && !w.cover) {
+        throw new Error(`${w.slug}: an intro opens into the cover, so it needs one`);
+      }
       const used = markerKeys(w.body);
       const declared = Object.keys(w.inline);
       const missing = used.filter((k) => !declared.includes(k));

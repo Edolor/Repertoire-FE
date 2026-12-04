@@ -1,0 +1,141 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, act, within } from "@testing-library/react";
+import { CoverIntro, HOLD_MS, REVEAL_MS, CLOSE_MS } from "@/components/work/CoverIntro";
+
+const clip = {
+  src: "/media/work/demo/cover.mp4",
+  poster: "/media/work/demo/cover.webp",
+  alt: "The agent opens a page in its own browser and answers",
+  aspect: "16/9",
+};
+const intro = {
+  title: "One agent, built five times",
+  stats: [
+    { value: "5", label: "agent frameworks" },
+    { value: "55", label: "patient messages scored" },
+    { value: "8 of 8", label: "emergencies caught, every run" },
+    { value: "84.8 to 87.3%", label: "fully correct" },
+  ],
+};
+
+// Every observed box reports itself as on screen straight away.
+class NearIO {
+  constructor(private cb: IntersectionObserverCallback) {}
+  observe(el: Element) {
+    this.cb(
+      [{ isIntersecting: true, target: el } as IntersectionObserverEntry],
+      this as unknown as IntersectionObserver,
+    );
+  }
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+}
+
+function stubReducedMotion(reduce: boolean) {
+  vi.stubGlobal("matchMedia", (q: string) => ({
+    matches: reduce && q === "(prefers-reduced-motion: reduce)",
+    media: q,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+  window.matchMedia = globalThis.matchMedia;
+}
+
+const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const card = (c: HTMLElement) => c.querySelector("[data-phase]")!;
+
+let play: ReturnType<typeof vi.spyOn>;
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal("IntersectionObserver", NearIO);
+  stubReducedMotion(false);
+  // jsdom has no media playback.
+  play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("CoverIntro", () => {
+  it("puts the title and each figure with its label on the card as text", () => {
+    render(<CoverIntro item={clip} intro={intro} />);
+    expect(screen.getByText(intro.title)).toBeInTheDocument();
+    const items = within(screen.getByRole("list", { name: "Key figures" })).getAllByRole("listitem");
+    expect(items.map((li) => li.textContent)).toEqual([
+      "5 agent frameworks",
+      "55 patient messages scored",
+      "8 of 8 emergencies caught, every run",
+      "84.8 to 87.3% fully correct",
+    ]);
+  });
+
+  it("holds the card while on screen, then opens it and only then plays the clip", () => {
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    tick(HOLD_MS - 100);
+    expect(card(container)).toHaveAttribute("data-phase", "card");
+    expect(play).not.toHaveBeenCalled();
+
+    tick(100);
+    expect(card(container)).toHaveAttribute("data-phase", "opening");
+    expect(play).not.toHaveBeenCalled();
+
+    tick(REVEAL_MS);
+    expect(card(container)).toHaveAttribute("data-phase", "open");
+    expect(play).toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Replay intro" })).toBeInTheDocument();
+  });
+
+  it("waits while the cover is off screen", () => {
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class extends NearIO {
+        observe() {}
+      },
+    );
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    tick(HOLD_MS * 4);
+    expect(card(container)).toHaveAttribute("data-phase", "card");
+  });
+
+  it("keeps the card up under reduced motion, with the clip's own controls", () => {
+    stubReducedMotion(true);
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    tick(HOLD_MS * 4);
+    expect(card(container)).toHaveAttribute("data-phase", "card");
+    expect(screen.getByText("84.8 to 87.3%")).toBeInTheDocument();
+    expect(container.querySelector("video")).toHaveAttribute("controls");
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it("brings the card back on Replay, pauses the clip, and opens again after the hold", () => {
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    tick(HOLD_MS);
+    tick(REVEAL_MS);
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    pause.mockClear();
+
+    fireEvent.click(screen.getByRole("button", { name: "Replay intro" }));
+    expect(card(container)).toHaveAttribute("data-phase", "card");
+    expect(pause).toHaveBeenCalled();
+    // Same button, so keyboard focus stays put.
+    expect(screen.getByRole("button", { name: "Skip intro" })).toBeInTheDocument();
+
+    tick(CLOSE_MS + HOLD_MS - 100);
+    expect(card(container)).toHaveAttribute("data-phase", "card");
+    tick(100);
+    tick(REVEAL_MS);
+    expect(card(container)).toHaveAttribute("data-phase", "open");
+  });
+
+  it("opens straight away on Skip", () => {
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    fireEvent.click(screen.getByRole("button", { name: "Skip intro" }));
+    expect(card(container)).toHaveAttribute("data-phase", "opening");
+    tick(REVEAL_MS);
+    expect(card(container)).toHaveAttribute("data-phase", "open");
+  });
+});

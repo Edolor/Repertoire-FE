@@ -39,6 +39,7 @@ export type Work = {
   stack: string[];
   featured: boolean;
   cover?: WorkMediaItem;
+  intro?: WorkIntro;
   gallery: WorkMediaItem[];
   inline: Record<string, InlineMedia>;
   links: { github?: string; live?: string; paper?: string; article?: string };
@@ -53,6 +54,11 @@ export type WorkMediaItem = {
   poster?: string;
   fit?: "cover" | "contain";
   aspect?: string;
+};
+
+export type WorkIntro = {
+  title?: string;
+  stats: { value: string; label: string }[];
 };
 
 export type InlineMedia = {
