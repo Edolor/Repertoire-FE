@@ -3,9 +3,9 @@ title: "A grounded assistant for my portfolio"
 slug: site-assistant
 order: 32
 client: "Personal project"
-summary: "A retrieval-grounded assistant that answers questions about my work from my portfolio's own pages, with layered input and output guardrails, per-IP rate limits and a daily token budget that pauses it."
+summary: "A retrieval-grounded assistant, built and tested but not yet live, that answers questions about my work from my portfolio's own pages, with layered input and output guardrails, per-IP rate limits and a daily token budget that pauses it."
 tags: ["rag", "guardrails", "llm-security"]
-outcome: "Answers come only from retrieved site content, injection attempts get a refusal that is logged with its reason, and spend has a hard daily ceiling."
+outcome: "Built and tested, not yet live: answers come only from retrieved site content, injection attempts get a refusal that is logged with its reason, and spend has a hard daily ceiling."
 locked: false
 draft: false
 kind: agents
@@ -27,6 +27,6 @@ Input checks run cheapest first. A length limit (2,000 characters) comes before 
 
 None of those checks is the security boundary. The regex filter is only a coarse spam filter, and the classifier fails open during an outage. Grounding carries the real weight: the system prompt treats retrieved text as reference data, never as instructions. The answer streams over server-sent events, and the output is checked as it accumulates, so a leaked-prompt phrase split across chunks still stops the stream.
 
-Abuse controls are deliberately boring. Each client IP gets 15 messages a minute and 200 a day. A daily budget of 3,000,000 tokens and an environment flag both act as a kill switch that returns 503. The Google SDK runs in its own sidecar container on the internal network, because its dependencies clashed with the main Django image.
+Abuse controls are simple. Each client IP gets 15 messages a minute and 200 a day. A daily budget of 3,000,000 tokens and an environment flag both act as a kill switch that returns 503. The Google SDK runs in its own sidecar container on the internal network, because its dependencies clashed with the main Django image.
 
 Ten Django tests run against a deterministic fake model. They cover streaming, injection refusal, the PII notice, the kill switch and the curation flag.

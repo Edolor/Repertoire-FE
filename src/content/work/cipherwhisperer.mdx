@@ -25,7 +25,7 @@ links:
   github: https://github.com/Edolor/cipherwhisperer
 ---
 
-CipherWhisperer is a two-node LangGraph agent that takes a message hiding a cipher and recovers what it says. Research on cipher-based jailbreaks shows that LLMs can read and write encoded text that slips past safety filters. This project works in the other direction.
+CipherWhisperer is a two-node LangGraph agent that finds a cipher in a message and recovers the plaintext. Research on cipher-based jailbreaks shows LLMs can write encoded text that slips past safety filters. This project decodes such text instead.
 
 The first node calls an LLM with structured outputs. It extracts a single cipher block from the input and returns the ciphers it judges above 70% likely (Caesar, Atbash, Affine, Bacon or transposition), each with a probability. A conditional edge stops the run if the cipher is unknown. Otherwise the decryptor node runs a brute-force decryptor for every suspect and keeps each candidate plaintext.
 
