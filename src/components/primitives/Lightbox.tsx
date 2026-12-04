@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useScrollLock } from "@/lib/scroll-lock";
 
 /**
@@ -23,7 +23,16 @@ export function Lightbox({
   tone?: "shot" | "diagram";
 }) {
   const [shown, setShown] = useState(false);
+  const close = useRef<HTMLButtonElement>(null);
   useScrollLock(true); // mounted only while open
+
+  // Focus moves into the preview and back to what opened it, without
+  // scrolling the page under either.
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    close.current?.focus({ preventScroll: true });
+    return () => opener?.focus?.({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     // Flip to opacity:1 on the next frame so the CSS transition runs.
@@ -52,6 +61,7 @@ export function Lightbox({
       onClick={onClose}
     >
       <button
+        ref={close}
         type="button"
         onClick={onClose}
         aria-label="Close preview"

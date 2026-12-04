@@ -89,6 +89,25 @@ describe("enhanceArticle", () => {
     expect(onZoom).toHaveBeenCalledWith({ src: expect.stringContaining("/a.webp"), alt: "A", tone: "shot" });
   });
 
+  it("opens a figure image from the keyboard, named as a button", () => {
+    const onZoom = vi.fn();
+    const root = mount('<figure><img src="/a.webp" alt="The inbox"></figure><figure class="chart"><img src="/c.webp" alt="C"></figure>');
+    enhanceArticle(root, { onZoom });
+    const [img, chartImg] = root.querySelectorAll("img");
+    expect(img).toHaveAttribute("tabindex", "0");
+    expect(img).toHaveAttribute("role", "button");
+    expect(img).toHaveAccessibleName("Enlarge image: The inbox");
+    expect(chartImg).not.toHaveAttribute("tabindex");
+    for (const key of ["Enter", " "]) {
+      const ev = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      img.dispatchEvent(ev);
+      expect(ev.defaultPrevented).toBe(true);
+    }
+    img.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true }));
+    expect(onZoom).toHaveBeenCalledTimes(2);
+    expect(onZoom).toHaveBeenCalledWith({ src: expect.stringContaining("/a.webp"), alt: "The inbox", tone: "shot" });
+  });
+
   it("tells the zoom view whether it shows a screenshot or a white-ground diagram", () => {
     const onZoom = vi.fn();
     const root = mount(

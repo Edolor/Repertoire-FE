@@ -56,7 +56,8 @@ const DIAGRAM = '.diagram, .prose figure img[src*="/fig-"], .prose figure img[sr
 /**
  * Wires up compiled article HTML (src/lib/rehype), all additive so the piece
  * reads the same if this never runs:
- *  - figure images open in a zoom view and load lazily
+ *  - figure images open in a zoom view (click, or Enter or Space once
+ *    focused) and load lazily
  *  - each code header's Copy button appears and copies its block
  *  - each heading's "#" copies the section's link and goes there
  *  - other links within the article (references, notes) glide there and
@@ -108,7 +109,18 @@ export function enhanceArticle(
     img.loading = "lazy";
     img.decoding = "async";
     const tone = img.matches(DIAGRAM) ? "diagram" : "shot";
-    on(img, "click", () => onZoom({ src: img.currentSrc || img.src, alt: img.alt, tone }));
+    const open = () => onZoom({ src: img.currentSrc || img.src, alt: img.alt, tone });
+    // Reachable and named for keyboard and screen-reader users too.
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.setAttribute("aria-label", img.alt ? `Enlarge image: ${img.alt}` : "Enlarge image");
+    on(img, "click", open);
+    on(img, "keydown", (e) => {
+      const key = (e as KeyboardEvent).key;
+      if (key !== "Enter" && key !== " ") return;
+      e.preventDefault();
+      open();
+    });
   });
 
   root.querySelectorAll<HTMLElement>(".code-figure").forEach((fig) => {
