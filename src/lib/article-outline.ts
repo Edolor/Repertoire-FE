@@ -20,9 +20,17 @@ export function decode(s: string): string {
   });
 }
 
+// An opening tag's attributes. hast-util-to-html leaves ">" raw inside a
+// quoted value ("Cost > accuracy"), so a quoted run is taken whole.
+const ATTRS = String.raw`((?:[^>"']|"[^"]*"|'[^']*')*)`;
+const TAG = new RegExp(String.raw`<\/?[a-zA-Z]${ATTRS}>`, "g");
+
 /** Text of an HTML fragment, tags dropped, whitespace collapsed. */
 export const plainText = (html: string) =>
-  decode(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  decode(html.replace(TAG, " ")).replace(/\s+/g, " ").trim();
+
+const H2 = new RegExp(String.raw`<h2\b${ATTRS}>([\s\S]*?)<\/h2>`, "g");
+const FIGURE = new RegExp(String.raw`<figure\b${ATTRS}>`, "g");
 
 function attrs(tag: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -32,7 +40,7 @@ function attrs(tag: string): Record<string, string> {
 
 /** The article's H2s, in order. */
 export function sections(html: string): Section[] {
-  return Array.from(html.matchAll(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/g))
+  return Array.from(html.matchAll(H2))
     .map((m) => ({ id: attrs(m[1]).id ?? "", title: plainText(m[2]) }))
     .filter((s) => s.id);
 }
@@ -44,7 +52,7 @@ const PRIORITY = { chart: 0, figure: 1, table: 2 } as const;
  * first, then figures, then tables; the list stays in reading order.
  */
 export function figureList(html: string, max = 6): FigureRef[] {
-  const all = Array.from(html.matchAll(/<figure\b([^>]*)>/g))
+  const all = Array.from(html.matchAll(FIGURE))
     .map((m, order) => ({ a: attrs(m[1]), order }))
     .filter(({ a }) => a.id && a["data-label"] && a["data-figure"])
     .map(({ a, order }) => ({

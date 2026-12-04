@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { h } from "hastscript";
+import { toHtml } from "hast-util-to-html";
 import { figureList, plainText, sections, splitDek } from "./article-outline";
 
 const fig = (id: string, kind: string, label: string, title = id) =>
@@ -22,6 +24,21 @@ describe("figureList", () => {
       { id: "table-1", label: "Table 1", title: "table-1", kind: "table" },
       { id: "fig-1", label: "Fig 1", title: "Cost & time", kind: "chart" },
     ]);
+  });
+
+  it("reads a title with \">\" in it, which the serializer leaves raw inside the quotes", () => {
+    // The order the chart and figure plugins leave: data-title before data-label.
+    const html = toHtml([
+      h("figure", { className: ["chart"], dataFigure: "chart", dataTitle: "Cost > accuracy", id: "fig-1", dataLabel: "Fig 1" }),
+      h("figure", { dataFigure: "figure", dataTitle: "In > out", id: "fig-2", dataLabel: "Fig 2" }),
+      h("div", { className: ["hd"] }, [h("h2", { title: "a > b", id: "why" }, ["Why ", h("abbr", { title: "x > y" }, "it")])]),
+    ]);
+    expect(html).toContain('data-title="Cost > accuracy"');
+    expect(figureList(html)).toEqual([
+      { id: "fig-1", label: "Fig 1", title: "Cost > accuracy", kind: "chart" },
+      { id: "fig-2", label: "Fig 2", title: "In > out", kind: "figure" },
+    ]);
+    expect(sections(html)).toEqual([{ id: "why", title: "Why it" }]);
   });
 
   it("past the cap keeps charts, then figures, then tables, still in reading order", () => {
