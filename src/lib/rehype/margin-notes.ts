@@ -57,6 +57,7 @@ export function rehypeMarginNotes() {
 
     // Refs grouped by the top-level block that holds them.
     const pending: { block: Element; num: string; content: ElementContent[] }[] = [];
+    const cited = new Set<string>();
     walk(tree, (node, ancestors) => {
       if (!(node.tagName === "a" && "dataFootnoteRef" in (node.properties ?? {}))) return;
       const target = String(node.properties?.href ?? "").replace(/^#/, "");
@@ -64,6 +65,9 @@ export function rehypeMarginNotes() {
       const num = textOf(node);
       // Leaving either case alone would ship a link to the removed list.
       if (!li) throw new Error(`Footnote reference ${num} has no note.`);
+      // A second citation would write the note's ids twice.
+      if (cited.has(target)) throw new Error(`Footnote ${num} is cited more than once; cite each note once.`);
+      cited.add(target);
       const content = noteContent(li);
       const words = textOf(el("span", {}, content)).split(/\s+/).filter(Boolean).length;
       if (words > MAX_NOTE_WORDS) {

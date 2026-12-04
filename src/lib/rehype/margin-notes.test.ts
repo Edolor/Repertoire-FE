@@ -105,6 +105,16 @@ describe("rehypeMarginNotes", () => {
     );
   });
 
+  it("stops the build when one note is cited twice", () => {
+    // remark-gfm gives the second citation of [^1] the id fnref-1-2 and the same number.
+    const html = gfm("The note.").replace(
+      "</p>\n<p>Next paragraph.",
+      ' again<sup><a href="#user-content-fn-1" id="user-content-fnref-1-2" data-footnote-ref>1</a></sup>.</p>\n<p>Next paragraph.',
+    );
+    expect(html).toContain("fnref-1-2");
+    expect(() => run(html, rehypeMarginNotes)).toThrow("Footnote 1 is cited more than once; cite each note once.");
+  });
+
   it("does nothing without footnotes", () => {
     expect(run("<p>Plain.</p>", rehypeMarginNotes)).toBe("<p>Plain.</p>");
   });
