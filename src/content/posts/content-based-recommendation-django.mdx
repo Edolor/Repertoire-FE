@@ -11,8 +11,8 @@ I built a content-based recommendation API with Django and Django REST Framework
 
 This walkthrough covers the setup, the model, the view and the startup hook that trains the model. Two links go with it:
 
-1. The finished project on [GitHub](https://github.com/Edolor/E-commerce-Recommendation-System)
-2. The research paper behind it, [here](https://docs.google.com/document/d/1t3HunS2GO3dCXLV9JKwN15is8W_XhSkV5-DCn9hT4U0/edit)
+1. The [finished project on GitHub](https://github.com/Edolor/E-commerce-Recommendation-System)
+2. The [research paper behind it](https://docs.google.com/document/d/1t3HunS2GO3dCXLV9JKwN15is8W_XhSkV5-DCn9hT4U0/edit)
 
 The diagram shows the proposed recommendation model.
 
@@ -33,9 +33,9 @@ I used these tools:
 
 You need the following installed:
 
-1. Python 3.10 or later ([download](https://www.python.org/downloads/))
-2. Docker, which is [optional](https://www.docker.com/get-started/)
-3. Pipenv ([installation and guide](https://realpython.com/pipenv-guide/))
+1. Python 3.10 or later ([Python downloads](https://www.python.org/downloads/))
+2. Docker, which is optional ([get started with Docker](https://www.docker.com/get-started/))
+3. Pipenv ([a Pipenv installation guide](https://realpython.com/pipenv-guide/))
 
 ## Set up the project
 
@@ -115,7 +115,7 @@ The app is then registered in `ecommerce/settings.py`, as the screenshot shows.
 
 ## Add the model and the view
 
-The model lives in `recommender/models.py` ([full file](https://github.com/Edolor/E-commerce-Recommendation-System/blob/master/recommender/models.py)). The screenshot shows its contents.
+The model lives in `recommender/models.py` ([models.py on GitHub](https://github.com/Edolor/E-commerce-Recommendation-System/blob/master/recommender/models.py)). The screenshot shows its contents.
 
 <figure>
   <img src="/blog/content-based-recommendation-django/img-5.png" alt="models.py" />
@@ -131,7 +131,7 @@ from .models import SimilarityModel
 admin.site.register(SimilarityModel)
 ```
 
-The view goes in `recommender/views.py` ([full file](https://github.com/Edolor/E-commerce-Recommendation-System/blob/master/recommender/views.py)). The screenshot shows the whole view.
+The view goes in `recommender/views.py` ([views.py on GitHub](https://github.com/Edolor/E-commerce-Recommendation-System/blob/master/recommender/views.py)). The screenshot shows the whole view.
 
 <figure>
   <img src="/blog/content-based-recommendation-django/img-6.png" alt="recommender/views.py" />
@@ -154,12 +154,12 @@ class RecommenderConfig(AppConfig):
         train_model_init() # Handle initial setup of model
 ```
 
-This walkthrough covers only the fundamentals of a full content-based recommender in Django. The [completed project](https://www.geeksforgeeks.org/ml-content-based-recommender-system/) shows more of how the apps in the Django project work together.
+This walkthrough covers only the fundamentals of a full content-based recommender in Django. The [completed project on GitHub](https://github.com/Edolor/E-commerce-Recommendation-System) shows more of how the apps in the Django project work together.
 
 ## Further reading
 
-1. Learn more about [TF-IDF Vectorizer](https://www.geeksforgeeks.org/understanding-tf-idf-term-frequency-inverse-document-frequency/)
-2. Learn more about [Cosine Similarity](https://medium.com/@arjunprakash027/understanding-cosine-similarity-a-key-concept-in-data-science-72a0fcc57599)
-3. Learn more about [Content Based Recommendation Systems - Practical](https://medium.com/@prateekgaurav/step-by-step-content-based-recommendation-system-823bbfd0541c)
-4. View the GitHub repository [here](https://github.com/Edolor/E-commerce-Recommendation-System)
-5. Learn more about [Content Based Recommendation Systems - Theory](https://www.geeksforgeeks.org/ml-content-based-recommender-system/)
+1. [Understanding TF-IDF](https://www.geeksforgeeks.org/understanding-tf-idf-term-frequency-inverse-document-frequency/)
+2. [Understanding cosine similarity](https://medium.com/@arjunprakash027/understanding-cosine-similarity-a-key-concept-in-data-science-72a0fcc57599)
+3. [Content-based recommendation systems: a practical walkthrough](https://medium.com/@prateekgaurav/step-by-step-content-based-recommendation-system-823bbfd0541c)
+4. [The E-commerce Recommendation System repository on GitHub](https://github.com/Edolor/E-commerce-Recommendation-System)
+5. [Content-based recommendation systems: the theory](https://www.geeksforgeeks.org/ml-content-based-recommender-system/)
