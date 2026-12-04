@@ -1452,17 +1452,24 @@
     height: auto;
     overflow: visible;
   }
-  @container (min-width: 860px) {
+  /* The body drawing shows by default, so an engine without container
+     queries still draws the chart; range syntax leaves no width between
+     the breakpoints where nothing matches. */
+  .chart-body {
+    display: block;
+  }
+  @container (width >= 860px) {
+    .chart-body {
+      display: none;
+    }
     .chart-wide {
       display: block;
     }
   }
-  @container (min-width: 560px) and (max-width: 859.98px) {
+  @container (width < 560px) {
     .chart-body {
-      display: block;
+      display: none;
     }
-  }
-  @container (max-width: 559.98px) {
     .chart-narrow {
       display: block;
       max-width: 420px;
@@ -1683,12 +1690,14 @@
     height: auto;
     overflow: visible;
   }
-  @container (min-width: 560px) {
-    .flow-across {
-      display: block;
-    }
+  /* As with charts: the wide drawing by default, the stacked one swapped in. */
+  .flow-across {
+    display: block;
   }
-  @container (max-width: 559.98px) {
+  @container (width < 560px) {
+    .flow-across {
+      display: none;
+    }
     .flow-stacked {
       display: block;
       max-width: 420px;
