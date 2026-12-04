@@ -95,7 +95,7 @@ Table: The classes each adapter uses for the agent, the model client and the too
 
 The loop is the same in all five; the next sections show what each framework adds to its requests.
 
-## Accuracy did not separate the five frameworks
+## Accuracy did not separate the frameworks
 
 <figure>
   <img src="/blog/one-agent-five-frameworks/fig-accuracy.webp" alt="Every framework's 95% interval overlaps every other's. LangGraph: mean 87.3%, interval 79 to 95; CrewAI: mean 84.8%, interval 75 to 93; Strands Agents: mean 87.3%, interval 78 to 95; Microsoft Agent Framework: mean 85.5%, interval 76 to 93; Google ADK: mean 86.7%, interval 78 to 95." />
@@ -152,7 +152,7 @@ Missing details were the field most often wrong in every framework. These are de
 
 Of the 240 voicemail attempts, 69 failed. Of those 69, 32 named no patient where the key expected one. 15 named a patient where the key expected none, and 1 named a different patient. 52 listed the wrong missing details. Some failed in more than one way. The prompt warns that transcripts may misspell names. I did not test whether misspelled names caused these failures.
 
-## What reached the model changed in four places
+## Four changes to what reached the model
 
 Anthropic's engineers warn that the abstraction layers in agent frameworks "can obscure the underlying prompts and responses"<sup><a href="#ref-9">9</a></sup>. I recorded the requests each framework sent to OpenAI, at the versions listed at the end<sup><a href="#ref-1">1</a></sup>. They differ in four places: the prompt text, the tool descriptions, attached photos and tool errors.
 
@@ -214,7 +214,7 @@ Error: Function failed.
 
 The other four differ as well<sup><a href="#ref-1">1</a></sup>. LangGraph and Strands Agents mark the result as an error. ADK keeps the flag inside its JSON. CrewAI passes the error text but drops the flag, so nothing in its request marks the result as an error. I did not measure whether these differences change accuracy.
 
-## Photo messages were most of Google ADK's cost
+## Photo messages: most of Google ADK's cost
 
 <figure>
   <img src="/blog/one-agent-five-frameworks/fig-cost.webp" alt="Google ADK's six photo messages cost more than its other 49 combined. LangGraph: $0.0168 per run, 13% from photo messages; CrewAI: $0.0171 per run, 12% from photo messages; Strands Agents: $0.0188 per run, 21% from photo messages; Microsoft Agent Framework: $0.0174 per run, 13% from photo messages; Google ADK: $0.0477 per run, 65% from photo messages." />
@@ -247,7 +247,7 @@ ADK's first run cost about twice as much as its other two with almost the same t
 
 CrewAI's requests show one likely reason for its slower runs: before each request, it asks OpenAI to count the tokens it is about to send<sup><a href="#ref-1">1</a></sup>. I did not test whether this accounts for the gap.
 
-## The result covers one short task and one model
+## Limited to one short task and one model
 
 > [!CAVEAT] Limitation
 >
@@ -257,7 +257,7 @@ A preprint from Oracle's Agent Spec team reports larger framework differences un
 
 A position paper, also a preprint, argues that the harness, the software around a model that builds its context, handles its tools and checks its output, can outweigh model choice on long tasks<sup><a href="#ref-4">4</a></sup>. Its authors place short tasks outside that claim<sup><a href="#ref-4">4</a></sup>. The task here is short, so the two results look compatible, though I have not tested that reading.
 
-## Check what reaches the model before you choose
+## Check what reaches the model first
 
 - **Treat small accuracy gaps on small tests as unresolved.** This test could not rule out gaps up to about 8.5 points.
 - **Log the first request your framework sends.** Two of the five added text to the prompt that the adapter code does not show.
