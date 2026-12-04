@@ -1095,7 +1095,8 @@
   }
   .prose figure img {
     display: block;
-    width: 100%;
+    width: auto;
+    max-width: 100%;
     height: auto;
     border-bottom: 1px solid rgb(var(--divider));
   }
@@ -1468,6 +1469,82 @@
     font-size: 14px;
     line-height: 20px;
     color: rgb(var(--text) / 0.6);
+  }
+
+  /* A numbered list of steps set as a figure: across the column on wide
+     screens, one under another on phones. Hairlines and mono numerals. */
+  .prose ol.steps {
+    max-width: none;
+    counter-reset: step;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 16px;
+    padding-left: 0;
+    list-style: none;
+  }
+  .prose ol.steps > li {
+    counter-increment: step;
+    margin-top: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgb(var(--text) / 0.7);
+  }
+  .prose ol.steps > li::before {
+    content: counter(step, decimal-leading-zero);
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    color: rgb(var(--text) / 0.6);
+  }
+  .prose .step-name {
+    display: block;
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    color: rgb(var(--text) / 0.92);
+  }
+  .prose .step-tools {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 17px;
+    color: rgb(var(--text) / 0.7);
+    overflow-wrap: anywhere;
+  }
+  .prose .step-when {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 18px;
+    color: rgb(var(--text) / 0.7);
+  }
+  @media (max-width: 639.98px) {
+    .prose ol.steps {
+      grid-template-columns: minmax(0, 1fr);
+      border-bottom: 1px solid rgb(var(--divider));
+    }
+    .prose ol.steps > li {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      padding-block: 10px;
+      border-top-color: rgb(var(--divider));
+    }
+    .prose ol.steps > li:first-child {
+      border-top-color: rgb(var(--text) / 0.7);
+    }
+    .prose ol.steps > li::before {
+      grid-row: 1 / span 3;
+      line-height: 20px;
+    }
+    .prose .step-name {
+      margin-top: 0;
+    }
+    .prose .step-tools,
+    .prose .step-when {
+      margin-top: 2px;
+    }
   }
 
   /* Build-time syntax-highlighting theme (rehype-highlight / highlight.js
