@@ -1,5 +1,5 @@
 import { prefersReducedMotion } from "@/lib/media";
-import { scrollToId } from "./scroll";
+import { byId, scrollToId } from "./scroll";
 
 /**
  * Copy text to the clipboard, returning whether it worked. Prefers the async
@@ -39,10 +39,10 @@ const RESET_MS = 1800;
  * #note-N target) below 1280px, the float copy beside its reference above.
  * Returns whichever is on screen.
  */
-function shownNote(id: string): HTMLElement | null {
-  const inline = document.getElementById(id);
+function shownNote(root: ParentNode, id: string): HTMLElement | null {
+  const inline = byId(root, id);
   if (!inline || inline.getClientRects().length) return inline;
-  const sup = document.getElementById(`note-ref-${id.slice("note-".length)}`)?.parentElement;
+  const sup = byId(root, `note-ref-${id.slice("note-".length)}`)?.parentElement;
   const float = sup?.nextElementSibling;
   return float instanceof HTMLElement && float.classList.contains("mnote-float") ? float : inline;
 }
@@ -145,7 +145,7 @@ export function enhanceArticle(
         window.clearTimeout(timer);
         timer = window.setTimeout(() => a.classList.remove("is-copied"), RESET_MS);
       });
-      scrollToId(id);
+      scrollToId(id, { root });
     });
     cleanups.push(() => window.clearTimeout(timer));
   });
@@ -157,10 +157,10 @@ export function enhanceArticle(
       const ev = e as MouseEvent;
       if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       const id = decodeURIComponent(a.hash.slice(1));
-      const target = /^note-\d+$/.test(id) ? shownNote(id) : document.getElementById(id);
-      if (!target || !root.contains(target)) return;
+      const target = /^note-\d+$/.test(id) ? shownNote(root, id) : byId(root, id);
+      if (!target) return;
       e.preventDefault();
-      scrollToId(id, target);
+      scrollToId(id, { target });
     });
   });
 
@@ -168,8 +168,8 @@ export function enhanceArticle(
   // which the browser cannot scroll to; bring the float copy up instead.
   const hash = decodeURIComponent(location.hash.slice(1));
   if (/^note-\d+$/.test(hash)) {
-    const note = shownNote(hash);
-    if (note && note.id !== hash && root.contains(note)) note.scrollIntoView({ block: "start" });
+    const note = shownNote(root, hash);
+    if (note && note.id !== hash) note.scrollIntoView({ block: "start" });
   }
 
   // A table wider than its column fades at the edge it can still scroll to.

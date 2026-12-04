@@ -199,6 +199,58 @@ describe("enhanceArticle", () => {
     history.replaceState(null, "", "#");
   });
 
+  // The desktop reader keeps the page it opened over mounted, only hidden,
+  // so the same ids can sit earlier in the document than the article's own.
+  // (Class lookups below: jsdom answers "#id" from the whole document.)
+  const behind = (html: string) => {
+    const page = document.createElement("div");
+    page.hidden = true;
+    page.innerHTML = html;
+    document.body.prepend(page);
+    return page;
+  };
+
+  it("finds a heading, reference or note inside the article, not a same-id copy before it", () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    const page = behind(`<h2 id="results">Results</h2><ol><li id="ref-2">x</li></ol>${note}`);
+    page.querySelectorAll<HTMLElement>("*").forEach((el) => (el.scrollIntoView = vi.fn()));
+    const root = mount(
+      `<div class="hd"><h2 id="results">Results</h2><a class="hd-anchor" href="#results">#</a></div>` +
+        `<p>See<sup><a href="#ref-2">2</a></sup>.</p><ol><li id="ref-2">The source.</li></ol>${note}`,
+    );
+    const [h2, ref, float] = ["h2", "ol li", ".mnote-float"].map((q) => root.querySelector<HTMLElement>(q)!);
+    shown(root.querySelector(".mnote-inline")!, false);
+    [h2, ref, float].forEach((el) => (el.scrollIntoView = vi.fn()));
+    enhanceArticle(root, { onZoom: () => {} });
+    const click = (q: string) =>
+      root.querySelector(q)!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+
+    click(".hd-anchor");
+    expect(h2.scrollIntoView).toHaveBeenCalledOnce();
+    expect(h2).toHaveFocus();
+    expect(click('a[href="#ref-2"]')).toBe(false);
+    expect(ref).toHaveFocus();
+    expect(click('a[href="#note-1"]')).toBe(false);
+    expect(float).toHaveFocus();
+    page.querySelectorAll<HTMLElement>("*").forEach((el) => expect(el.scrollIntoView).not.toHaveBeenCalled());
+  });
+
+  it("brings a #note-N deep link to the article's own float copy, not one before it", () => {
+    history.replaceState(null, "", "#note-1");
+    const page = behind(note);
+    const decoy = page.querySelector<HTMLElement>(".mnote-float")!;
+    decoy.scrollIntoView = vi.fn();
+    shown(page.querySelector(".mnote-inline")!, false);
+    const root = mount(note);
+    const float = root.querySelector<HTMLElement>(".mnote-float")!;
+    shown(root.querySelector(".mnote-inline")!, false);
+    float.scrollIntoView = vi.fn();
+    enhanceArticle(root, { onZoom: () => {} });
+    expect(float.scrollIntoView).toHaveBeenCalledWith({ block: "start" });
+    expect(decoy.scrollIntoView).not.toHaveBeenCalled();
+    history.replaceState(null, "", "#");
+  });
+
   it("leaves a link to something outside the article to the browser", () => {
     const root = mount('<p><a href="#contact">Contact</a></p>');
     enhanceArticle(root, { onZoom: () => {} });

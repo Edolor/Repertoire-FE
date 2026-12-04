@@ -75,6 +75,24 @@ describe("MobileChapterBar", () => {
     expect(window.location.hash).toBe("#limits");
   });
 
+  it("jumps to the heading in its own article, not a same-id one earlier in the page", () => {
+    const decoy = vi.fn();
+    document.getElementById("limits")!.scrollIntoView = decoy;
+    const article = document.createElement("article");
+    const own = document.createElement("h2");
+    own.id = "limits";
+    own.scrollIntoView = vi.fn();
+    const bar = document.createElement("div");
+    article.append(bar, own);
+    document.body.appendChild(article);
+    render(<MobileChapterBar sections={sections} />, { container: bar });
+    fireEvent.click(toggle());
+    fireEvent.click(screen.getByRole("link", { name: /Where it stops/ }));
+    expect(own.scrollIntoView).toHaveBeenCalledOnce();
+    expect(decoy).not.toHaveBeenCalled();
+    article.remove();
+  });
+
   it("moves focus to the first section when the sheet opens with none current", () => {
     render(<MobileChapterBar sections={sections} />);
     fireEvent.click(toggle());

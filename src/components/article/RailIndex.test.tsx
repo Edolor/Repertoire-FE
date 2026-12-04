@@ -115,6 +115,24 @@ describe("RailIndex", () => {
     expect(document.activeElement?.id).toBe("result");
   });
 
+  it("jumps to the heading in its own article, not a same-id one earlier in the page", () => {
+    const decoy = vi.fn();
+    document.getElementById("result")!.scrollIntoView = decoy;
+    const article = document.createElement("article");
+    const own = document.createElement("h2");
+    own.id = "result";
+    own.scrollIntoView = vi.fn();
+    const rail = document.createElement("div");
+    article.append(rail, own);
+    document.body.appendChild(article);
+    render(<RailIndex sections={sections} />, { container: rail });
+    fireEvent.click(row("What changed"));
+    expect(own.scrollIntoView).toHaveBeenCalledOnce();
+    expect(decoy).not.toHaveBeenCalled();
+    expect(own).toHaveFocus();
+    article.remove();
+  });
+
   it("leaves modified clicks to the browser", () => {
     render(<RailIndex sections={sections} />);
     expect(fireEvent.click(row("What changed"), { metaKey: true })).toBe(true);

@@ -12,7 +12,7 @@ import { pad2, scrollToId } from "./scroll";
 const jump = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  scrollToId(id);
+  scrollToId(id, { root: e.currentTarget.closest("article") ?? document });
 };
 
 /** Figures listed before the rest fold behind "All figures". */

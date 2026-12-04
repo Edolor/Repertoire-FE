@@ -98,7 +98,7 @@ export function MobileChapterBar({ sections }: { sections: Section[] }) {
                   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   e.preventDefault();
                   setOpen(false);
-                  scrollToId(s.id);
+                  scrollToId(s.id, { root: e.currentTarget.closest("article") ?? document });
                 }}
               >
                 <span className="rail-num">{pad2(i + 1)}</span>
