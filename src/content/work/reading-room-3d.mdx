@@ -47,100 +47,72 @@ inline:
 links: {}
 ---
 
-## Context
+I built my home page as a dim reading room that you move through, with dark wood shelves, a rug, warm lamps and a row of glass orbs on plinths. Each orb holds one real thing, such as a photo, a frame of an app, a graduation cap or a paper. The room is kept dim so the lit glass pulls the eye.
 
-I wanted a home page that a recruiter would remember, and that I could keep
-adding to without touching layout code. The idea I settled on was a reading
-room: dark wood shelves, a rug, warm lamps, and a row of glass orbs on
-plinths. Each orb holds one real thing (a photo, a frame of an app, a
-graduation cap, a paper). The room is kept dim so the lit glass pulls the eye.
+I wanted a home page that a recruiter would remember, and that I could keep adding to without touching layout code. This page covers what the room holds, how the glass, camera and navigation work, and the design rules behind them.
 
-## The problem
+## Two ways a 3D portfolio fails
 
-A 3D portfolio has two common failure modes. It looks like a tech demo with
-nothing to read, or it hides the content behind motion that is too fast and
-too clever. I also needed every place to have a real address, so a shared
-link opens at the right orb and browser Back walks out the way you came in.
+The first looks like a tech demo with nothing to read. The second hides the content behind motion that is too fast and too clever.
 
-## What I built
+I also needed every place to have a real address. A shared link should open at the right orb, and browser Back should walk out the way you came in.
 
-The main row holds seven orbs: Profile, Experience, Projects, Education,
-Certificates, Publications and References. Most are groups. Clicking one sends
-the camera into the glass, and the view resolves into a smaller alcove with
-that group's own row and a brass plaque. Leaf orbs either come forward with a
-frosted card or dive into a full page.
+## Seven orbs, one tree of data
+
+The main row holds seven orbs: Profile, Experience, Projects, Education, Certificates, Publications and References. Most are groups. Clicking one sends the camera into the glass, and the view resolves into a smaller alcove with that group's own row and a brass plaque. Leaf orbs either come forward with a frosted card or dive into a full page.
+
+The screenshot pulls back from the main row to show five of the orbs.
 
 ![The main row of the reading room, pulled back to show five orbs](/media/work/reading-room-3d/overview.webp)
 
-The whole site comes from one tree in `orbs.ts`. Adding an orb is one entry
-with an id, a label, what floats inside, and exactly one of a card, a page or
-children. A test checks that ids are unique per level and that every node has
-exactly one of those three.
+The whole site comes from one tree in `orbs.ts`. Adding an orb is one entry with an id, a label, what floats inside, and exactly one of a card, a page or children. A test checks that ids are unique per level and that every node has exactly one of those three.
 
-There is also a hand-control module. With the laptop camera on, MediaPipe hand
-landmarks feed a small gesture recognizer: a sideways thumb held for 450 ms
-steps along the row, a pointed finger moves a cursor, and a quick flick from a
-hanging hand to an open palm closes what is open. Tracking runs entirely in
-the browser, and the 8 MB model loads only the first time hand control is
-switched on.
+There is also a hand-control module. With the laptop camera on, MediaPipe hand landmarks feed a small gesture recognizer. A sideways thumb held for 450 ms steps along the row, and a pointed finger moves a cursor. A quick flick from a hanging hand to an open palm closes what is open.
+
+Tracking runs entirely in the browser, and the 8 MB model loads only the first time hand control is switched on. The clips below show the orbs and the hand control at work.
 
 [[media:orbs]]
 
-## How it works
+## How the room works
 
-**Glass.** Every orb uses three's `MeshPhysicalMaterial` with full
-transmission, an IOR of 1.25, iridescence, clearcoat and a dispersion of 4. The
-low IOR keeps the refraction readable: you can still see the object inside,
-while the shelves behind flip and bend, and dispersion splits a thin colour
-fringe at the rim.
+### Glass with a low index of refraction
+
+Every orb uses three's `MeshPhysicalMaterial` with full transmission, an IOR of 1.25, iridescence, clearcoat and a dispersion of 4. The low IOR keeps the refraction readable. You can still see the object inside while the shelves behind flip and bend, and dispersion splits a thin colour fringe at the rim. The close view shows both effects.
 
 ![Close view of three orbs showing inverted shelves and colour fringes](/media/work/reading-room-3d/closeup.webp)
 
-**Reflections without a second scene.** The room shell is rendered a second
-time into drei's `Environment` at 256 px for a single frame. The glass reads
-that map at full strength, while the room itself takes only a little of it.
-Hovering an orb raises its environment intensity a step, so it catches more
-of the lamp light.
+### Reflections without a second scene
 
-**Performance.** The shelves hold hundreds of books, but they go to the GPU as
-two instanced meshes (books and boards), one draw call each. The environment
-map is baked once per room, not per frame. The canvas caps device pixel ratio
-at 2. Shadows come from one key spotlight; the cool rim lights behind the row
-do not cast them.
+The room shell is rendered a second time into drei's `Environment` at 256 px for a single frame. The glass reads that map at full strength, while the room itself takes only a little of it.[^hover]
 
-**Camera.** The camera rides six critically damped springs (three for
-position, three for the look point), solved exactly so the path is the same at
-any frame rate and never overshoots. A long pan eases back slightly mid-travel,
-the view leans a little into the direction of movement, and the pointer adds a
-small drift. Long frames are clamped, so switching tabs never flings the
-camera.
+[^hover]: Hovering an orb raises its environment intensity a step, so it catches more of the lamp light.
 
-**Navigation state.** The URL is the single source of truth. The scene follows
-it, animating only when the change came from inside the room. Anything asked
-for during a transition waits, and only the latest navigation survives, so
-fast clicking cannot leave the camera stranded between rooms.
+### Hundreds of books in two draw calls
 
-## Design decisions
+The shelves hold hundreds of books, but they go to the GPU as two instanced meshes (books and boards), one draw call each. The environment map is baked once per room, not per frame. The canvas caps device pixel ratio at 2. Shadows come from one key spotlight, and the cool rim lights behind the row do not cast them.
 
-- **One row per level.** The camera slides along a single row instead of
-  orbiting a cluster. Every orb is seen from the front, at the same distance,
-  with its label under it.
-- **Slow, soft motion.** Nothing snaps. Swipes move one orb per gesture, and
-  momentum after a step is ignored until the trackpad goes quiet.
-- **Real objects inside the glass.** Group orbs hold floating letters and one
-  small coin per child, so you can tell a group from a leaf before clicking.
-- **Accessible by default.** Tab reaches a plain list of the orbs in the
-  current room, the arrow keys walk the row, and Escape goes up a level.
-  Reduced motion turns off the float, the spin and the camera glide. Without
-  WebGL, the same tree renders as a simple page.
+### A camera on damped springs
 
-## Results
+The camera rides six critically damped springs (three for position, three for the look point). They are solved exactly, so the path is the same at any frame rate and never overshoots. A long pan eases back slightly mid-travel, the view leans a little into the direction of movement, and the pointer adds a small drift. Long frames are clamped, so switching tabs never flings the camera.
 
-It runs locally as an installable app at a `.localhost` address. The build has
-33 commits. Everything the page shows comes from the single orb tree, and
-adding a project has stayed a one-entry change.
+### The URL is the source of truth
 
-## What I'd do next
+The scene follows the URL, animating only when the change came from inside the room. Anything asked for during a transition waits, and only the latest navigation survives. Fast clicking cannot leave the camera stranded between rooms.
 
-Swap the code-built room for a modelled one with baked lighting, without
-touching the orbs, and trim the large page bundles so it can be hosted.
+## Design rules for slow, readable motion
+
+- **One row per level.** The camera slides along a single row instead of orbiting a cluster. Every orb is seen from the front, at the same distance, with its label under it.
+- **Slow, soft motion.** Nothing snaps. Swipes move one orb per gesture, and momentum after a step is ignored until the trackpad goes quiet.
+- **Real objects inside the glass.** Group orbs hold floating letters and one small coin per child, so you can tell a group from a leaf before clicking.
+- **Accessible by default.** Tab reaches a plain list of the orbs in the current room, the arrow keys walk the row, and Escape goes up a level. Reduced motion turns off the float, the spin and the camera glide. Without WebGL, the same tree renders as a simple page.
+
+## Adding a project is still one entry
+
+The build has 33 commits. Everything the page shows comes from the single orb tree, and adding a project has stayed a one-entry change.
+
+> [!CAVEAT] Not hosted yet
+> It runs locally as an installable app at a `.localhost` address. The large page bundles need trimming before it can be hosted.
+
+## Next: a modelled room and smaller bundles
+
+I would swap the code-built room for a modelled one with baked lighting, without touching the orbs. Then I would trim the large page bundles so it can be hosted.

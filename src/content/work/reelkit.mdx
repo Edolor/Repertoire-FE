@@ -47,91 +47,45 @@ inline:
 links: {}
 ---
 
-## Context
+I built Reelkit, an open-source, cross-platform video editor that a model edits through the same operations a person uses. It comes with a benchmark that measures how well models do it. I wrote all 146 commits.
 
-Reelkit is my own open-source project. It is a cross-platform video editor
-built so that a model edits video through the same operations a person
-uses, plus a benchmark that measures how well models do it. I wrote all 146
-commits. It is a TypeScript monorepo: the document model, media ingest and analysis, the agent tool layer, the benchmark, the
-renderer, a WebGL2 compositor, timeline interchange, and the Electron
-desktop app.
+Reelkit is a TypeScript monorepo. It holds the document model, media ingest and analysis, the agent tool layer, the benchmark, the renderer, a WebGL2 compositor, timeline interchange and the Electron desktop app.
 
-## The problem
+## Most AI video tools hide their decisions
 
-Most AI video tools generate a finished file or run a fixed pipeline. A
-person cannot open the result in an editor, see each decision, and undo the
-one that was wrong. Agents that drive a real editor usually do it through
-screenshots or scripts, so nobody can say how often the edit was right.
+Most AI video tools generate a finished file or run a fixed pipeline. A person cannot open the result in an editor, see each decision, and undo the one that was wrong. Agents that drive a real editor usually do it through screenshots or scripts, so nobody can say how often the edit was right.
 
-I wanted the agent to edit a real timeline through typed tool calls, with
-every change landing in the same undo history as a mouse drag. Then I
-wanted a way to grade those edits exactly, in frames, instead of judging
-them by eye.
+I wanted the agent to edit a real timeline through typed tool calls, with every change landing in the same undo history as a mouse drag. Then I wanted a way to grade those edits exactly, in frames, instead of judging them by eye.
 
-## What I built
+## The agent edits through 53 tools
 
-The agent layer serves 53 tools over MCP (stdio) and a `reelkit` CLI. They
-cover the project, editing (insert, trim, slip, split, ripple, speed, links),
-captions and markers, looking and listening (`find_scenes`,
-`find_silences`, `measure_loudness`, `contact_sheet`, `get_frames`,
-transcripts through whisper.cpp), music and pacing, and interchange with
-other editors. Any MCP client can edit a project by registering one
-server.
+The agent layer serves its tools over MCP (stdio) and a `reelkit` CLI. They cover the project, editing (insert, trim, slip, split, ripple, speed, links), captions and markers, and music and pacing. They also cover looking and listening (`find_scenes`, `find_silences`, `measure_loudness`, `contact_sheet`, `get_frames`, transcripts through whisper.cpp) and interchange with other editors. Any MCP client can edit a project by registering one server.
 
-The desktop app puts a media bin, viewer, inspector, timeline, and an
-assistant panel in one window. The main process holds a single agent
-session, so the assistant and the person edit one document. The assistant
-runs on the Anthropic API, any OpenAI-compatible API, OpenRouter, Ollama,
-or a local llama-server. Its tool calls show with their arguments and results.
+The desktop app puts a media bin, viewer, inspector, timeline and an assistant panel in one window. The main process holds a single agent session, so the assistant and the person edit one document. The assistant runs on the Anthropic API, any OpenAI-compatible API, OpenRouter, Ollama or a local llama-server. Its tool calls show with their arguments and results.
 
-The benchmark, `reelkit-bench`, gives a model the same tools, asks for an
-edit in plain words, and grades the resulting timeline against ground truth
-in frames. Its 25 tasks run in five tiers, from a single trim to multi-step
-edits that need looking and listening. Where it matters it also grades the
-rendered sound and picture.
+The benchmark, `reelkit-bench`, gives a model the same tools, asks for an edit in plain words, and grades the resulting timeline against ground truth in frames. Its 25 tasks run in five tiers, from a single trim to multi-step edits that need looking and listening. Where it matters it also grades the rendered sound and picture.
 
-## How it works, key decisions
+## Decisions that make every edit checkable
 
-- **One document, one history.** Every change, from a drag or from the
-  model, is one named operation on the same document, so Ctrl+Z undoes
-  either. Each assistant turn ends in an edit card that can undo that
-  turn alone.
-- **Time always carries a unit.** Arguments are `"120f"`, a timecode, or
-  `"4.5s"`, and bare numbers are refused. The first local run showed models
-  meaning seconds while the tools read frames, so I made the unit required.
-- **Errors the model can act on.** An edit that would overlap fails by
-  default and names the modes that would work (overwrite, insert, ripple).
-- **A sandbox on media.** The agent reads only the project folder and the
-  folders or files the user granted. Network and device paths are refused,
-  and exports are written only inside the allowed folders.
-- **A trustworthy score.** Every benchmark task has a scripted oracle that
-  must pass and a do-nothing baseline that must fail. On the current list
-  the oracle passes all 25 and doing nothing passes none.
-- **One renderer for everything.** `resolve(project, frame)` turns the
-  document into a plain-data render graph, and the WebGL2 compositor draws
-  only that. Preview, export, and benchmark frames come from the same code.
-  Reruns are bit-identical, and 1080p export ran at 5.5x real time.
-- **Interchange with loss reports.** OTIO and FCP7 XML in and out, FCPXML
-  out, SRT and WebVTT captions. Each import or export reports what the
-  other format cannot carry, checked against Python OpenTimelineIO.
+- **One document, one history.** Every change, from a drag or from the model, is one named operation on the same document, so Ctrl+Z undoes either. Each assistant turn ends in an edit card that can undo that turn alone.
+- **Time always carries a unit.** Arguments are `"120f"`, a timecode, or `"4.5s"`, and bare numbers are refused. The first local run showed models meaning seconds while the tools read frames, so I made the unit required.
+- **Errors the model can act on.** An edit that would overlap fails by default and names the modes that would work (overwrite, insert, ripple).
+- **A sandbox on media.** The agent reads only the project folder and the folders or files the user granted. Network and device paths are refused, and exports are written only inside the allowed folders.
+- **A trustworthy score.** Every benchmark task has a scripted oracle that must pass and a do-nothing baseline that must fail. On the current list the oracle passes all 25 and doing nothing passes none.
+- **One renderer for everything.** `resolve(project, frame)` turns the document into a plain-data render graph, and the WebGL2 compositor draws only that. Preview, export and benchmark frames come from the same code. Reruns are bit-identical, and 1080p export ran at 5.5x real time.
+- **Interchange with loss reports.** OTIO and FCP7 XML in and out, FCPXML out, SRT and WebVTT captions. Each import or export reports what the other format cannot carry, checked against Python OpenTimelineIO.
 
-## What it made
+## Clips a small local model made
 
-The clips below are what Qwen3.5-4B on llama-server produced from one plain
-prompt each. I rendered them from the project files the agent saved at the end
-of each run, with the same command the editor's Render button uses. Nothing
-was changed by hand.
+The clips below are what Qwen3.5-4B on llama-server produced from one plain prompt each. I rendered them from the project files the agent saved at the end of each run, with the same command the editor's Render button uses. Nothing was changed by hand.
 
 [[media:renders]]
 
-## Results
+## The fixes lifted both local models
 
-I ran a second benchmark through the real desktop app: 150 challenges on
-NASA footage (10 hand-built, 140 generated across 7 templates), each a short
-conversation typed into the prompt box. Two local models ran on llama-server
-on an RTX 3060 Laptop GPU with 6 GB and a 32k context window. After every
-turn, checks graded the edit: length, gaps, shot lengths, titles, captions,
-cuts between words, music under the edit.
+I ran a second benchmark through the real desktop app: 150 challenges on NASA footage (10 hand-built, 140 generated across 7 templates). Each challenge is a short conversation typed into the prompt box. Two local models ran on llama-server on an RTX 3060 Laptop GPU with 6 GB and a 32k context window. After every turn, checks graded the edit: length, gaps, shot lengths, titles, captions, cuts between words, music under the edit.
+
+The table compares the first run with the run after the fixes. Look at the share of checks passed in each row.
 
 | | Qwen3.5-9B | Qwen3.5-4B |
 |---|---|---|
@@ -144,25 +98,16 @@ cuts between words, music under the edit.
 
 Table: Results from the desktop-app benchmark, for both local models.
 
-The first run found real bugs in the model loop. One broken tool call with invalid
-JSON stayed in the history, and llama-server refused every later turn: 13
-turns across 7 challenges were lost that way. Now such a call is kept as
-`{}`. Models also announced an edit and stopped, so a turn that leaves the
-timeline untouched gets one nudge to carry on or explain why it can't. On
-reruns, the broken-JSON runs went from 4/33 to 30/33 (9B) and 8/48 to 41/48
-(4B).
+The first run found real bugs in the model loop. One broken tool call with invalid JSON stayed in the history, and llama-server refused every later turn: 13 turns across 7 challenges were lost that way. Now such a call is kept as `{}`.
 
-The 4B model matched the 9B and was a third faster. It is weaker on long
-talks: on a 58-minute press conference it spent its whole call budget
-placing clips one at a time.
+Models also announced an edit and stopped, so a turn that leaves the timeline untouched gets one nudge to carry on or explain why it can't. On reruns, the broken-JSON runs went from 4/33 to 30/33 (9B) and 8/48 to 41/48 (4B).
 
-## What I'd do next
+> [!CAVEAT] Where the small model falls short
+> The 4B model matched the 9B and was a third faster. It is weaker on long talks: on a 58-minute press conference it spent its whole call budget placing clips one at a time.
 
-- Target cuts in the middle of a word, the 9B model's most common miss (31
-  checks in run 1).
-- Test whether presence penalty 1.5 causes the remaining truncated tool
-  calls, against a run at 0.
-- Add a check for slates and leader frames, and build proxies before the
-  turn clock starts on very long footage.
-- Run hosted models on the 25-task benchmark with several seeds, then
-  publish the repository and the leaderboard.
+## Next: word cuts, then hosted models
+
+- Target cuts in the middle of a word, the 9B model's most common miss (31 checks in run 1).
+- Test whether presence penalty 1.5 causes the remaining truncated tool calls, against a run at 0.
+- Add a check for slates and leader frames, and build proxies before the turn clock starts on very long footage.
+- Run hosted models on the 25-task benchmark with several seeds, then publish the repository and the leaderboard.
