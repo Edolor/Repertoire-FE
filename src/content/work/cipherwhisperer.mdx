@@ -25,17 +25,8 @@ links:
   github: https://github.com/Edolor/cipherwhisperer
 ---
 
-Research on cipher-based jailbreaks shows that LLMs can read and write
-encoded text that slips past safety filters. CipherWhisperer works in the
-other direction: take a message that hides a cipher and recover what it says.
+CipherWhisperer is a two-node LangGraph agent that takes a message hiding a cipher and recovers what it says. Research on cipher-based jailbreaks shows that LLMs can read and write encoded text that slips past safety filters. This project works in the other direction.
 
-The graph has two nodes. The first calls an LLM with structured outputs. It
-extracts a single cipher block from the input and returns the ciphers it
-judges above 70% likely (Caesar, Atbash, Affine, Bacon or transposition),
-each with a probability. A conditional edge stops the run if the cipher is
-unknown. Otherwise the decryptor node runs a brute-force decryptor for every
-suspect and keeps each candidate plaintext.
+The first node calls an LLM with structured outputs. It extracts a single cipher block from the input and returns the ciphers it judges above 70% likely (Caesar, Atbash, Affine, Bacon or transposition), each with a probability. A conditional edge stops the run if the cipher is unknown. Otherwise the decryptor node runs a brute-force decryptor for every suspect and keeps each candidate plaintext.
 
-The LLM only classifies; plain code does the decryption. That keeps the
-answer checkable. Next on the list are a reflection step that retries when
-the first pass fails, and support for several cipher blocks in one text.
+The LLM only classifies, and plain code does the decryption, which keeps the answer checkable. Next on my list are a reflection step that retries when the first pass fails, and support for several cipher blocks in one text.

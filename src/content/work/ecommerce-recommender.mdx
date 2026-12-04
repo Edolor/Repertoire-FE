@@ -23,6 +23,8 @@ links:
   article: /writing/content-based-recommendation-django
 ---
 
-When a shopper opens a product, the page lists others like it. The recommender turns each product's text into TF-IDF vectors with scikit-learn and ranks the rest of the catalogue by cosine similarity. The model is fitted once and cached with pickle when the app starts, so a product page does not pay for training.
+When a shopper opens a product in this online store, the page lists others like it. The recommender turns each product's text into TF-IDF vectors with scikit-learn and ranks the rest of the catalogue by cosine similarity.
 
-I was the backend developer on a team of two, writing the Django REST Framework API and the recommendation endpoint the React front end calls. The linked article walks through the recommender step by step.
+I was the backend developer on a team of two. I wrote the Django REST Framework API and the recommendation endpoint that the React front end calls.
+
+The model is fitted once and cached with pickle when the app starts, so a product page does not pay for training. The [linked article](/writing/content-based-recommendation-django) walks through the recommender step by step.

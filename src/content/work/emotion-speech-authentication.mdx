@@ -20,6 +20,6 @@ cover:
   caption: "How the two-step check decides."
 ---
 
-The idea was a duress check. Someone forced to log in under threat may sound afraid, so the system should notice before it checks the password. I trained a Keras neural network to classify emotion from speech on more than 7,000 audio clips, each labelled with an emotion.
+I trained a Keras neural network to classify emotion from speech, on more than 7,000 audio clips each labelled with an emotion. It serves as a duress check in front of a spoken passphrase.
 
-Authentication runs in two steps. The model classifies the speaker's emotion first. Only if the result is not fear does the system compare the spoken keyword with the saved passphrase and grant access.
+Someone forced to log in under threat may sound afraid, so the system should notice before it checks the password. Authentication therefore runs in two steps. The model classifies the speaker's emotion first. Only if the result is not fear does the system compare the spoken keyword with the saved passphrase and grant access.

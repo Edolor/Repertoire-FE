@@ -21,8 +21,12 @@ cover:
 
 Edolor is the organizer I use every day: a menu-bar panel for today's tasks, a board for job applications, tutoring records, notes and a focus timer. The data lives outside the app as one JSON file per collection, so rebuilding the app never touches it.
 
-The part I care about is the MCP server that ships inside the app bundle. It speaks newline-delimited JSON-RPC over stdio, has no runtime dependencies, and runs on the app's own Electron binary in Node mode, so no system Node is needed. It exposes 14 tools: list, get, add, update and delete for records (delete needs an explicit confirm flag), full-text search, a today view, article drafts that take markdown and store HTML, and image import. Enum and date validation follows the same rules as the app.
+The part I care about is the MCP server that ships inside the app bundle. It speaks newline-delimited JSON-RPC over stdio and has no runtime dependencies. It runs on the app's own Electron binary in Node mode, so no system Node is needed.
+
+The server exposes 14 tools. They list, get, add, update and delete records, with delete needing an explicit confirm flag. They also cover full-text search, a today view, article drafts that take markdown and store HTML, and image import. Enum and date validation follows the same rules as the app.
 
 Two tools drive the running app instead of the files. Opening a view and controlling the focus timer go over a Unix domain socket created with 0600 permissions, so only my user can connect.
 
-Concurrent writes were the hard part. Every write, from the app or from an agent, reads the file fresh, applies its one change, writes a temp file and renames it over the original only if the file did not change in between. Otherwise it starts over. The app watches the folder, so an agent's edit shows up within a second. One test suite runs every MCP tool against a temp copy of the data with a fake app socket, and another starts the real app on temp data and drives it through the MCP server.
+Concurrent writes were the hard part. Every write, from the app or from an agent, reads the file fresh, applies its one change and writes a temp file. It renames that over the original only if the file did not change in between, and otherwise starts over. The app watches the folder, so an agent's edit shows up within a second.
+
+One test suite runs every MCP tool against a temp copy of the data with a fake app socket. Another starts the real app on temp data and drives it through the MCP server.

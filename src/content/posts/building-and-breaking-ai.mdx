@@ -27,10 +27,10 @@ The table pairs each family with the work behind it. Read the last column first:
 | Family | Where the attacker acts | What I built or broke | The control that works |
 |---|---|---|---|
 | Poisoned data | The training set | A bagging defence against label flipping, published at PST 2025 | Weights that come from the data itself |
-| Perturbed input | One input at inference time | FGSM and PGD attacks on a fine-tuned face model | Treat a single prediction as evidence, not proof |
+| Perturbed input | One input at inference time | FGSM and PGD attacks on a fine-tuned face model | Treat a single prediction as evidence only |
 | Injected instructions | Text the model reads | Layered input and output checks on a grounded assistant | Code around the model, with grounding doing the real work |
 | Overreaching tools | What an agent can reach | Permission controls and an MCP client in a shipping agent app | The host decides, before the call runs |
-| Runaway spend | The bill | Rate limits and a daily token budget that acts as a kill switch | Hard ceilings in config, not alerts |
+| Runaway spend | The bill | Rate limits and a daily token budget that acts as a kill switch | Hard ceilings in config |
 
 Table: The families of attack, where each one acts, and the control that works against it.
 
@@ -109,7 +109,7 @@ None of that is clever. It is what you would do for any unreliable upstream serv
 
 Not every model needs a frontier API. In [Reelkit](/work/reelkit), a video editor that models drive over MCP, two small open models run on llama-server on a laptop GPU with 6 GB of memory. They are Qwen3.5 4B and 9B.
 
-After the fixes the first benchmark run surfaced, they passed 95.2% and 94.2% of the edit checks across 150 real videos. Most of those fixes were to the tools and their descriptions, not to the models.
+After the fixes the first benchmark run surfaced, they passed 95.2% and 94.2% of the edit checks across 150 real videos. Most of those fixes went to the tools and their descriptions, and the models stayed the same.
 
 Deployment taught me its own lessons, usually the hard way:
 

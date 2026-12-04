@@ -89,7 +89,7 @@ The room shell is rendered a second time into drei's `Environment` at 256 px for
 
 ### Hundreds of books in two draw calls
 
-The shelves hold hundreds of books, but they go to the GPU as two instanced meshes (books and boards), one draw call each. The environment map is baked once per room, not per frame. The canvas caps device pixel ratio at 2. Shadows come from one key spotlight, and the cool rim lights behind the row do not cast them.
+The shelves hold hundreds of books, but they go to the GPU as two instanced meshes (books and boards), one draw call each. The environment map is baked once per room instead of every frame. The canvas caps device pixel ratio at 2. Shadows come from one key spotlight, and the cool rim lights behind the row do not cast them.
 
 ### A camera on damped springs
 
