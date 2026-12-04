@@ -162,6 +162,34 @@ describe("CoverIntro", () => {
     expect(card(container)).toHaveAttribute("data-phase", "open");
   });
 
+  it("uses the plain hold again once the Replay hold has been spent", () => {
+    let report: (visible: boolean) => void = () => {};
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class extends NearIO {
+        observe(el: Element) {
+          // Drive the cover frame; the clip's own observer just sees it on screen.
+          if (!el.classList.contains("cover-intro")) return super.observe(el);
+          report = (visible) =>
+            act(() => this.cb([{ isIntersecting: visible, target: el } as IntersectionObserverEntry], this as never));
+        }
+      },
+    );
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    report(true);
+    tick(HOLD_MS);
+    tick(REVEAL_MS);
+    fireEvent.click(screen.getByRole("button", { name: "Replay intro" }));
+    tick(CLOSE_MS);
+    // The close is over; leaving and coming back starts an ordinary hold.
+    report(false);
+    report(true);
+    tick(HOLD_MS - 100);
+    expect(card(container)).toHaveAttribute("data-phase", "card");
+    tick(100);
+    expect(card(container)).toHaveAttribute("data-phase", "opening");
+  });
+
   it("opens straight away on Skip", () => {
     const { container } = render(<CoverIntro item={clip} intro={intro} />);
     fireEvent.click(screen.getByRole("button", { name: "Skip intro" }));

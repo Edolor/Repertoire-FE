@@ -88,11 +88,16 @@ export function CoverIntro({
       const t = setTimeout(() => setPhase("open"), REVEAL_MS);
       return () => clearTimeout(t);
     }
-    // Scrolling away mid-hold starts the hold over next time.
+    // Scrolling away mid-hold starts the hold over next time. The longer
+    // hold after Replay covers its close once only.
     if (phase === "card" && inView) {
-      const t = setTimeout(() => setPhase("opening"), holdFor.current);
+      const t = setTimeout(() => {
+        holdFor.current = HOLD_MS;
+        setPhase("opening");
+      }, holdFor.current);
       return () => clearTimeout(t);
     }
+    if (!inView) holdFor.current = HOLD_MS;
   }, [phase, inView, reduced]);
 
   const shown = phase === "card";
