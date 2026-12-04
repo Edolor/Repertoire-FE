@@ -16,6 +16,9 @@ export async function copyText(text: string): Promise<boolean> {
   } catch {
     /* fall through to the legacy path */
   }
+  // Selecting the stand-in textarea takes focus; give it back afterwards,
+  // in place, so keyboard users carry on from where they were.
+  const prev = document.activeElement as HTMLElement | null;
   try {
     const ta = document.createElement("textarea");
     ta.value = text;
@@ -29,6 +32,8 @@ export async function copyText(text: string): Promise<boolean> {
     return ok;
   } catch {
     return false;
+  } finally {
+    if (prev && prev !== document.body && prev.isConnected) prev.focus({ preventScroll: true });
   }
 }
 

@@ -138,6 +138,41 @@ describe("enhanceArticle", () => {
     expect(a).not.toHaveClass("is-copied");
   });
 
+  it("gives focus back to the heading when the copy falls back to a hidden textarea", async () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) } });
+    // As in a browser, the selected textarea holds focus while it copies.
+    document.execCommand = vi.fn(() => {
+      document.querySelector("textarea")!.focus();
+      return true;
+    });
+    const root = mount('<div class="hd"><h2 id="results">Results</h2><a class="hd-anchor" href="#results">#</a></div>');
+    const h2 = root.querySelector<HTMLElement>("h2")!;
+    h2.scrollIntoView = () => {};
+    enhanceArticle(root, { onZoom: () => {} });
+    const a = root.querySelector<HTMLAnchorElement>(".hd-anchor")!;
+    a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(document.execCommand).toHaveBeenCalledWith("copy"));
+    await vi.waitFor(() => expect(a).toHaveClass("is-copied"));
+    expect(h2).toHaveFocus();
+    expect(document.querySelector("textarea")).toBeNull();
+    history.replaceState(null, "", "/");
+  });
+
+  it("adds one history entry however often the same heading link is clicked", () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    history.replaceState(null, "", "/");
+    const root = mount('<div class="hd"><h2 id="results">Results</h2><a class="hd-anchor" href="#results">#</a></div>');
+    root.querySelector("h2")!.scrollIntoView = () => {};
+    enhanceArticle(root, { onZoom: () => {} });
+    const before = history.length;
+    for (let i = 0; i < 5; i++) {
+      root.querySelector(".hd-anchor")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    }
+    expect(history.length).toBe(before + 1);
+    expect(location.hash).toBe("#results");
+    history.replaceState(null, "", "/");
+  });
+
   it("copies the article's own link when it is shown away from its page", async () => {
     const write = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText: write } });

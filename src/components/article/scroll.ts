@@ -30,7 +30,12 @@ export function scrollToId(
   } else {
     el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   }
-  if (record) history.pushState(null, "", `#${id}`);
+  if (record) {
+    // A second jump to the same place adds no history entry, as a native
+    // same-hash link does not.
+    const same = decodeHash(location.hash.slice(1)) === id;
+    history[same ? "replaceState" : "pushState"](null, "", `#${id}`);
+  }
   // Keyboard and screen-reader users continue from the section they chose.
   if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
   el.focus({ preventScroll: true });
