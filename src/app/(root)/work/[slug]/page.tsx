@@ -4,6 +4,7 @@ import Link from "next/link";
 import { work } from "#content";
 import { Badge } from "@/components/ui/Badge";
 import { WorkMedia } from "@/components/work/WorkMedia";
+import { GalleryViewer } from "@/components/work/GalleryViewer";
 import { InlineMedia } from "@/components/work/InlineMedia";
 import { splitAtMarkers } from "@/lib/inline-media";
 import { KIND_LABEL } from "@/components/work/WorkGrid";
@@ -85,7 +86,28 @@ export default async function WorkPage({
       >
         &lt; all work
       </Link>
-      <p className="mt-6 font-mono text-[11px] uppercase tracking-widest text-text/55">
+      {w.cover && (
+        // The project's own clip leads the page: wider than the text column
+        // and rising into place like the home hero (still under reduced motion).
+        <figure className="hero-rise mt-6 -mx-5 sm:-mx-8 min-[900px]:-mx-16 lg:-mx-32 xl:-mx-48">
+          <div className="overflow-hidden border-y border-divider bg-bg sm:border">
+            <WorkMedia
+              item={w.cover}
+              eager
+              live
+              expandable
+              className="h-auto object-contain"
+            />
+          </div>
+          {w.cover.caption && (
+            <figcaption className="mt-2 px-5 text-sm text-text/60 sm:px-0">
+              {w.cover.caption}
+            </figcaption>
+          )}
+        </figure>
+      )}
+
+      <p className="mt-8 font-mono text-[11px] uppercase tracking-widest text-text/55">
         {KIND_LABEL[w.kind]} · {w.client} · {w.year}
       </p>
       <h1 className="mt-2 text-balance text-3xl font-bold leading-tight sm:text-4xl">
@@ -135,24 +157,6 @@ export default async function WorkPage({
         )}
       </dl>
 
-      {w.cover && (
-        <figure className="mt-10 sm:-mx-16">
-          <div className="overflow-hidden border border-divider bg-bg">
-            <WorkMedia
-              item={w.cover}
-              eager
-              live
-              className="h-auto object-contain"
-            />
-          </div>
-          {w.cover.caption && (
-            <figcaption className="mt-2 text-sm text-text/60">
-              {w.cover.caption}
-            </figcaption>
-          )}
-        </figure>
-      )}
-
       <div className="mt-10">
         {splitAtMarkers(w.body).map((part, i) =>
           part.type === "html" ? (
@@ -168,26 +172,15 @@ export default async function WorkPage({
       </div>
 
       {w.gallery.length > 0 && (
-        <section aria-labelledby="gallery" className="mt-12 sm:-mx-16">
+        <section aria-labelledby="gallery" className="mt-12 -mx-5 sm:-mx-8 min-[900px]:-mx-16 lg:-mx-32 xl:-mx-48">
           <h2
             id="gallery"
-            className="font-mono text-xs uppercase tracking-[0.15em] text-text/60"
+            className="px-5 font-mono text-xs uppercase tracking-[0.15em] text-text/60 sm:px-0"
           >
             Screens
           </h2>
-          <div className="mt-4 grid gap-6 sm:grid-cols-2">
-            {w.gallery.map((m) => (
-              <figure key={m.src}>
-                <div className="overflow-hidden border border-divider bg-bg">
-                  <WorkMedia item={m} className="h-auto object-contain" />
-                </div>
-                {m.caption && (
-                  <figcaption className="mt-2 text-sm text-text/60">
-                    {m.caption}
-                  </figcaption>
-                )}
-              </figure>
-            ))}
+          <div className="mt-4">
+            <GalleryViewer items={w.gallery} />
           </div>
         </section>
       )}

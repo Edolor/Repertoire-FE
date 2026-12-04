@@ -66,7 +66,7 @@ describe("InlineMedia layout", () => {
   it("runs edge to edge on phones and keeps the wider sm layout", () => {
     // The article has px-5 below sm, so -mx-5 is a full bleed.
     expect(BLEED.split(" ")).toEqual(
-      expect.arrayContaining(["-mx-5", "sm:-mx-16"]),
+      expect.arrayContaining(["-mx-5", "sm:-mx-8", "min-[900px]:-mx-16"]),
     );
     const { container } = render(
       <InlineMedia media={{ items: [clip], caption: "One clip" }} />,
