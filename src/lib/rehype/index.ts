@@ -9,6 +9,7 @@ export { rehypeCallouts } from "./callouts";
 export { rehypeMarginNotes } from "./margin-notes";
 export { rehypeCharts } from "./charts";
 export { rehypeTables } from "./tables";
+export { rehypeFlow } from "./flow";
 export { rehypeFigures } from "./figures";
 export { rehypeCodeFigures, rehypeInlineCode } from "./code";
 export { rehypeHeadings } from "./headings";

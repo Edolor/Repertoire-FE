@@ -1078,7 +1078,8 @@
       float: right;
       clear: right;
       width: 168px;
-      margin-right: calc(100% - 896px);
+      /* 24px right of the paragraph's measure, the column the note sits in. */
+      margin-right: -192px;
       font-size: 13px;
       line-height: 19px;
       font-weight: 400;
@@ -1552,6 +1553,65 @@
     .prose .step-tools,
     .prose .step-when {
       margin-top: 2px;
+    }
+  }
+
+  /* A flow figure (src/lib/rehype/flow.ts): one drawing across the column,
+     one stacked for phones, picked by the width they get. */
+  .flow-art {
+    container-type: inline-size;
+  }
+  .flow-svg {
+    display: none;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  @container (min-width: 560px) {
+    .flow-across {
+      display: block;
+    }
+  }
+  @container (max-width: 559.98px) {
+    .flow-stacked {
+      display: block;
+      max-width: 420px;
+    }
+  }
+  .flow-svg text {
+    font-family: var(--font-sans);
+    font-size: 13px;
+  }
+  .flow-svg .f-name {
+    fill: rgb(var(--text) / 0.9);
+    font-weight: 600;
+  }
+  .flow-svg .f-label {
+    fill: rgb(var(--text) / 0.72);
+  }
+  .flow-svg .f-line {
+    stroke: rgb(var(--text) / 0.55);
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+  }
+  .flow-svg .f-tick {
+    stroke: rgb(var(--divider));
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+  }
+  .flow-svg .f-node {
+    fill: rgb(var(--bg));
+    stroke: rgb(var(--text) / 0.75);
+    stroke-width: 1;
+  }
+
+  /* Wide screens: margin notes sit just right of the text, so anything that
+     breaks out past the text starts below the note beside it. */
+  @media (min-width: 1280px) {
+    .article-main .prose > figure,
+    .article-main .prose > .table-figure,
+    .article-main .prose > .chart-data {
+      clear: right;
     }
   }
 

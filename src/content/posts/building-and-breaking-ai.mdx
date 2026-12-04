@@ -20,6 +20,17 @@ description: "I sort AI attacks into five families by where the attacker acts, t
 
 Most lists of AI attacks are long and flat: jailbreaks, poisoning, adversarial examples, prompt leaking, model theft. I find it more useful to ask first where the attacker acts. The answer gives five families, and each one points at a different place to put a control.
 
+The figure follows an AI system from its training data to the bill it runs up. Under each point is the family of attack that acts there.
+
+- Training data: Poisoned data
+- Model
+- One input: Perturbed input
+- Text the model reads: Injected instructions
+- Tools it can call: Overreaching tools
+- The bill: Runaway spend
+
+{flow title="Where each family acts" caption="Read in order: the model is trained on data, then at run time it takes an input, reads text, calls tools and spends tokens."}
+
 The first two families are classic adversarial machine learning. The last three appeared once models started reading untrusted text and calling tools. After the five families, I cover what shipping AI features has taught me about model output, deployment and evaluation.
 
 The table pairs each family with the work behind it. Read the last column first: it names the control I use.
