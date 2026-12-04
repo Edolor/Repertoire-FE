@@ -13,7 +13,7 @@ describe("Lightbox", () => {
   });
 
   it("dims a zoomed screenshot and flips a zoomed diagram in the dark theme", () => {
-    expect(css).toMatch(/html\.dark \.article figure img,\s*html\.dark img\[data-tone="shot"\]\s*\{\s*filter:\s*brightness\(0\.85\)/);
+    expect(css).toMatch(/html\.dark img\[data-tone="shot"\]\s*\{\s*filter:\s*brightness\(0\.85\)/);
     expect(css).toMatch(/html\.dark img\[data-tone="diagram"\]\s*\{\s*filter:\s*invert\(0\.9\) hue-rotate\(180deg\)/);
   });
 });

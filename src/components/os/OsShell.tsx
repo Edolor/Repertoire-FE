@@ -41,7 +41,8 @@ type ReaderDoc = { title: string; subtitle: string; dek?: string; html: string; 
 /** Body of the dynamic reader window: an article/case-study opened from a link. */
 function ReaderPane({ doc }: { doc: ReaderDoc }) {
   return (
-    <div className="p-5">
+    // os-reader: the article page's dark-theme image filters apply here too.
+    <div className="os-reader p-5">
       <p className="mb-2 font-mono text-xs uppercase tracking-[0.125em] text-text/60">
         <span className="mr-2 text-accent">&gt;</span>
         {doc.subtitle}

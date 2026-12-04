@@ -70,6 +70,14 @@ describe("OsShell reader window", () => {
     expect(errors).toEqual([]);
   });
 
+  it("marks the reader pane so the dark theme's image filters reach its figures", () => {
+    render(<OsShell />);
+    fireEvent.click(screen.getByRole("link", { name: /A post/ }));
+    const reader = screen.getByRole("dialog", { name: "A post" });
+    const body = reader.querySelector(".prose")!;
+    expect(body.closest(".os-reader")).not.toBeNull();
+  });
+
   it("shows a post's dek above its body, since the body no longer starts with it", () => {
     render(<OsShell />);
     fireEvent.click(screen.getByRole("link", { name: /A post/ }));
