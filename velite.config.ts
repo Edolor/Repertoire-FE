@@ -187,7 +187,8 @@ export default defineConfig({
   },
   collections: { posts, work },
   // A chart that shows a number the article never states, or a broken
-  // directive, must stop the build rather than drop the post.
+  // directive, must stop the build rather than drop the post. The CLI's own
+  // --strict default overrides this, so `npm run content` passes the flag.
   strict: true,
   // Article markup is built here, once, as plain HTML (src/lib/rehype). Order
   // matters: charts and table captions read the table as written, before
