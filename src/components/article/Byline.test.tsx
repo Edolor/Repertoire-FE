@@ -9,7 +9,8 @@ describe("Byline", () => {
   it("names the author, linked to the about page, with the role", () => {
     render(<Byline fields={[]} />);
     expect(screen.getByRole("link", { name: AUTHOR.name })).toHaveAttribute("href", "/about");
-    expect(screen.getByText("AI engineer")).toBeInTheDocument();
+    // The site's own title, as in the JSON-LD and the OG images.
+    expect(screen.getByText("Agentic AI Engineer")).toHaveClass("byline-role");
   });
 
   it("lists a post's published, updated and read fields in order as labels over values", () => {

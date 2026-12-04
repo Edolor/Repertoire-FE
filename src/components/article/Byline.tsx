@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { PERSON } from "@/content/site";
 
 export type BylineField = { label: string; value: ReactNode; wide?: boolean };
 
-export const AUTHOR = { name: "Aghoghomena Akasukpe", role: "AI engineer", href: "/about" };
+// The same name and role as the rest of the site (JSON-LD, llms.txt, OG images).
+export const AUTHOR = { name: PERSON.name, role: PERSON.role, href: "/about" };
 
 /**
  * The row under the dek: who wrote it, the facts a reader checks first
