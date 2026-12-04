@@ -3,7 +3,7 @@ title: "Speech authentication that refuses a frightened speaker"
 slug: emotion-speech-authentication
 order: 43
 client: "Solo project"
-summary: "A neural network that recognises emotion in speech, used as a gate in front of a spoken passphrase check: if the speaker sounds afraid, access is refused."
+summary: "A neural network that recognizes emotion in speech, used as a gate in front of a spoken passphrase check: if the speaker sounds afraid, access is refused."
 tags: ["machine-learning", "audio", "security"]
 outcome: "An emotion classifier trained on more than 7,000 labelled audio clips, wired into a passphrase check that only runs when the detected emotion is not fear."
 locked: false
@@ -16,7 +16,7 @@ featured: false
 cover:
   src: /media/work/emotion-speech-authentication/duress-gate.webp
   fit: contain
-  alt: "A flow chart: the spoken passphrase goes to an emotion classifier. If the speaker sounds afraid, access is refused. If not, the spoken keyword is checked against the saved passphrase: a match grants access, no match refuses it."
+  alt: "Flow chart: an emotion classifier refuses a speaker who sounds afraid; otherwise the spoken keyword is checked against the saved passphrase."
   caption: "How the two-step check decides."
 ---
 
