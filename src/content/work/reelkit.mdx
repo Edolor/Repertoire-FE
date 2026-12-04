@@ -31,6 +31,19 @@ gallery:
   - src: /media/work/reelkit/bench.webp
     alt: "Dot plot of checks passed by template for Qwen3.5-9B and Qwen3.5-4B across 150 real videos, all between 86% and 100%."
     caption: "The 150-video prompt-box benchmark after the fixes, by template."
+inline:
+  renders:
+    items:
+      - src: /media/work/reelkit/render-film-trailer.mp4
+        poster: /media/work/reelkit/render-film-trailer.webp
+        aspect: "16/9"
+        alt: "Three shots from the agent's trailer cut of Sintel: a ruined city, the girl on a tower, and the dragon."
+        caption: "Prompt: \"make an epic 45 second trailer out of this animated film\". Seconds 31 to 39 of its 45-second cut. Sintel (c) Blender Foundation, CC BY 3.0."
+      - src: /media/work/reelkit/render-cartoon-reel.mp4
+        poster: /media/work/reelkit/render-cartoon-reel.webp
+        aspect: "16/9"
+        alt: "Shots from the agent's 30-second reel of a 1942 Superman cartoon, cut every two and a half seconds to the soundtrack."
+        caption: "Prompt: \"cut the action from this old superman cartoon into a 30 second reel to the music\". Seconds 7 to 15 of its cut. The cartoon is in the public domain."
 links: {}
 ---
 
@@ -101,6 +114,15 @@ rendered sound and picture.
 - **Interchange with loss reports.** OTIO and FCP7 XML in and out, FCPXML
   out, SRT and WebVTT captions. Each import or export reports what the
   other format cannot carry, checked against Python OpenTimelineIO.
+
+## What it made
+
+The clips below are what Qwen3.5-4B on llama-server produced from one plain
+prompt each. I rendered them from the project files the agent saved at the end
+of each run, with the same command the editor's Render button uses. Nothing
+was changed by hand.
+
+[[media:renders]]
 
 ## Results
 
