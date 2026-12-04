@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { LiveFrame } from "@/components/work/LiveFrame";
 
 const item = {
@@ -75,5 +75,33 @@ describe("LiveFrame", () => {
     const { container } = render(<LiveFrame item={item} />);
     expect(container.querySelector("iframe")).toBeNull();
     expect(screen.getByRole("link", { name: /open the live page/i })).toHaveAttribute("href", item.src);
+  });
+  it("swaps between link and frame when the box is resized across the line", () => {
+    let resized: () => void = () => {};
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(cb: () => void) {
+          resized = cb;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    setup({ width: 350 });
+    const { container } = render(<LiveFrame item={item} />);
+    expect(container.querySelector("iframe")).toBeNull();
+
+    // Turned sideways: wide enough for the frame.
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(800);
+    act(() => resized());
+    expect(container.querySelector("iframe")).not.toBeNull();
+    expect(screen.queryByRole("link", { name: /open the live page/i })).toBeNull();
+
+    // And back: the cramped frame gives way to the link again.
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(350);
+    act(() => resized());
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(screen.getByRole("link", { name: /open the live page/i })).toBeTruthy();
   });
 });

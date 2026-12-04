@@ -31,13 +31,22 @@ export function LiveFrame({
   const [reduced, setReduced] = useState(false);
   const [narrow, setNarrow] = useState(false);
 
+  // Width is watched, not read once: a phone turned sideways or a window
+  // resized across the line swaps between the link and the frame.
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    if (el.clientWidth < MIN_FRAME_WIDTH) {
-      setNarrow(true);
-      return;
-    }
+    const measure = () => setNarrow(el.clientWidth < MIN_FRAME_WIDTH);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el || narrow) return;
     if (prefersReducedMotion()) {
       setReduced(true);
       return;
@@ -53,7 +62,7 @@ export function LiveFrame({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [narrow]);
 
   // Once mounted it stays, so flipping back to this slide does not restart it.
   const mount = started || (near && active);
@@ -79,7 +88,7 @@ export function LiveFrame({
         loading="lazy"
         decoding="async"
       />
-      {mount && (
+      {mount && !narrow && (
         <iframe
           src={item.src}
           title={item.alt}
@@ -102,7 +111,7 @@ export function LiveFrame({
           Open the live page &gt;
         </a>
       )}
-      {reduced && !mount && (
+      {reduced && !mount && !narrow && (
         <button
           type="button"
           onClick={() => setStarted(true)}
