@@ -4,7 +4,6 @@ slug: role-based-access-control-nextjs-middleware
 date: "2024-05-05"
 tags: ["nextjs", "authentication", "web-engineering"]
 description: "A walkthrough for enforcing role-based page access in a multi-role Next.js App Router app: JWT decoding in middleware, whitelists per role, and redirect logic with the full code."
-cover: /blog/role-based-access-control-nextjs-middleware/cover.png
 ---
 
 I enforce role-based access control in a Next.js app with one middleware file. When an app has several user types, each role can open only the pages on its own whitelist.
@@ -14,14 +13,14 @@ This walkthrough builds that from an empty project, with the full code. It assum
 1. React.js (beginner)
 2. Next.js (beginner)
 3. TypeScript (beginner)
-4. JSON Web Tokens (JWTs) or OAuth2.0
+4. JSON Web Tokens (JWTs) or OAuth 2.0
 
 ## The problem: one front end, several roles
 
 The setup has two parts:
 
 1. A front end that talks to an API with several user roles, such as STUDENT, TEACHER, ADMIN and any others.
-2. Authentication with JSON Web Tokens (JWTs) or an OAuth2.0 scheme.
+2. Authentication with JSON Web Tokens (JWTs) or an OAuth 2.0 scheme.
 
 The goal is authorization after authentication, with access granted strictly by a user's role. A student cannot open any page that is not on the student whitelist.
 
@@ -29,11 +28,11 @@ The goal is authorization after authentication, with access granted strictly by 
 
 ### Role-based access control
 
-Role-based access control (RBAC) restricts network access based on the roles of individual users within an organization. Here it restricts which pages each user can open. [Learn more](https://en.wikipedia.org/wiki/Role-based_access_control).
+Role-based access control (RBAC) restricts network access based on the roles of individual users within an organization. Here it restricts which pages each user can open. [Role-based access control on Wikipedia](https://en.wikipedia.org/wiki/Role-based_access_control).
 
 ### JSON Web Tokens
 
-A JWT is a compact, URL-safe token format used for authentication in web applications. [Learn more](https://jwt.io/introduction). The usual flow has four steps:
+A JWT is a compact, URL-safe token format used for authentication in web applications. [The jwt.io introduction to JWTs](https://jwt.io/introduction). The usual flow has four steps:
 
 1. The user logs in.
 2. The server creates a JWT with the user's information, including the role in the payload, and signs it with a secret key.
@@ -42,11 +41,11 @@ A JWT is a compact, URL-safe token format used for authentication in web applica
 
 ### Next.js middleware
 
-Next.js middleware runs code before a request completes. Based on the incoming request, it can rewrite, redirect, change the request or response headers, or respond directly. [Learn more](https://nextjs.org/docs/app/building-your-application/routing/middleware).
+Next.js middleware runs code before a request completes. Based on the incoming request, it can rewrite, redirect, change the request or response headers, or respond directly. [The Next.js middleware docs](https://nextjs.org/docs/app/building-your-application/routing/middleware).
 
 ## Prerequisites
 
-To follow along you need Node.js ([installation instructions](https://nodejs.org/en/download/current)). The completed project is in this [GitHub repository](https://github.com/Edolor/rbaccessnext).
+To follow along you need Node.js ([installation instructions](https://nodejs.org/en/download/current)). The completed project is in the [rbaccessnext repository on GitHub](https://github.com/Edolor/rbaccessnext).
 
 ## Start from an empty Next.js project
 
@@ -56,12 +55,19 @@ First, I create an empty Next.js project:
 npx create-next-app@14 rbaccessnext
 ```
 
-Accept all the default settings. The output looks like this:
+I accept the default answers: Yes to every question except customizing the import alias. The output looks like this:
 
-<figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-2.png" alt="Output when you run `create-next-app` command" />
-  <figcaption>Output when you run `create-next-app` command</figcaption>
-</figure>
+```text title="Terminal"
+Need to install the following packages:
+create-next-app@14.2.2
+Ok to proceed? (y) y
+√ Would you like to use TypeScript? ... No / Yes
+√ Would you like to use ESLint? ... No / Yes
+√ Would you like to use Tailwind CSS? ... No / Yes
+√ Would you like to use `src/` directory? ... No / Yes
+√ Would you like to use App Router? (recommended) ... No / Yes
+√ Would you like to customize the default import alias (@/*)? ... No / Yes
+```
 
 Then I run the new project:
 
@@ -73,8 +79,8 @@ npm run dev
 It opens on the default landing page:
 
 <figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-3.png" alt="Default Next.js index page" />
-  <figcaption>Default Next.js index page</figcaption>
+  <img src="/blog/role-based-access-control-nextjs-middleware/img-3.png" alt="The default Next.js starter page with the Next.js logo and Docs, Learn, Templates and Deploy links" />
+  <figcaption>The default Next.js index page.</figcaption>
 </figure>
 
 Next I clear out the boilerplate:
@@ -82,16 +88,21 @@ Next I clear out the boilerplate:
 - Delete every file in /app that is not a `.tsx` file.
 - Delete all references from `page.tsx` and `layout.tsx`.
 
-The two screenshots show the cleaned-up code and the result in the browser.
+The cleaned-up page and its result in the browser:
+
+```tsx title="page.tsx"
+import Image from "next/image";
+
+export default function Home() {
+  return (
+    <h1>Hello World</h1>
+  );
+}
+```
 
 <figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-4.png" alt="After removing Boilerplate code" />
-  <figcaption>After removing Boilerplate code</figcaption>
-</figure>
-
-<figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-5.png" alt="Output of new cleaned up code on the browser" />
-  <figcaption>Output of new cleaned up code on the browser</figcaption>
+  <img src="/blog/role-based-access-control-nextjs-middleware/img-5.png" alt="A browser at localhost:3000 showing the heading Hello World" />
+  <figcaption>The cleaned-up page in the browser.</figcaption>
 </figure>
 
 ## Add a page for each role
@@ -101,22 +112,37 @@ The project uses the App Router, since I installed Next.js version 14.
 1. Create 2 folders in `src/app`, one for students and one for teachers.
 
 <figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-6.png" alt="File tree, showing (Student) and (Teacher)" />
-  <figcaption>File tree, showing (Student) and (Teacher)</figcaption>
+  <img src="/blog/role-based-access-control-nextjs-middleware/img-6.png" alt="The VS Code file tree with student and teacher folders inside src/app" />
+  <figcaption>The file tree with the student and teacher folders.</figcaption>
 </figure>
 
 2. Add a `page.tsx` file to each folder.
 
-<figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-7.png" alt="Home Pages for Student and Teacher" />
-  <figcaption>Home Pages for Student and Teacher</figcaption>
-</figure>
+```tsx title="src/app/teacher/page.tsx"
+import React from "react";
+
+export default function TeacherHome() {
+    return (
+        <h1>Teacher Home Page</h1>
+    )
+}
+```
+
+```tsx title="src/app/student/page.tsx"
+import React from "react";
+
+export default function StudentHome() {
+    return (
+        <h1>Student Home Page</h1>
+    )
+}
+```
 
 3. Test the changes in the browser by visiting /student and /teacher.
 
 <figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-8.png" alt="Output from opening both routes on the browser" />
-  <figcaption>Output from opening both routes on the browser</figcaption>
+  <img src="/blog/role-based-access-control-nextjs-middleware/img-8.png" alt="Two browser windows side by side: localhost:3000/teacher shows Teacher Home Page and localhost:3000/student shows Student Home Page" />
+  <figcaption>Both routes open in the browser.</figcaption>
 </figure>
 
 ## Write the middleware
@@ -124,8 +150,8 @@ The project uses the App Router, since I installed Next.js version 14.
 First, I create a `middleware.ts` file in the `src` directory.
 
 <figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-9.png" alt="Created middleware.ts" />
-  <figcaption>Created middleware.ts</figcaption>
+  <img src="/blog/role-based-access-control-nextjs-middleware/img-9.png" alt="The VS Code file tree with middleware.ts highlighted directly inside src" />
+  <figcaption>The new middleware.ts sits directly inside src.</figcaption>
 </figure>
 
 Next I add three packages for working with JWTs and cookies in Next.js:
@@ -140,22 +166,87 @@ npm i cookies-next dayjs jwt-decode
 
 Then I import the packages the middleware needs:
 
-<figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-10.png" alt="middleware.ts imports" />
-  <figcaption>middleware.ts imports</figcaption>
-</figure>
+```ts title="middleware.ts"
+import { deleteCookie, hasCookie } from "cookies-next";
+import { NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { cookies } from "next/headers";
+import dayjs from "dayjs";
+import { jwtDecode } from "jwt-decode";
+```
 
 Next I define the TypeScript types:
 
-<figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-11.png" alt="Role-based access control using Next.js middleware figure 54" />
-</figure>
+```ts title="middleware.ts"
+import { deleteCookie, hasCookie } from "cookies-next";
+import { NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { cookies } from "next/headers";
+import dayjs from "dayjs";
+import { jwtDecode } from "jwt-decode";
 
-Then I define the top-level variables that drive the page restrictions: `loginURLS`, `teacherURLS`, `studentURLS` and `protectedURLS`.
+export type UserEnumTypes = "STUDENT" | "TEACHER" | "ADMIN"; // Add more User Roles at will
 
-<figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-12.png" alt="Role-based access control using Next.js middleware figure 56" />
-</figure>
+export type Tokens = { // Actual Token Type
+    access: string;
+    refresh?: string;
+}
+
+export type UserType = { // Payload when decoded from JWT
+    accountType: UserEnumTypes;
+    accountid: string;
+    exp: number;
+    firstName?: string;
+    iat: number;
+    lastName?: string;
+    updatedAt: string;
+}
+```
+
+Then I define the top-level variables that drive the page restrictions: `loginUrls`, `studentUrls`, `teacherUrls` and `protectedRoutes`.
+
+```ts title="middleware.ts"
+import { deleteCookie, hasCookie } from "cookies-next";
+import { NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { cookies } from "next/headers";
+import dayjs from "dayjs";
+import { jwtDecode } from "jwt-decode";
+
+export type UserEnumTypes = "STUDENT" | "TEACHER" | "ADMIN"; // Add more User Roles at will
+
+export type Tokens = { // Actual Token Type
+    access: string;
+    refresh?: string;
+}
+
+export type UserType = { // Payload when decoded from JWT
+    accountType: UserEnumTypes;
+    accountid: string;
+    exp: number;
+    firstName?: string;
+    iat: number;
+    lastName?: string;
+    updatedAt: string;
+}
+
+const loginUrls = [ // Re-route after USER is authenticated
+    "/login",
+    // Add routes that should not be accessible when logged in here
+];
+
+const studentUrls = [ // URLS meant for students only
+    "/student",
+    // Add more protected routes here
+];
+
+const teacherUrls = [ // URLS meant for teachers only
+    "/teacher",
+    // Add more protected routes here
+];
+
+const protectedRoutes = [...studentUrls, ...teacherUrls]; // Add all protected URLS here
+```
 
 Now the middleware itself. A Next.js middleware has this basic structure:
 
@@ -169,25 +260,174 @@ export default function middleware(req: NextRequest) {
 
 The first part of the logic deletes the token cookie when the JWT has expired, and sets `isAuthenticated` to true when the user is logged in.
 
-<figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-13.png" alt="Role-based access control using Next.js middleware figure 61" />
-</figure>
+```ts title="middleware.ts"
+// ... (Top Redacted)
+
+export default function middleware(req: NextRequest) {
+    const res = NextResponse.next();
+    let isAuthenticated = false;
+    let userType: UserEnumTypes = "STUDENT"; // Default
+    const BASE_FRONTEND_URL = req.nextUrl.origin;
+    const CURRENT_URL_PATHNAME = req.nextUrl.pathname;
+
+    // First page a user will see (Redirected to) when they login based on role
+    const DASHBOARDS = {
+        student: "/student",
+        teacher: "/teacher",
+        // Can and might be a dashboard page or any other
+    }
+
+    // Checking that cookie exists and handling it
+    if (hasCookie("authTokens", { cookies })) {
+        let authTokens = req.cookies.get('authTokens')?.value // Get cookies using Key(authTokens)
+
+        if (authTokens && authTokens !== null && authTokens !== "{}") { // Checking for empty cookies
+            const tokens = JSON.parse(authTokens) as Tokens; // Casting to actual Token Type
+            const accessToken = tokens?.access; // Getting the access token
+
+            if (accessToken) {
+                // Decoding Payload from access Token
+                const data = jwtDecode(accessToken) as UserType;
+
+                // Checking for Token expiry
+                const isExpired = dayjs.unix(data.exp as number).diff(dayjs()) < 1;
+
+                // If token is not expired set (isAuthenticated to True)
+                if (!isExpired) {
+                    userType = data.accountType as UserEnumTypes;
+                    isAuthenticated = true;
+                } else {
+                    // Logout user if Token has expired
+                    // (Deleted three times because I have trust issues)
+                    req.cookies.delete("authTokens");
+                    deleteCookie("authTokens");
+                    cookies().delete("authTokens");
+                }
+            }
+        }
+    }
+
+    return res;
+}
+```
+
+> [!CAVEAT] Decoding is not verifying
+> `jwtDecode` reads the payload without checking the signature, so a forged token with any `accountType` would pass this check. In production, verify the signature in the middleware (for example with `jwtVerify` from the jose package) or on the server before trusting the role.
 
 After that, two helper functions check whether a path matches one of the defined routes, and build the absolute URL that `NextResponse.redirect()` needs.
 
-<figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-14.png" alt="Role-based access control using Next.js middleware figure 64" />
-</figure>
+```ts title="middleware.ts"
+// ... (Top Redacted)
+
+export default function middleware(req: NextRequest) {
+    // ... (Code Redacted)
+
+    // Check if the current path has a matching route
+    /**
+     * E.g
+     * currentRoute == "/student/remarks"
+     */
+    const hasRoute = (routes: Array<string>, currentPath: string) => {
+        let isValid = false;
+
+        routes.map(route => {
+            if (currentPath.includes(route)) {
+                isValid = true;
+            }
+        });
+
+        return isValid;
+    }
+
+    // Builds URL to be returned
+    const buildUrl = (route: string) => {
+        const absoluteURL = new URL(route, BASE_FRONTEND_URL);
+        return absoluteURL.toString();
+    }
+
+    return res;
+}
+```
 
 The last part handles the redirects, based on `isAuthenticated` and the lists above. It does three things:
 
-- Blocks the login URLs (`loginURLS`) when the user is authenticated
+- Blocks the login URLs (`loginUrls`) when the user is authenticated
 - Sends users to their dashboard when they try to open a page outside their whitelist
 - Sends unauthenticated users to the login page
 
-<figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-15.png" alt="Role-based access control using Next.js middleware figure 67" />
-</figure>
+```ts title="middleware.ts"
+// ... (Top Redacted)
+
+export default function middleware(req: NextRequest) {
+    // ... (Code Redacted)
+
+    // Check if the current path has a matching route
+    /**
+     * E.g
+     * currentRoute == "/student/remarks"
+     */
+    const hasRoute = (routes: Array<string>, currentPath: string) => {
+        let isValid = false;
+
+        routes.map(route => {
+            if (currentPath.includes(route)) {
+                isValid = true;
+            }
+        });
+
+        return isValid;
+    }
+
+    // Builds URL to be returned
+    const buildUrl = (route: string) => {
+        const absoluteURL = new URL(route, BASE_FRONTEND_URL);
+        return absoluteURL.toString();
+    }
+
+    // IF USER IS UNAUTHENTICATED AND TRIES TO access a PROTECTED ROUTE (REDIRECTION)
+    if (!isAuthenticated && hasRoute(protectedRoutes, CURRENT_URL_PATHNAME)) {
+        return NextResponse.redirect(buildUrl("/login")); // SWAP FOR YOUR BASE LOGIN URL
+    }
+
+    // Access control based on user type for protected routes:
+    // - Check if the user is authenticated
+    // - Check if the current path matches the protected routes
+    // - Redirect based on user type:
+    //   - If userType is STUDENT and the current path is not in studentUrls, redirect to student dashboard
+    //   - If userType is TEACHER and the current path is not in teacherUrls, redirect to teacher dashboard
+    if (isAuthenticated && hasRoute(protectedRoutes, CURRENT_URL_PATHNAME)) {
+        switch (userType) {
+            case "TEACHER":
+                if (!hasRoute(teacherUrls, CURRENT_URL_PATHNAME)) {
+                    return NextResponse.redirect(buildUrl(DASHBOARDS.teacher));
+                }
+                break;
+            case "STUDENT":
+                if (!hasRoute(studentUrls, CURRENT_URL_PATHNAME)) {
+                    return NextResponse.redirect(buildUrl(DASHBOARDS.student));
+                }
+                break;
+
+            // Add more -CASES- as you need
+            default: // Random fallback if all cases fail (DO AS YOU WISH)
+                return NextResponse.redirect(buildUrl(DASHBOARDS.student));
+        }
+    }
+
+    // Blocking access to Login URLS when authenticated
+    if (isAuthenticated && hasRoute(loginUrls, CURRENT_URL_PATHNAME)) {
+        if (userType === "STUDENT") {
+            return NextResponse.redirect(buildUrl(DASHBOARDS.student));
+        } else if (userType === "TEACHER" ) {
+            return NextResponse.redirect(buildUrl(DASHBOARDS.teacher));
+        }
+
+        // ADD MORE TYPES AS YOU WISH
+    }
+
+    return res;
+}
+```
 
 Here is the completed middleware in full:
 
@@ -206,7 +446,7 @@ export type Tokens = { // Actual Token Type
     refresh?: string;
 }
 
-export type UserType = { // Payload when decrypted from JWT
+export type UserType = { // Payload when decoded from JWT
     accountType: UserEnumTypes;
     accountid: string;
     exp: number;
@@ -240,7 +480,7 @@ export default function middleware(req: NextRequest) {
     const BASE_FRONTEND_URL = req.nextUrl.origin;
     const CURRENT_URL_PATHNAME = req.nextUrl.pathname;
 
-    // First page a user will see(Redirected to) when they login based on role
+    // First page a user will see (Redirected to) when they login based on role
     const DASHBOARDS = {
         student: "/student",
         teacher: "/teacher",
@@ -300,7 +540,7 @@ export default function middleware(req: NextRequest) {
         return absoluteURL.toString();
     }
 
-    // IF USER IS UNATHENTICATED AND TRIES TO access a PROTECTED ROUTE (REDIRECTION)
+    // IF USER IS UNAUTHENTICATED AND TRIES TO access a PROTECTED ROUTE (REDIRECTION)
     if (!isAuthenticated && hasRoute(protectedRoutes, CURRENT_URL_PATHNAME)) {
         return NextResponse.redirect(buildUrl("/login")); // SWAP FOR YOUR BASE LOGIN URL
     }
@@ -330,7 +570,7 @@ export default function middleware(req: NextRequest) {
         }
     }
 
-    // BLocking access to Login URLS when authenticated
+    // Blocking access to Login URLS when authenticated
     if (isAuthenticated && hasRoute(loginUrls, CURRENT_URL_PATHNAME)) {
         if (userType === "STUDENT") {
             return NextResponse.redirect(buildUrl(DASHBOARDS.student));
@@ -359,11 +599,11 @@ The student JWT:
 {"access":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50aWQiOiJmYmFhMDU0OS05YTJhLTQwZmEtYTAyNi01MDIyMWYyOGRiZDciLCJmaXJzdE5hbWUiOiJqb2huIiwibGFzdE5hbWUiOiJzdGFtb3MiLCJ1cGRhdGVkQXQiOiIyMDI0LTA0LTI0VDE2OjE4OjA5LjM3OFoiLCJhY2NvdW50VHlwZSI6IlNUVURFTlQiLCJpYXQiOjE3MTQ5MTY0MzgsImV4cCI6MTcxNDkzMDgzOH0.7XIWJ7bqQWEhLEKDsHr0MQgnVEKVaRCl4IhfQh67HFw"}
 ```
 
-Decoded with jwt.io, its payload is:
+Decoded with [jwt.io](https://jwt.io), its payload is:
 
 <figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-16.png" alt="Decoded Student JWT Payload" />
-  <figcaption>Decoded Student JWT Payload</figcaption>
+  <img src="/blog/role-based-access-control-nextjs-middleware/img-16.png" alt="The jwt.io debugger with the student token: header HS256 and JWT, payload with accountType STUDENT, iat and exp" />
+  <figcaption>The decoded student payload.</figcaption>
 </figure>
 
 The teacher JWT:
@@ -372,34 +612,48 @@ The teacher JWT:
 {"access":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50aWQiOiIwNDUwMWU1Ni0wODE0LTQyNjctYmI4Yy03Nzk2YmZjOGQ5MTIiLCJmaXJzdE5hbWUiOiJVbml2ZXJzYWwiLCJsYXN0TmFtZSI6Ikh1bWFuIiwidXBkYXRlZEF0IjoiMjAyNC0wNC0yNFQxNjoxOToxNy45MDlaIiwiYWNjb3VudFR5cGUiOiJURUFDSEVSIiwiaWF0IjoxNzE0OTE2NjE0LCJleHAiOjE3MTQ5MzEwMTR9.emIvZBIdrRK2W_9UGnsJtbIdlpbMLse6_fYMUrkRPgw"}
 ```
 
-Decoded with [jwt.io](http://jwt.io/), its payload is:
+Decoded with [jwt.io](https://jwt.io), its payload is:
 
 <figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-17.png" alt="Decoded Teacher JWT Payload" />
-  <figcaption>Decoded Teacher JWT Payload</figcaption>
+  <img src="/blog/role-based-access-control-nextjs-middleware/img-17.png" alt="The jwt.io debugger with the teacher token: header HS256 and JWT, payload with accountType TEACHER, iat and exp" />
+  <figcaption>The decoded teacher payload.</figcaption>
 </figure>
 
 The `accountType` in these payloads matches the `UserEnumTypes` defined in `middleware.ts`, shown here:
 
-<figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-18.png" alt="TypeScript type definitions in middleware.ts" />
-  <figcaption>TypeScript type definitions in middleware.ts</figcaption>
-</figure>
+```ts title="middleware.ts"
+export type UserEnumTypes = "STUDENT" | "TEACHER" | "ADMIN"; // Add more User Roles at will
+
+export type Tokens = { // Actual Token Type
+    access: string;
+    refresh?: string;
+}
+
+export type UserType = { // Payload when decoded from JWT
+    accountType: UserEnumTypes;
+    accountid: string;
+    exp: number;
+    firstName?: string;
+    iat: number;
+    lastName?: string;
+    updatedAt: string;
+}
+```
 
 ### The login page
 
 Next I create a /login folder with a `page.tsx` inside. The first version is a plain template:
 
 <figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-19.png" alt="Initial login template" />
-  <figcaption>Initial login template</figcaption>
+  <img src="/blog/role-based-access-control-nextjs-middleware/img-19.png" alt="VS Code with a new login folder and page.tsx in src/app, and a LoginPage component that returns a div" />
+  <figcaption>The first login template in src/app/login/page.tsx.</figcaption>
 </figure>
 
 Now a visit to /student or /teacher redirects to /login, which shows:
 
 <figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-20.png" alt="Initial login Page" />
-  <figcaption>Initial login Page</figcaption>
+  <img src="/blog/role-based-access-control-nextjs-middleware/img-20.png" alt="A browser at localhost:3000/login showing the text LoginPage" />
+  <figcaption>The first login page.</figcaption>
 </figure>
 
 ### The finished interface
@@ -407,39 +661,104 @@ Now a visit to /student or /teacher redirects to /login, which shows:
 The final interface looks like this:
 
 <figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-21.png" alt="Final user interface to be designed" />
-  <figcaption>Final user interface to be designed</figcaption>
+  <img src="/blog/role-based-access-control-nextjs-middleware/img-21.png" alt="The login page with a Login Page heading, Student and Teacher radio buttons and a Login button" />
+  <figcaption>The finished login page.</figcaption>
 </figure>
 
 The code that builds and handles it is below:
 
-<figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-22.png" alt="Final code for Login Page" />
-  <figcaption>Final code for Login Page</figcaption>
-</figure>
+```tsx title="src/app/login/page.tsx"
+"use client";
+import React, { useRef } from 'react';
+import { useRouter } from "next/navigation";
+import { setCookie } from "cookies-next";
+
+const studentToken = {
+    "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50aWQiOiJmYmFhMDU0OS05YTJhLTQwZmEtYTAyNi01MDIyMWYyOGRiZDciLCJmaXJzdE5hbWUiOiJqb2huIiwibGFzdE5hbWUiOiJzdGFtb3MiLCJ1cGRhdGVkQXQiOiIyMDI0LTA0LTI0VDE2OjE4OjA5LjM3OFoiLCJhY2NvdW50VHlwZSI6IlNUVURFTlQiLCJpYXQiOjE3MTQ5MTY0MzgsImV4cCI6MTcxNDkzMDgzOH0.7XIWJ7bqQWEhLEKDsHr0MQgnVEKVaRCl4IhfQh67HFw"
+};
+
+const teacherToken = {
+    "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50aWQiOiIwNDUwMWU1Ni0wODE0LTQyNjctYmI4Yy03Nzk2YmZjOGQ5MTIiLCJmaXJzdE5hbWUiOiJVbml2ZXJzYWwiLCJsYXN0TmFtZSI6Ikh1bWFuIiwidXBkYXRlZEF0IjoiMjAyNC0wNC0yNFQxNjoxOToxNy45MDlaIiwiYWNjb3VudFR5cGUiOiJURUFDSEVSIiwiaWF0IjoxNzE0OTE2NjE0LCJleHAiOjE3MTQ5MzEwMTR9.emIvZBIdrRK2W_9UGnsJtbIdlpbMLse6_fYMUrkRPgw"
+};
+
+function LoginPage() {
+    const router = useRouter(); // Defining our router
+
+    // Defining our refs
+    const studentRef = useRef<HTMLInputElement>(null);
+    const teacherRef = useRef<HTMLInputElement>(null);
+
+    const handleSubmit = (e: any) => {
+        e.preventDefault();
+
+        if (studentRef.current?.checked) { // Student role is selected
+            // Setting in Cookies
+            setCookie("authTokens", JSON.stringify(studentToken), {
+                maxAge: 60 * 60 * 3, // 3 hours
+                path: "/",
+                sameSite: "strict",
+            });
+
+            // Push to Student Dashboard
+            router.push("/student");
+        } else if (teacherRef.current?.checked) { // Teacher role is selected
+            // Setting in Cookies
+            setCookie("authTokens", JSON.stringify(teacherToken), {
+                maxAge: 60 * 60 * 3, // 3 hours
+                path: "/",
+                sameSite: "strict",
+            });
+
+            // Push to Teacher Dashboard
+            router.push("/teacher");
+        }
+    }
+
+    return (
+        <>
+            <h1>Login Page</h1>
+
+            <form method="post" onSubmit={handleSubmit}>
+                <label htmlFor="student">Student</label>
+                <input type="radio" name="role" id="student" ref={studentRef} />
+                <br />
+
+                <label htmlFor="teacher">Teacher</label>
+                <input type="radio" name="role" id="teacher" ref={teacherRef} />
+                <br />
+
+                <button type="submit" className='bg-black p-4'>Login</button>
+            </form>
+        </>
+    )
+}
+
+export default LoginPage
+```
 
 ### Test the redirects
 
 Now I click student and log in:
 
 <figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-23.png" alt="Role-based access control using Next.js middleware figure 97" />
+  <img src="/blog/role-based-access-control-nextjs-middleware/img-23.png" alt="The login page with the Student radio button selected" />
+  <figcaption>Student selected on the login page.</figcaption>
 </figure>
 
 The redirect works, and /student opens:
 
 <figure>
-  <img src="/blog/role-based-access-control-nextjs-middleware/img-24.png" alt="Successful access of protected route" />
-  <figcaption>Successful access of protected route</figcaption>
+  <img src="/blog/role-based-access-control-nextjs-middleware/img-24.png" alt="A browser at localhost:3000/student showing Student Home Page" />
+  <figcaption>The student lands on the protected /student route.</figcaption>
 </figure>
 
 The other cases behave as intended:
 
 1. Visiting /teacher, or any other protected page outside the role, while logged in as a student redirects to /student, the student dashboard.
 2. An authenticated user cannot open /login and is redirected to the dashboard for their role.
-3. A user can open only the protected routes on their whitelist, but can open every route that is neither protected nor in `loginURLS`.
+3. A user can open only the protected routes on their whitelist, but can open every route that is neither protected nor in `loginUrls`.
 4. The same holds when logging in as a teacher or any other defined role.
 
 ## Each role reaches only its own pages
 
-Page access is now restricted by role once a user authenticates. The completed code is in the [GitHub repository](https://github.com/Edolor/rbaccessnext).
+Page access is now restricted by role once a user authenticates. The completed code is in the [rbaccessnext repository on GitHub](https://github.com/Edolor/rbaccessnext). Before you use it in production, add the signature check from the caveat above.
