@@ -53,7 +53,7 @@ export const FAQ = [
   },
   {
     q: "What are his credentials?",
-    a: "MSc in Computer Science at Ontario Tech University on a Dean's Graduate Scholarship, Best Graduating Student of the School of Computing & Engineering Sciences at Babcock University (First Class, 4.88/5.0), a peer-reviewed paper at PST 2025 (IEEE Xplore), a $20,000 Mitacs BSI award, and AWS Machine Learning Specialty certification.",
+    a: "MSc in Computer Science at Ontario Tech University on a Dean's Graduate Scholarship, Best Graduating Student of the School of Computing & Engineering Sciences at Babcock University (First Class, 4.88/5.0), a peer-reviewed paper at PST 2025 (IEEE Xplore), a $35,000 Mitacs BSI award, and AWS Machine Learning Specialty certification.",
   },
   {
     q: "What do colleagues say about working with him?",
@@ -128,7 +128,7 @@ export const RESEARCH = [
     hrefLabel: "Read the paper on IEEE Xplore",
   },
   {
-    title: "$20K Mitacs BSI award",
+    title: "$35K Mitacs BSI award",
     venue: "Mitacs Business Strategy Internship · agentic AI · Jan 2026",
     why: "A Mitacs Business Strategy Internship funds a graduate student's project with an industry partner. The project was reviewed before it was funded; mine is agentic AI.",
     href: linkedinUrl,
@@ -221,7 +221,7 @@ export const EXPERIENCE = [
 
 export const ABOUT_NARRATIVE = [
   "I'm an agentic AI engineer. I build agents that hold up in production: the MCP layer they call tools through, the approval gates around risky actions, the retrieval and memory they lean on, and the evaluations that say whether any of it works. At Farpoint I built the MCP client in an agentic desktop app, then moved into forward-deployed work, shipping LLM features with an enterprise client.",
-  "My MSc research at Ontario Tech asks how far you can trust LLMs to check financial filings, and what happens when the company being checked writes text aimed at the model. Before that I published poisoning-resistant bagging at PST 2025 (IEEE) and won a $20K Mitacs BSI award for agentic AI work.",
+  "My MSc research at Ontario Tech asks how far you can trust LLMs to check financial filings, and what happens when the company being checked writes text aimed at the model. Before that I published poisoning-resistant bagging at PST 2025 (IEEE) and won a $35K Mitacs BSI award for agentic AI work.",
   "AI sits on four years of production software: C#/.NET healthcare claims at Cavista, Laravel and Django at Azul. The foundation is solid CS: Best Graduating Student of my school at Babcock University (First Class, 4.88/5.0, top 1%). I work best inside a team that ships: reviewing thoroughly, asking the questions that surface intent, and owning the outcome.",
 ];
 

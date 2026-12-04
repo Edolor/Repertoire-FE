@@ -10,6 +10,6 @@ export default function Image() {
   return identityImage({
     kicker: "aghoghomena.com / about",
     role: PERSON.role,
-    proof: "Best Graduating Student · MSc CS · PST 2025 · $20K Mitacs BSI",
+    proof: "Best Graduating Student · MSc CS · PST 2025 · $35K Mitacs BSI",
   });
 }

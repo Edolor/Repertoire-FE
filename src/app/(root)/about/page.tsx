@@ -17,7 +17,7 @@ import {
 } from "@/lib/seo";
 
 const ABOUT_DESCRIPTION =
-  "Aghoghomena Akasukpe, Agentic AI Engineer. Background, experience, education, and honours: agent infrastructure and forward-deployed LLM work at Farpoint, Software Engineer at Cavista, Best Graduating Student (First Class), MSc Computer Science at Ontario Tech, PST 2025, $20K Mitacs BSI award.";
+  "Aghoghomena Akasukpe, Agentic AI Engineer. Background, experience, education, and honours: agent infrastructure and forward-deployed LLM work at Farpoint, Software Engineer at Cavista, Best Graduating Student (First Class), MSc Computer Science at Ontario Tech, PST 2025, $35K Mitacs BSI award.";
 
 export const metadata: Metadata = {
   title: "About",

@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { graph, abs, breadcrumbNode, SITE_URL } from "@/lib/seo";
 
 const RESEARCH_DESCRIPTION =
-  "Research & publications by Aghoghomena Akasukpe: a peer-reviewed paper at PST 2025 (IEEE Xplore) and a $20K Mitacs BSI award for agentic AI work: external evidence the engineering holds up under scrutiny.";
+  "Research & publications by Aghoghomena Akasukpe: a peer-reviewed paper at PST 2025 (IEEE Xplore) and a $35K Mitacs BSI award for agentic AI work: external evidence the engineering holds up under scrutiny.";
 
 // Posts that expand on the research (cross-link, not duplicated content).
 const RELATED_POSTS = publishedPosts
