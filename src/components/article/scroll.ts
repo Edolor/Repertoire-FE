@@ -30,6 +30,10 @@ export function scrollToId(
   } else {
     el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   }
+  // The glide is aimed at where the target is now; images loading above it
+  // or a resize on the way can move it. Check again once the page is still.
+  cancelReaim();
+  cancelReaim = reaim(el);
   if (record) {
     // A second jump to the same place adds no history entry, as a native
     // same-hash link does not.
@@ -39,6 +43,61 @@ export function scrollToId(
   // Keyboard and screen-reader users continue from the section they chose.
   if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
   el.focus({ preventScroll: true });
+}
+
+let cancelReaim: () => void = () => {};
+
+/** How far down the window a jump leaves an element: the page's scroll padding plus its scroll margin. */
+export function landingTop(el: HTMLElement): number {
+  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  return pad + (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+}
+
+/** Frames the page must hold still before a landing is checked. */
+const STILL_FRAMES = 6;
+/** About ten seconds at 60fps, after which a landing is left as it is. */
+const MAX_FRAMES = 600;
+
+/**
+ * Once the page stops moving, puts `el` back at landingTop if it ended more
+ * than 4px away (a glide aimed before images above it loaded, a resize mid-
+ * glide, a native hash landing). Tries at most `tries` times and stops as
+ * soon as the reader scrolls. Returns a function that cancels it.
+ */
+export function reaim(el: HTMLElement, { tries = 3 }: { tries?: number } = {}): () => void {
+  let raf = 0;
+  let frames = 0;
+  let still = 0;
+  let last = Number.NaN;
+  let left = tries;
+  let stopped = false;
+  const events = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+  const stop = () => {
+    stopped = true;
+    cancelAnimationFrame(raf);
+    events.forEach((t) => window.removeEventListener(t, stop));
+  };
+  events.forEach((t) => window.addEventListener(t, stop, { passive: true }));
+  const tick = () => {
+    if (stopped) return;
+    if (!el.isConnected || ++frames > MAX_FRAMES) return stop();
+    const y = window.scrollY;
+    still = y === last ? still + 1 : 0;
+    last = y;
+    if (still >= STILL_FRAMES) {
+      const off = el.getBoundingClientRect().top - landingTop(el);
+      const bottom = document.documentElement.scrollHeight - window.innerHeight;
+      // Close enough, out of tries, or the page cannot scroll any further.
+      if (Math.abs(off) <= 4 || left-- <= 0 || (off > 0 && y >= bottom - 1)) return stop();
+      const lenis = getLenis();
+      if (lenis) lenis.scrollTo(y + off, { immediate: true });
+      else window.scrollTo({ top: y + off, behavior: "instant" });
+      still = 0;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return stop;
 }
 
 /** The element with this id inside `root`, not a same-id one elsewhere on the page. */
