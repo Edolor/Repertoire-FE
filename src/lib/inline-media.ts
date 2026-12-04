@@ -40,3 +40,32 @@ export const isLivePage = (src: string) =>
   src.startsWith("/live/") && src.endsWith(".html");
 
 export const isVideo = (src: string) => /\.(webm|mp4)$/.test(src);
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+type StillSource = Record<
+  string,
+  { items: { src: string; alt: string; poster?: string; caption?: string }[]; caption?: string }
+>;
+
+/**
+ * For places that render the compiled HTML as-is (the desktop reader window):
+ * each marker becomes the first item's still, so no raw [[media:...]] text
+ * shows. A marker with nothing to show is removed.
+ */
+export function markersAsStills(html: string, inline: StillSource): string {
+  return html.replace(new RegExp(MARKER_HTML.source, "g"), (_, key: string) => {
+    const media = inline[key];
+    const item = media?.items[0];
+    if (!item) return "";
+    const still = isVideo(item.src) || isLivePage(item.src) ? item.poster : item.src;
+    if (!still) return "";
+    const caption = media.caption ?? item.caption;
+    return (
+      `<figure><img src="${escapeHtml(still)}" alt="${escapeHtml(item.alt)}" loading="lazy">` +
+      (caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : "") +
+      `</figure>`
+    );
+  });
+}

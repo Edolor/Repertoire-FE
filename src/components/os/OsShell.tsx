@@ -17,6 +17,7 @@ import { Window, MENUBAR_H, TASKBAR_H, type Rect } from "./Window";
 import { OsIcon } from "./OsIcon";
 import { OS_APPS, APP_BY_ID, type AppId, type OsApp } from "./osApps";
 import { publishedPosts, publishedWork, formatDate } from "@/lib/content";
+import { markersAsStills } from "@/lib/inline-media";
 import { ArticleBody } from "@/components/interactive/ArticleBody";
 
 // In OS mode the document site is hidden behind the shell, so a normal
@@ -308,7 +309,7 @@ export function OsShell() {
         openReader({
           title: wk.title,
           subtitle: `work · ${wk.client}`,
-          html: wk.body,
+          html: markersAsStills(wk.body, wk.inline),
         });
         return;
       }

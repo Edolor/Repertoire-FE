@@ -4,6 +4,7 @@ import {
   markerKeys,
   isLivePage,
   isVideo,
+  markersAsStills,
 } from "@/lib/inline-media";
 
 describe("splitAtMarkers", () => {
@@ -73,5 +74,31 @@ describe("media kinds", () => {
     expect(isVideo("/media/work/a/clip.mp4")).toBe(true);
     expect(isVideo("/media/work/a/clip.webm")).toBe(true);
     expect(isVideo("/media/work/a/still.webp")).toBe(false);
+  });
+});
+
+describe("markersAsStills", () => {
+  const inline = {
+    clip: {
+      items: [{ src: "/media/work/t/a.mp4", poster: "/media/work/t/a.webp", alt: 'Cards "open"' }],
+      caption: "Ask & watch",
+    },
+    pic: { items: [{ src: "/media/work/t/one.webp", alt: "A still" }] },
+    bare: { items: [{ src: "/media/work/t/two.mp4", alt: "No poster" }] },
+  };
+
+  it("swaps a clip marker for its poster with escaped alt and caption", () => {
+    const out = markersAsStills("<p>x</p><p>[[media:clip]]</p>", inline);
+    expect(out).toBe(
+      '<p>x</p><figure><img src="/media/work/t/a.webp" alt="Cards &quot;open&quot;" loading="lazy"><figcaption>Ask &amp; watch</figcaption></figure>',
+    );
+  });
+
+  it("uses an image item as its own still", () => {
+    expect(markersAsStills("<p>[[media:pic]]</p>", inline)).toContain('src="/media/work/t/one.webp"');
+  });
+
+  it("drops markers it cannot show: unknown keys and clips without a poster", () => {
+    expect(markersAsStills("<p>a</p><p>[[media:bare]]</p><p>[[media:nope]]</p>", inline)).toBe("<p>a</p>");
   });
 });
