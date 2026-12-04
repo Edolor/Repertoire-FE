@@ -35,7 +35,7 @@ const PATH_TO_APP: Record<string, AppId> = {
   "/#contact": "contact",
 };
 
-type ReaderDoc = { title: string; subtitle: string; html: string; permalink: string };
+type ReaderDoc = { title: string; subtitle: string; dek?: string; html: string; permalink: string };
 
 /** Body of the dynamic reader window: an article/case-study opened from a link. */
 function ReaderPane({ doc }: { doc: ReaderDoc }) {
@@ -46,6 +46,8 @@ function ReaderPane({ doc }: { doc: ReaderDoc }) {
         {doc.subtitle}
       </p>
       <h1 className="text-2xl font-bold leading-tight">{doc.title}</h1>
+      {/* A post's own opening paragraph is lifted out of its body as the dek. */}
+      {doc.dek && <p className="mt-3 text-lg leading-7 text-text/75">{doc.dek}</p>}
       <ArticleBody html={doc.html} permalink={doc.permalink} />
     </div>
   );
@@ -306,6 +308,7 @@ export function OsShell() {
         openReader({
           title: post.title,
           subtitle: `writing · ${formatDate(post.date)} · ${post.metadata.readingTime} min`,
+          dek: post.dek,
           html: post.body,
           permalink: post.permalink,
         });

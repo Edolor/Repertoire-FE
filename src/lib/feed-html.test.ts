@@ -57,6 +57,19 @@ describe("feed.json", () => {
     }
   });
 
+  it("keeps a post's own opening paragraph, which the page shows as its dek", async () => {
+    const { GET } = await import("@/app/feed.json/route");
+    const { posts } = await import("#content");
+    const feed = await GET().json();
+    const own = posts.filter((p) => !p.draft && p.dek !== p.description);
+    expect(own.length).toBeGreaterThan(0);
+    for (const p of own) {
+      const item = feed.items.find((i: { url: string }) => i.url.endsWith(p.permalink));
+      const text = item.content_html.replace(/<[^>]+>/g, "").replace(/&#x27;|&#39;/g, "'").replace(/\s+/g, " ");
+      expect(text.trimStart().startsWith(p.dek.slice(0, 60)), p.slug).toBe(true);
+    }
+  });
+
   it("reads HTML cleaned at content build, with no HTML parser at request time", async () => {
     vi.resetModules();
     const refuse = () => {

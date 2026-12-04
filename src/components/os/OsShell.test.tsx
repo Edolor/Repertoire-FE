@@ -15,7 +15,7 @@ vi.mock("#content", () => ({
       date: "2026-12-01",
       tags: [],
       description: "About a post.",
-      dek: "About a post.",
+      dek: "The opening paragraph, lifted out of the body.",
       draft: false,
       metadata: { readingTime: 3, wordCount: 600 },
       excerpt: "",
@@ -52,5 +52,12 @@ describe("OsShell reader window", () => {
     }
     expect(disable).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it("shows a post's dek above its body, since the body no longer starts with it", () => {
+    render(<OsShell />);
+    fireEvent.click(screen.getByRole("link", { name: /A post/ }));
+    const reader = screen.getByRole("dialog", { name: "A post" });
+    expect(within(reader).getByText("The opening paragraph, lifted out of the body.")).toBeInTheDocument();
   });
 });

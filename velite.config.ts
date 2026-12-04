@@ -28,6 +28,10 @@ const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
+// Each post's body as written, before its dek is lifted out, for the feed:
+// a feed reader has no title block to show the dek in.
+const feedSource = new Map<string, string>();
+
 const posts = defineCollection({
   name: "Post",
   pattern: "posts/**/*.mdx",
@@ -52,6 +56,7 @@ const posts = defineCollection({
       excerpt: s.excerpt(),
     })
     .transform((d) => {
+      feedSource.set(d.slug, wrapTables(d.body));
       const { dek, body } = splitDek(d.body);
       return { ...d, dek: dek ?? d.description, body: wrapTables(body), permalink: `/writing/${d.slug}` };
     }),
@@ -219,7 +224,7 @@ export default defineConfig({
   // Feed readers get each post's HTML cleaned here, once, into a file of its
   // own: the feed route only reads it, and the client bundle never carries it.
   complete: ({ posts }) => {
-    const out = Object.fromEntries(posts.map((p) => [p.slug, feedHtml(p.body)]));
+    const out = Object.fromEntries(posts.map((p) => [p.slug, feedHtml(feedSource.get(p.slug) ?? p.body)]));
     writeFileSync(join(process.cwd(), ".velite", "feed-html.json"), JSON.stringify(out));
   },
   prepare: ({ posts, work }) => {
