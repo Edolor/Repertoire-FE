@@ -111,10 +111,22 @@ export function literalsOf(cell: Cell): string[] {
   return [cell.display, cell.minLiteral, cell.maxLiteral].filter((s): s is string => Boolean(s));
 }
 
+/**
+ * Whether `literal` is written in `text` as a number of its own: "7" is not
+ * stated by "17" or "7.5", nor "1.2" by "11.25" or "18" by "18,012". A full
+ * stop after it ("took 7.") still counts.
+ */
+export function states(text: string, literal: string): boolean {
+  const esc = literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const before = /^\d/.test(literal) ? String.raw`(?<![\d.]|\d,)` : "";
+  const after = /\d$/.test(literal) ? String.raw`(?!\d|[.,]\d)` : "";
+  return new RegExp(before + esc + after).test(text);
+}
+
 /** Throws unless each value appears, as written, in the article text. */
 export function assertLiterals(values: string[], articleText: string, where: string) {
   const hay = articleText.replace(/ /g, " ").replace(/\s+/g, " ");
-  const missing = values.filter((v) => !hay.includes(v));
+  const missing = values.filter((v) => !states(hay, v));
   if (missing.length) {
     throw new Error(
       `Chart "${where}" shows ${missing.map((m) => `"${m}"`).join(", ")}, which the article never states. Chart values must be copied from the text.`,

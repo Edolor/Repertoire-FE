@@ -82,6 +82,17 @@ describe("assertLiterals", () => {
     expect(() => assertLiterals(["$9.99", "4"], "Some words, 4 of them.", "x")).toThrow(/shows "\$9.99", which/);
     expect(() => assertLiterals(["4"], "Some words, 4 of them.", "x")).not.toThrow();
   });
+
+  it("does not take a number inside a longer one as stated", () => {
+    const text = "It took 17 runs and 11.25 s, over 18,012 calls (v2.5).";
+    for (const v of ["7", "1.2", "1.25", "18", "012", "2", "5"]) {
+      expect(() => assertLiterals([v], text, "x"), v).toThrow(/which the article never states/);
+    }
+    for (const v of ["17", "11.25", "11.25 s", "18,012", "2.5"]) {
+      expect(() => assertLiterals([v], text, "x"), v).not.toThrow();
+    }
+    expect(() => assertLiterals(["$0.04", "84.8%", "7"], "Cost $0.04, 84.8%, took 7.", "x")).not.toThrow();
+  });
 });
 
 describe("parseDirective", () => {

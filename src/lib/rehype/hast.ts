@@ -25,6 +25,24 @@ export const isEl = (node: unknown, ...tags: string[]): node is Element =>
 export const textOf = (node: Root | RootContent) =>
   toString(node as Element).replace(/\s+/g, " ").trim();
 
+// Phrasing tags whose text runs on into its neighbours; every other element
+// (a table cell, a paragraph, a footnote mark) stands apart from them.
+const RUN_ON = new Set(["a", "abbr", "b", "code", "em", "i", "kbd", "mark", "q", "s", "small", "span", "strong", "u"]);
+
+/**
+ * Text content with a space between cells, blocks and marks, so "46 of 55"
+ * in one cell and "84.8%" in the next do not read as "46 of 5584.8%".
+ */
+export function spacedText(node: Root | RootContent): string {
+  const walk = (n: Root | RootContent): string => {
+    if (n.type === "text") return n.value;
+    if (n.type !== "element" && n.type !== "root") return "";
+    const inner = n.children.map((c) => walk(c as RootContent)).join("");
+    return n.type === "element" && !RUN_ON.has(n.tagName) ? ` ${inner} ` : inner;
+  };
+  return walk(node).replace(/\s+/g, " ").trim();
+}
+
 export function classes(node: Element): string[] {
   const c: unknown = node.properties?.className;
   if (Array.isArray(c)) return c.map(String);

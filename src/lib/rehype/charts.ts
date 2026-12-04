@@ -12,7 +12,7 @@
  * itself moves into a "Data" disclosure under the chart(s).
  */
 import type { ElementContent, Root, RootContent } from "hast";
-import { addClass, el, elementChildren, isEl, nextSibling, paragraphText, text, textOf, type Element } from "./hast";
+import { addClass, el, elementChildren, isEl, nextSibling, paragraphText, spacedText, text, textOf, type Element } from "./hast";
 import { assertLiterals, literalsOf, parseCell, parseDirective, type Directive } from "./chart-data";
 import { renderChart, type ChartSpec, type Row } from "./chart-svg";
 
@@ -68,7 +68,7 @@ export function rehypeCharts() {
         const line = paragraphText(c);
         return !(line && /^\{\s*chart\s*=/.test(line));
       })
-      .map((c) => textOf(c))
+      .map((c) => spacedText(c))
       .join(" ");
     let count = 0;
     for (let i = 0; i < tree.children.length; i++) {
