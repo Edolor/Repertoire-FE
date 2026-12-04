@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MobileChapterBar } from "./MobileChapterBar";
 import { stage } from "./spy-test-utils";
 
@@ -72,5 +72,39 @@ describe("MobileChapterBar", () => {
     expect(sheet()).not.toBeVisible();
     expect(into).toHaveBeenCalledOnce();
     expect(window.location.hash).toBe("#limits");
+  });
+
+  it("moves focus to the first section when the sheet opens with none current", () => {
+    render(<MobileChapterBar sections={sections} />);
+    fireEvent.click(toggle());
+    expect(screen.getByRole("link", { name: /The setup/ })).toHaveFocus();
+  });
+
+  it("moves focus to the section being read when the sheet opens", () => {
+    render(<MobileChapterBar sections={sections} />);
+    page.scrollTo({ setup: -800, result: 90, limits: 900 });
+    fireEvent.click(toggle());
+    expect(screen.getByRole("link", { name: /What changed/ })).toHaveFocus();
+  });
+
+  it("closes when the window widens to the rail's width while open", () => {
+    const listeners: Array<() => void> = [];
+    const wide = { matches: false };
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      get matches() {
+        return q === "(min-width: 1280px)" && wide.matches;
+      },
+      media: q,
+      addEventListener: (_: string, fn: () => void) => listeners.push(fn),
+      removeEventListener: (_: string, fn: () => void) => listeners.splice(listeners.indexOf(fn), 1),
+    }));
+    window.matchMedia = globalThis.matchMedia;
+    render(<MobileChapterBar sections={sections} />);
+    fireEvent.click(toggle());
+    expect(sheet()).toBeVisible();
+    wide.matches = true;
+    act(() => listeners.forEach((fn) => fn()));
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+    expect(sheet()).not.toBeVisible();
   });
 });

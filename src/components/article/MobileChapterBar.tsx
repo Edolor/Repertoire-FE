@@ -10,13 +10,15 @@ import { pad2, scrollToId } from "./scroll";
 /**
  * Below 1280px a long piece gets a slim bar under the site header: the
  * section being read, and a button that drops the full index down as a
- * sheet. Escape, a click outside or choosing a section closes it.
+ * sheet. Opening it moves focus to the current section's link. Escape, a
+ * click outside, choosing a section or widening to the rail closes it.
  */
 export function MobileChapterBar({ sections }: { sections: Section[] }) {
   const active = useScrollSpy(sections.map((s) => s.id));
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLElement>(null);
   const sheetId = useId();
   const index = sections.findIndex((s) => s.id === active);
   const current = index >= 0 ? sections[index] : null;
@@ -32,12 +34,25 @@ export function MobileChapterBar({ sections }: { sections: Section[] }) {
     const onDown = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) setOpen(false);
     };
+    // From 1280px the bar is hidden and the rail takes over.
+    const wide = window.matchMedia("(min-width: 1280px)");
+    const onWide = () => {
+      if (wide.matches) setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
+    wide.addEventListener("change", onWide);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
+      wide.removeEventListener("change", onWide);
     };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const nav = sheet.current;
+    (nav?.querySelector<HTMLElement>("a[aria-current]") ?? nav?.querySelector<HTMLElement>("a"))?.focus();
   }, [open]);
 
   return (
@@ -55,7 +70,7 @@ export function MobileChapterBar({ sections }: { sections: Section[] }) {
         <ChevronDown aria-hidden className={cn("chapter-bar-chevron", open && "is-open")} size={16} strokeWidth={1.5} />
         <span className="sr-only">{open ? "Close the section list" : "Open the section list"}</span>
       </button>
-      <nav id={sheetId} aria-label="On this page" className="chapter-sheet" hidden={!open} data-lenis-prevent>
+      <nav ref={sheet} id={sheetId} aria-label="On this page" className="chapter-sheet" hidden={!open} data-lenis-prevent>
         <ol>
           {sections.map((s, i) => (
             <li key={s.id}>
