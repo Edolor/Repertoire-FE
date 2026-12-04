@@ -170,6 +170,15 @@ describe("CoverIntro", () => {
     expect(card(container)).toHaveAttribute("data-phase", "open");
   });
 
+  it("skips forward, not back to the card, when Skip is pressed mid-wipe", () => {
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    tick(HOLD_MS);
+    expect(card(container)).toHaveAttribute("data-phase", "opening");
+    fireEvent.click(screen.getByRole("button", { name: "Skip intro" }));
+    expect(card(container)).toHaveAttribute("data-phase", "open");
+    expect(screen.getByRole("button", { name: "Replay intro" })).toBeInTheDocument();
+  });
+
   it("puts the caption in the row under the frame, before the toggle", () => {
     const { container } = render(<CoverIntro item={clip} intro={intro} caption="The agent at work." />);
     const row = container.querySelector(".cover-intro-row")!;

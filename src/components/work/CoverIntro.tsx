@@ -166,8 +166,11 @@ export function CoverIntro({
         <button
           type="button"
           onClick={() => {
+            // Skip only ever moves forward: mid-wipe it finishes the wipe.
             if (shown) {
               setPhase("opening");
+            } else if (phase === "opening") {
+              setPhase("open");
             } else {
               holdFor.current = HOLD_MS + CLOSE_MS;
               setPhase("card");
