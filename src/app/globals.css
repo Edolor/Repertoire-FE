@@ -612,10 +612,22 @@
     /* Paper behind the clip, so the wipe covers the card edge to edge. */
     background: rgb(var(--bg));
   }
-  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-    /* Short enough that the page title shows in the first screen. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Card and clip share one cell, so the frame is never shorter than the
+       card's own content (landscape phones, a narrow card with long labels). */
     .cover-intro {
-      height: min(440px, 52vh);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cover-intro > * {
+      grid-area: 1 / 1;
+    }
+  }
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    /* Short enough that the page title shows in the first screen, unless
+       the card needs more. */
+    .cover-intro {
+      min-height: min(440px, 52vh);
     }
     .cover-intro-media {
       position: absolute;

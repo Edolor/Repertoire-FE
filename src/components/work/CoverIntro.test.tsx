@@ -253,6 +253,12 @@ describe("CoverIntro", () => {
     expect(toggle).toBe(screen.getByRole("button", { name: "Skip intro" }));
   });
 
+  it("keeps the card in the frame's flow, so the frame is never shorter than it", () => {
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    expect(card(container)).not.toHaveClass("absolute");
+    expect(card(container)).not.toHaveClass("inset-0");
+  });
+
   it("uncovers the clip with its clip path alone", () => {
     const { container } = render(<CoverIntro item={clip} intro={intro} />);
     const media = container.querySelector<HTMLElement>(".cover-intro-media")!;

@@ -44,7 +44,7 @@ function figureSize(longest: number, cols: number) {
 // With JavaScript off nothing would ever open the clip, so lay the cover out
 // as under reduced motion: the card on top, the clip whole below it.
 const NO_SCRIPT = [
-  ".cover-intro{height:auto!important}",
+  ".cover-intro{display:block!important;min-height:0!important}",
   ".cover-intro-card{position:static!important}",
   ".cover-intro-media{position:relative!important;clip-path:none!important}",
   ".cover-intro-toggle{display:none}",
@@ -57,10 +57,11 @@ type Phase = "card" | "opening" | "open" | "closing";
 /**
  * A flagship cover that opens on its numbers. The card fills the cover's
  * frame, holds once the cover is on screen, then the clip wipes up over it
- * (a clip-path on the clip alone; the card never moves) and starts. From
- * 768px the frame is at most min(440px, 52vh) tall, so the page title shows
- * in the first screen. Under reduced motion the card stays above a still
- * poster.
+ * (a clip-path on the clip alone; the card never moves) and starts. Card
+ * and clip share one grid cell, so the frame is as tall as the taller of the
+ * two. From 768px it is min(440px, 52vh) unless the card needs more, so the
+ * page title shows in the first screen. Under reduced motion the card stays
+ * above a still poster.
  */
 export function CoverIntro({
   item,
@@ -148,7 +149,7 @@ export function CoverIntro({
         <div
           data-phase={phase}
           aria-hidden={phase === "open" || undefined}
-          className="cover-intro-card absolute inset-0 flex flex-col bg-bg p-4 text-text sm:p-[min(4cqw,40px)] motion-reduce:static"
+          className="cover-intro-card flex flex-col bg-bg p-4 text-text sm:p-[min(4cqw,40px)]"
         >
           <p className="border-b border-text/20 pb-2 font-mono text-[11px] uppercase tracking-widest text-text/70">
             At a glance
