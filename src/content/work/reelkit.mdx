@@ -2,10 +2,10 @@
 title: "Reelkit: a video editor that AI agents edit through MCP"
 slug: reelkit
 order: 2
-client: "Open-source project"
-summary: "An open-source desktop video editor where a model edits through the same operations a person uses: 53 tools served over MCP and a CLI, one undo history, and a 25-task benchmark that grades the edit in frames."
+client: "Personal project"
+summary: "A desktop video editor that a model edits through the same operations a person uses: 53 MCP tools, one undo history, and a 25-task benchmark graded in frames."
 tags: ["agent-systems", "mcp", "evaluation", "local-llms"]
-outcome: "Two small local models (Qwen3.5-4B and 9B on llama-server, a 6 GB laptop GPU) passed 95.2% and 94.2% of the edit checks across 150 real videos after the fixes the first run surfaced."
+outcome: "Two small local models (Qwen3.5-4B and Qwen3.5-9B on llama-server, a 6 GB laptop GPU) passed 95.2% and 94.2% of the edit checks across 150 challenges on real NASA footage after the fixes the first run surfaced."
 locked: false
 draft: false
 kind: agents
@@ -16,21 +16,21 @@ featured: true
 cover:
   src: /media/work/reelkit/cover.mp4
   poster: /media/work/reelkit/cover-poster.webp
-  alt: "The Reelkit editor across three turns of one conversation: a 44-second cut, then a SINTEL title at the start, then a vertical version under 30 seconds, all made by a local model."
+  alt: "The Reelkit editor across three turns: a 44-second cut, a SINTEL title, then a vertical version under 30 seconds."
   caption: "Three turns of one benchmark run, Qwen3.5-4B on llama-server. Footage: Sintel (c) Blender Foundation, CC BY 3.0."
 gallery:
   - src: /media/work/reelkit/editor.webp
-    alt: "Reelkit's desktop editor: media bin, viewer showing the SINTEL title over a shot, the assistant panel, and a timeline of eleven clips with a title track."
+    alt: "Reelkit's editor: media bin, viewer with the SINTEL title, assistant panel, and a timeline of eleven clips."
     caption: "Turn 2 of a passing run: the model added the title the prompt asked for. Sintel (c) Blender Foundation, CC BY 3.0."
   - src: /media/work/reelkit/trace.webp
-    alt: "A list of every tool call from one turn: use_skill, project_info, find_scenes, contact_sheet, append_clips, three run_script calls, a failed import_media and get_timeline, with arguments and results."
+    alt: "The tool calls from one turn, from use_skill to get_timeline, with arguments and results."
     caption: "Turn 1 of a film-trailer run as the session log records it. The model measures its pacing after each script and lands on 45.5 s with 13 shots on the third try."
   - src: /media/work/reelkit/assistant.webp
-    alt: "The assistant panel: the prompt 'now a vertical one for shorts, under 30 seconds', a 'Worked for 1:10, 7 steps' line, and an edit card reading 'Removed 2 clips, 44.0 s to 27.0 s' with Undo this edit."
+    alt: "The assistant panel after the prompt 'now a vertical one for shorts, under 30 seconds': 'Worked for 1:10, 7 steps' and an edit card reading 'Removed 2 clips, 44.0 s to 27.0 s'."
     caption: "Each turn ends in an edit card that shows the change and undoes it in one click."
   - src: /media/work/reelkit/bench.webp
-    alt: "Dot plot of checks passed by template for Qwen3.5-9B and Qwen3.5-4B across 150 real videos, all between 86% and 100%."
-    caption: "The 150-video prompt-box benchmark after the fixes, by template."
+    alt: "Dot plot of checks passed by template for Qwen3.5-9B and Qwen3.5-4B over 150 challenges, all between 86% and 100%."
+    caption: "The 150-challenge prompt-box benchmark after the fixes, by template."
 inline:
   renders:
     items:
@@ -47,7 +47,7 @@ inline:
 links: {}
 ---
 
-I built Reelkit, an open-source, cross-platform video editor that a model edits through the same operations a person uses. It comes with a benchmark that measures how well models do it. I wrote all 146 commits.
+I built Reelkit, a cross-platform video editor that a model edits through the same operations a person uses. It comes with a benchmark that measures how well models do it. I wrote all 146 commits.
 
 Reelkit is a TypeScript monorepo. It holds the document model, media ingest and analysis, the agent tool layer, the benchmark, the renderer, a WebGL2 compositor, timeline interchange and the Electron desktop app.
 
