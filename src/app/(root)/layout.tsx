@@ -34,7 +34,6 @@ export default function RootGroupLayout({
           <SmoothScroll />
           <ScrollProgress />
           <SectionRail />
-          <ScrollToTop />
           <Toaster />
           <KonamiEgg />
           <SelfDrivingTour />
@@ -43,6 +42,7 @@ export default function RootGroupLayout({
             <PageTransition>{children}</PageTransition>
           </main>
           <Footer />
+          <ScrollToTop />
         </OsGate>
       </OsModeProvider>
     </ResumeProvider>

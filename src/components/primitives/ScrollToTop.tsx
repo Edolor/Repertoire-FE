@@ -5,9 +5,14 @@ import { getLenis, wakeLenis } from "@/lib/lenis";
 import { cn } from "@/lib/cn";
 
 /**
- * Back-to-top control. Appears after scrolling ~one viewport, glides to top via
+ * Back-to-top control. Appears after 600px of scrolling, glides to top via
  * Lenis when available, else native smooth scroll; instant under reduced-motion.
+ * Rendered last in the layout so it is the last tab stop, and out of the tab
+ * order while hidden.
  */
+/** Pixels scrolled before the button shows. */
+export const SHOW_AFTER = 600;
+
 export function ScrollToTop() {
   const [show, setShow] = useState(false);
 
@@ -15,7 +20,7 @@ export function ScrollToTop() {
     let raf = 0;
     const update = () => {
       raf = 0;
-      setShow(window.scrollY > window.innerHeight * 0.8);
+      setShow(window.scrollY > SHOW_AFTER);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -45,11 +50,13 @@ export function ScrollToTop() {
       onClick={toTop}
       aria-label="Scroll to top"
       title="Scroll to top"
+      tabIndex={show ? undefined : -1}
+      aria-hidden={show ? undefined : true}
       className={cn(
-        "panel fixed bottom-5 right-5 z-40 flex h-10 w-10 items-center justify-center border border-divider bg-surface font-mono text-base text-text/70 transition-all duration-200 hover:border-accent hover:text-accent focus-visible:border-accent-2",
+        "fixed bottom-3 end-3 z-40 flex h-8 w-8 items-center justify-center border border-divider bg-bg font-mono text-sm text-text/70 transition-[opacity,transform,color,border-color] duration-300 hover:border-text/50 hover:text-text",
         show
           ? "translate-y-0 opacity-100"
-          : "pointer-events-none translate-y-2 opacity-0",
+          : "invisible pointer-events-none translate-y-2 opacity-0",
       )}
     >
       <span aria-hidden>↑</span>

@@ -41,6 +41,7 @@ const RESET_MS = 1800;
  *  - each code header's Copy button appears and copies its block
  *  - each heading's "#" copies the section's link and goes there
  *  - charts below the fold draw in once when they come into view
+ *  - a table that scrolls sideways fades at the edge it can scroll to
  * Returns a cleanup function.
  */
 export function enhanceArticle(
@@ -99,6 +100,19 @@ export function enhanceArticle(
     });
     cleanups.push(() => window.clearTimeout(timer));
   });
+
+  // A table wider than its column fades at the edge it can still scroll to.
+  const wraps = root.querySelectorAll<HTMLElement>(".table-wrap");
+  if (wraps.length) {
+    const mark = () =>
+      wraps.forEach((w) => {
+        const more = w.scrollWidth - w.clientWidth - w.scrollLeft > 2;
+        w.classList.toggle("can-scroll-right", more);
+      });
+    mark();
+    wraps.forEach((w) => on(w, "scroll", mark));
+    on(window as unknown as Element, "resize", mark);
+  }
 
   const charts = root.querySelectorAll<HTMLElement>("figure.chart");
   if (charts.length && !prefersReducedMotion() && "IntersectionObserver" in window) {

@@ -1716,6 +1716,12 @@
     }
   }
 
+  /* A scrolling table fades at the edge it can still scroll towards. */
+  .prose .table-wrap.can-scroll-right {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+
   /* Dark theme: screenshots step down from full white; diagrams drawn on
      white flip to dark paper with their hues kept. */
   html.dark .article figure img {
