@@ -22,6 +22,14 @@ describe("rehypeTables", () => {
     expect(looseParagraphs(out)).toHaveLength(0);
   });
 
+  it("numbers only captioned tables, and names each for the rail", () => {
+    const html = `${table()}<p>Table: First. More words.</p>${table()}${table()}<p>Table: Third.</p>`;
+    const figs = dom(run(html, rehypeTables)).querySelectorAll("figure.table-figure");
+    expect([...figs].map((f) => f.getAttribute("data-label"))).toEqual(["Table 1", null, "Table 2"]);
+    expect(figs[0].getAttribute("data-title")).toBe("First");
+    expect(figs[2].id).toBe("table-2");
+  });
+
   it("leaves a table without a caption unnumbered", () => {
     const out = dom(run(`${table()}<p>Not a caption.</p>`, rehypeTables));
     const fig = out.querySelector("figure")!;

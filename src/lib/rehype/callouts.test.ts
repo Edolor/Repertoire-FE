@@ -44,6 +44,11 @@ describe("rehypeCallouts", () => {
     expect(out.querySelector("aside")).toBeNull();
   });
 
+  it("allows two callouts in one piece", () => {
+    const two = [quote("[!NOTE]"), quote("[!CAVEAT]")].join("\n");
+    expect(dom(run(two, rehypeCallouts)).querySelectorAll("aside.callout")).toHaveLength(2);
+  });
+
   it("refuses a third callout in one piece", () => {
     const three = [quote("[!NOTE]"), quote("[!CAVEAT]"), quote("[!NOTE]")].join("\n");
     expect(() => run(three, rehypeCallouts)).toThrow(/More than 2 callouts/);

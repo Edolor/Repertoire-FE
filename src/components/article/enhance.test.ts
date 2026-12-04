@@ -15,6 +15,8 @@ const codeFigure =
 
 afterEach(() => {
   document.body.innerHTML = "";
+  // jsdom has no execCommand; a test that adds one takes it away again.
+  delete (document as Partial<Document>).execCommand;
   vi.useRealTimers();
 });
 
@@ -59,6 +61,48 @@ describe("enhanceArticle", () => {
     expect(chartImg).not.toHaveClass("zoomable");
     img.click();
     expect(onZoom).toHaveBeenCalledWith({ src: expect.stringContaining("/a.webp"), alt: "A" });
+  });
+
+  it("copies a heading's link and goes to the section on a plain click", async () => {
+    vi.useFakeTimers();
+    const write = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText: write } });
+    const root = mount('<div class="hd"><h2 id="results">Results</h2><a class="hd-anchor" href="#results">#</a></div>');
+    const into = vi.fn();
+    root.querySelector("h2")!.scrollIntoView = into;
+    enhanceArticle(root, { onZoom: () => {} });
+    const a = root.querySelector<HTMLAnchorElement>(".hd-anchor")!;
+
+    expect(a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))).toBe(false);
+    expect(write).toHaveBeenCalledWith(`${location.origin}${location.pathname}#results`);
+    expect(into).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(a).toHaveClass("is-copied"));
+    vi.advanceTimersByTime(1800);
+    expect(a).not.toHaveClass("is-copied");
+  });
+
+  it("leaves a modified click on a heading link to the browser", () => {
+    const write = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText: write } });
+    const root = mount('<h2 id="results">Results</h2><a class="hd-anchor" href="#results">#</a>');
+    enhanceArticle(root, { onZoom: () => {} });
+    const a = root.querySelector(".hd-anchor")!;
+    expect(a.dispatchEvent(new MouseEvent("click", { cancelable: true, metaKey: true }))).toBe(true);
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it("fades a wide table at the edge it can still scroll to", () => {
+    const root = mount('<div class="table-wrap"><table></table></div>');
+    const wrap = root.querySelector<HTMLElement>(".table-wrap")!;
+    Object.defineProperties(wrap, {
+      scrollWidth: { configurable: true, value: 900 },
+      clientWidth: { configurable: true, value: 400 },
+    });
+    enhanceArticle(root, { onZoom: () => {} });
+    expect(wrap).toHaveClass("can-scroll-right");
+    wrap.scrollLeft = 500;
+    wrap.dispatchEvent(new Event("scroll"));
+    expect(wrap).not.toHaveClass("can-scroll-right");
   });
 
   it("removes its listeners on cleanup", () => {

@@ -67,6 +67,22 @@ describe("rehypeFlow", () => {
     expect(out.querySelector("figure")).toBeNull();
   });
 
+  it("gives each flow its own ids, so labels never point at another drawing", () => {
+    const out = dom(run(list + list, rehypeFlow));
+    const labelled = [...out.querySelectorAll("svg")].map((s) => s.getAttribute("aria-labelledby"));
+    expect(labelled).toEqual([
+      "flow-1-across-title flow-1-across-desc",
+      "flow-1-stacked-title flow-1-stacked-desc",
+      "flow-2-across-title flow-2-across-desc",
+      "flow-2-stacked-title flow-2-stacked-desc",
+    ]);
+  });
+
+  it("needs the directive right after the list", () => {
+    const html = '<ul><li>a</li><li>b</li></ul><p>Between.</p><p>{flow title="X"}</p>';
+    expect(dom(run(html, rehypeFlow)).querySelector("figure")).toBeNull();
+  });
+
   it("fails the build on a flow with one point", () => {
     expect(() => run('<ul><li>Only</li></ul><p>{flow title="X"}</p>', rehypeFlow)).toThrow(/at least two/);
   });

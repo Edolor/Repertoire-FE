@@ -35,9 +35,36 @@ describe("rehypeMarginNotes", () => {
     expect(out.querySelector(".mnote-inline a")!.getAttribute("href")).toBe("https://example.com");
   });
 
-  it("refuses a note over 40 words", () => {
-    const long = Array.from({ length: 41 }, () => "word").join(" ");
-    expect(() => run(gfm(long), rehypeMarginNotes)).toThrow(/41 words/);
+  it("accepts a note of exactly 40 words and refuses one of 41", () => {
+    const words = (n: number) => Array.from({ length: n }, () => "word").join(" ");
+    expect(() => run(gfm(words(40)), rehypeMarginNotes)).not.toThrow();
+    expect(() => run(gfm(words(41)), rehypeMarginNotes)).toThrow(/41 words/);
+  });
+
+  it("keeps two notes in one paragraph in reference order", () => {
+    const ref = (n: string) =>
+      `<sup><a href="#user-content-fn-${n}" id="user-content-fnref-${n}" data-footnote-ref>${n}</a></sup>`;
+    const item = (n: string, note: string) =>
+      `<li id="user-content-fn-${n}"><p>${note} <a href="#user-content-fnref-${n}" data-footnote-backref>↩</a></p></li>`;
+    const html =
+      `<p>First${ref("1")} and second${ref("2")}.</p><p>After.</p>` +
+      `<section data-footnotes class="footnotes"><ol>${item("1", "One.")}${item("2", "Two.")}</ol></section>`;
+    const out = dom(run(html, rehypeMarginNotes));
+    expect([...out.querySelectorAll(".mnote-float")].map((n) => n.textContent)).toEqual(["1 One.", "2 Two."]);
+    // The inline copies follow the paragraph, before the next block.
+    expect([...out.children].map((c) => c.id || c.textContent)).toEqual([
+      "First11 One. and second22 Two..",
+      "note-1",
+      "note-2",
+      "After.",
+    ]);
+  });
+
+  it("joins a note's paragraphs with a space", () => {
+    const html = gfm("First part.").replace("<p>First part.", "<p>First part.</p><p>Second part.");
+    expect(dom(run(html, rehypeMarginNotes)).querySelector(".mnote-inline")!.textContent).toBe(
+      "1 First part. Second part.",
+    );
   });
 
   it("does nothing without footnotes", () => {

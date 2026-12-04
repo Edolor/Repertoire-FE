@@ -22,9 +22,16 @@ describe("rehypeHeadings", () => {
     expect([...out.querySelectorAll("h2")].map((h) => h.id)).toEqual(["results-2", "results-3"]);
   });
 
-  it("keeps an id the author set", () => {
-    const out = dom(run('<h2 id="custom">Title</h2>', rehypeHeadings));
+  it("keeps an id the author set and never hands it to another heading", () => {
+    const out = dom(run('<h2 id="custom">Title</h2><h3>Custom</h3>', rehypeHeadings));
     expect(out.querySelector("h2")!.id).toBe("custom");
+    expect(out.querySelector("h3")!.id).toBe("custom-2");
+    expect(out.querySelector("h3")!.parentElement!.className).toBe("hd hd-3");
+  });
+
+  it("falls back to a generic id when the title has no letters or digits", () => {
+    const out = dom(run("<h2>!?</h2><h2>…</h2>", rehypeHeadings));
+    expect([...out.querySelectorAll("h2")].map((h) => h.id)).toEqual(["section", "section-2"]);
   });
 
   it("leaves H4 alone", () => {

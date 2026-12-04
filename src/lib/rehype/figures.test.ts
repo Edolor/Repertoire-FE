@@ -64,14 +64,14 @@ describe("rehypeFigures", () => {
     expect(fig.getAttribute("data-figure")).toBe("chart");
   });
 
-  it("shortens a long caption for the rail", () => {
+  it("shortens a long caption for the rail at a word boundary", () => {
     const long = shortTitle({
       type: "element",
       tagName: "figcaption",
       properties: {},
       children: [{ type: "text", value: "word ".repeat(30) }],
     });
-    expect(long.length).toBeLessThanOrEqual(64);
-    expect(long.endsWith("…")).toBe(true);
+    // 61 characters would end inside the 13th "word"; the cut drops it whole.
+    expect(long).toBe(`${Array.from({ length: 12 }, () => "word").join(" ")}…`);
   });
 });

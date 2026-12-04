@@ -20,7 +20,7 @@ const intro = {
 
 // Every observed box reports itself as on screen straight away.
 class NearIO {
-  constructor(private cb: IntersectionObserverCallback) {}
+  constructor(protected cb: IntersectionObserverCallback) {}
   observe(el: Element) {
     this.cb(
       [{ isIntersecting: true, target: el } as IntersectionObserverEntry],
@@ -99,6 +99,37 @@ describe("CoverIntro", () => {
     const { container } = render(<CoverIntro item={clip} intro={intro} />);
     tick(HOLD_MS * 4);
     expect(card(container)).toHaveAttribute("data-phase", "card");
+  });
+
+  it("starts the hold over when the cover leaves the screen mid-hold", () => {
+    let report: (visible: boolean) => void = () => {};
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class extends NearIO {
+        observe(el: Element) {
+          report = (visible) =>
+            act(() => this.cb([{ isIntersecting: visible, target: el } as IntersectionObserverEntry], this as never));
+          report(true);
+        }
+      },
+    );
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    tick(HOLD_MS - 100);
+    report(false);
+    report(true);
+    tick(HOLD_MS - 100);
+    expect(card(container)).toHaveAttribute("data-phase", "card");
+    tick(100);
+    expect(card(container)).toHaveAttribute("data-phase", "opening");
+  });
+
+  it("sets four figures as two rows of two, and three in one row", () => {
+    const grid = () => screen.getByRole("list", { name: "Key figures" });
+    const { rerender } = render(<CoverIntro item={clip} intro={intro} />);
+    expect(grid()).toHaveClass("sm:grid-cols-2");
+    rerender(<CoverIntro item={clip} intro={{ stats: intro.stats.slice(0, 3) }} />);
+    expect(grid()).toHaveClass("sm:grid-cols-3");
+    expect(grid()).not.toHaveClass("sm:grid-cols-2");
   });
 
   it("keeps the card up under reduced motion, with the clip's own controls", () => {

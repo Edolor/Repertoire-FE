@@ -45,6 +45,16 @@ describe("rehypeCodeFigures", () => {
     expect(ts.querySelector(".code-title")!.textContent).toBe("Shell");
     const raw = dom(run("<pre><code>plain</code></pre>", rehypeCodeFigures));
     expect(raw.querySelector(".code-title")!.textContent).toBe("Text");
+    const other = dom(run('<pre><code class="language-rust">fn main() {}</code></pre>', rehypeCodeFigures));
+    expect(other.querySelector(".code-title")!.textContent).toBe("rust");
+  });
+
+  it("keeps a filename out of page translation, but not a plain title", () => {
+    const html = "<pre><code>x</code></pre>";
+    const file = dom(run(html, withMeta('title="middleware.ts"'), rehypeCodeFigures));
+    expect(file.querySelector(".code-title span")!.getAttribute("translate")).toBe("no");
+    const plain = dom(run(html, withMeta('title="First request"'), rehypeCodeFigures));
+    expect(plain.querySelector(".code-title span")!.hasAttribute("translate")).toBe(false);
   });
 
   it("uses data-title on a raw <pre>", () => {
@@ -70,6 +80,12 @@ describe("rehypeInlineCode", () => {
     expect(span.textContent).toBe("(npm i),");
     expect(span.querySelector("code")!.textContent).toBe("npm i");
     expect(out.querySelector("p")!.textContent).toBe("Run (npm i), then go.");
+  });
+
+  it("keeps an opening quote or bracket alone with the code", () => {
+    const out = dom(run("<p>Say “<code>yes</code> now.</p>", rehypeInlineCode));
+    expect(out.querySelector("span.nowrap")!.textContent).toBe("“yes");
+    expect(out.querySelector("p")!.textContent).toBe("Say “yes now.");
   });
 
   it("leaves code with spaces around it, long code and code blocks alone", () => {

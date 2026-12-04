@@ -77,6 +77,13 @@ describe("withUnit", () => {
   });
 });
 
+describe("assertLiterals", () => {
+  it("names each value the text never states", () => {
+    expect(() => assertLiterals(["$9.99", "4"], "Some words, 4 of them.", "x")).toThrow(/shows "\$9.99", which/);
+    expect(() => assertLiterals(["4"], "Some words, 4 of them.", "x")).not.toThrow();
+  });
+});
+
 describe("parseDirective", () => {
   it("reads kind, columns, rows and quoted options", () => {
     expect(
@@ -163,13 +170,31 @@ describe("rehypeCharts", () => {
   });
 
   it("does not count the directive line itself as article text", () => {
-    expect(() => assertLiterals(["$9.99"], "Some words.", "x")).toThrow(/"\$9.99"/);
     const html = `<table><thead><tr><th>F</th><th>N</th></tr></thead><tbody><tr><td>A</td><td>12</td></tr></tbody></table>
       <p>{chart=bar col=2 unit="h" title="12 h"}</p>`;
     expect(() => run(html, rehypeCharts)).toThrow(/"12 h"/);
   });
 
-  it("names a missing column or highlight", () => {
+  it("groups bars by row when it reads several columns", () => {
+    const html = `<table><thead><tr><th>F</th><th>Before</th><th>After</th></tr></thead><tbody>
+      <tr><td>A</td><td>10</td><td>12</td></tr><tr><td>B</td><td>20</td><td>24</td></tr></tbody></table>
+      <p>{chart=bar col=2,3 title="Change"}</p>`;
+    const svg = dom(run(html, rehypeCharts)).querySelector("svg.chart-body")!;
+    expect([...svg.querySelectorAll(".c-group")].map((t) => t.textContent)).toEqual(["A", "B"]);
+    expect([...svg.querySelectorAll(".c-label")].map((t) => t.textContent)).toEqual(["Before", "After", "Before", "After"]);
+    expect(svg.querySelector("desc")!.textContent).toBe("A, Before: 10. A, After: 12. B, Before: 20. B, After: 24.");
+  });
+
+  it("draws only the rows it names, in the order named", () => {
+    const html = `${COST_TABLE}<p>{chart=range col=2 rows=2,1 unit="$" title="Cost"}</p>`;
+    const labels = dom(run(html, rehypeCharts)).querySelectorAll("svg.chart-body .c-label");
+    expect([...labels].map((t) => t.textContent)).toEqual(["Google ADK", "LangGraph"]);
+  });
+
+  it("names a missing row, column or highlight", () => {
+    expect(() => run(`${COST_TABLE}<p>{chart=bar col=2 rows=3 unit="$" title="x"}</p>`, rehypeCharts)).toThrow(
+      /row 3, but the table has 2/,
+    );
     expect(() => run(`${COST_TABLE}<p>{chart=bar col=4 title="x"}</p>`, rehypeCharts)).toThrow(/column 4/);
     expect(() => run(`${COST_TABLE}<p>{chart=range col=2 unit="$" highlight="CrewAI" title="x"}</p>`, rehypeCharts)).toThrow(
       /not a row label/,
