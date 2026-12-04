@@ -26,7 +26,6 @@ const GUTTER = 3;
 const SM_COLS: Record<number, string> = {
   2: "sm:grid-cols-2",
   3: "sm:grid-cols-3",
-  4: "sm:grid-cols-4",
 };
 
 /**
@@ -98,9 +97,12 @@ export function CoverIntro({
 
   const shown = phase === "card";
   const longest = Math.max(...intro.stats.map((s) => s.value.length));
+  // Four stats in one row leave the card mostly empty above them, so four
+  // are set as two rows of two, which fills the frame at a larger size.
+  const cols = intro.stats.length === 4 ? 2 : intro.stats.length;
   const sizes = {
     "--fig-narrow": figureSize(longest, 2),
-    "--fig-wide": figureSize(longest, intro.stats.length),
+    "--fig-wide": figureSize(longest, cols),
   } as CSSProperties;
 
   return (
@@ -120,7 +122,7 @@ export function CoverIntro({
           <ul
             role="list"
             aria-label="Key figures"
-            className={cn("mt-auto grid grid-cols-2 pt-4", SM_COLS[intro.stats.length])}
+            className={cn("mt-auto grid grid-cols-2 pt-4", SM_COLS[cols])}
             style={{ columnGap: `${GUTTER}cqw`, rowGap: `${GUTTER}cqw`, ...sizes }}
           >
             {intro.stats.map((s) => (
