@@ -353,8 +353,8 @@
   }
   .article-eyebrow {
     font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 0.75rem;
+    line-height: 1rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgb(var(--text) / 0.55);
@@ -373,7 +373,7 @@
   }
   .article-title {
     margin-top: 16px;
-    font-size: clamp(34px, 4vw, 50px);
+    font-size: clamp(2.125rem, 4vw, 3.125rem);
     line-height: 1.08;
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -383,15 +383,15 @@
   .article-dek {
     margin-top: 20px;
     max-width: var(--col-measure);
-    font-size: 20px;
-    line-height: 30px;
+    font-size: 1.25rem;
+    line-height: 1.875rem;
     color: rgb(var(--text) / 0.8);
     text-wrap: pretty;
   }
   @media (max-width: 767.98px) {
     .article-dek {
-      font-size: 18px;
-      line-height: 27px;
+      font-size: 1.125rem;
+      line-height: 1.6875rem;
     }
   }
 
@@ -419,15 +419,15 @@
     gap: 2px;
   }
   .byline-name {
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     font-weight: 600;
     color: rgb(var(--text) / 0.9);
     text-decoration: none;
   }
   .byline-role {
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     color: rgb(var(--text) / 0.6);
   }
   .byline-fields {
@@ -441,22 +441,22 @@
   .byline-field dt,
   .fact dt {
     font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: 0.6875rem;
+    line-height: 1rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgb(var(--text) / 0.5);
   }
   .byline-field dd {
     margin-top: 2px;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     color: rgb(var(--text) / 0.85);
   }
   .byline-contact {
     margin-left: auto;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
   }
   @media (max-width: 767.98px) {
     .byline-row {
@@ -517,8 +517,8 @@
   }
   .facts dd {
     margin-top: 4px;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     color: rgb(var(--text) / 0.85);
   }
   .facts-inline {
@@ -588,8 +588,8 @@
   }
   .work-cover-caption {
     margin-top: 8px;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     color: rgb(var(--text) / 0.6);
   }
   /* The caption starts where the text column does. */
@@ -669,8 +669,8 @@
   .rail-head {
     margin-bottom: 8px;
     font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: 0.6875rem;
+    line-height: 1rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgb(var(--text) / 0.55);
@@ -692,8 +692,8 @@
   }
   .rail-num {
     font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 20px;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
     color: rgb(var(--text) / 0.55);
     font-variant-numeric: tabular-nums;
     transition: color 0.2s ease;
@@ -703,8 +703,8 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     overflow: hidden;
-    font-size: 15px;
-    line-height: 20px;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
     text-wrap: pretty;
   }
   .rail-row.is-active {
@@ -717,16 +717,16 @@
     grid-template-columns: 48px minmax(0, 1fr);
   }
   .rail-fig .rail-title {
-    font-size: 14px;
-    line-height: 19px;
+    font-size: 0.875rem;
+    line-height: 1.1875rem;
   }
   .rail-date {
     margin-top: 20px;
     padding-top: 12px;
     border-top: 1px solid rgb(var(--divider));
     font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 0.75rem;
+    line-height: 1rem;
     color: rgb(var(--text) / 0.5);
   }
 
@@ -750,7 +750,7 @@
     gap: 12px;
     width: 100%;
     max-width: calc(704px + 2 * var(--gutter));
-    height: 44px;
+    min-height: 2.75rem;
     margin-inline: auto;
     padding-inline: var(--gutter);
     text-align: left;
@@ -763,7 +763,7 @@
   }
   .chapter-bar-num {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 0.75rem;
     color: rgb(var(--text) / 0.55);
     font-variant-numeric: tabular-nums;
   }
@@ -776,7 +776,7 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: 15px;
+    font-size: 0.9375rem;
     color: rgb(var(--text) / 0.9);
   }
   .chapter-bar-chevron {
@@ -822,13 +822,13 @@
     padding-top: 40px;
   }
   .article-prose {
-    font-size: 18px;
-    line-height: 28px;
+    font-size: 1.125rem;
+    line-height: 1.75rem;
   }
   @media (max-width: 767.98px) {
     .article-prose {
-      font-size: 17px;
-      line-height: 26.5px;
+      font-size: 1.0625rem;
+      line-height: 1.6562rem;
     }
   }
 
@@ -842,8 +842,8 @@
   }
   .colophon-line {
     max-width: 68ch;
-    font-size: 16px;
-    line-height: 26px;
+    font-size: 1rem;
+    line-height: 1.625rem;
     color: rgb(var(--text) / 0.75);
     text-wrap: pretty;
   }
@@ -856,7 +856,7 @@
   }
   .colophon-next-label {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 0.6875rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgb(var(--text) / 0.5);
@@ -865,8 +865,8 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 18px;
-    line-height: 26px;
+    font-size: 1.125rem;
+    line-height: 1.625rem;
     font-weight: 600;
     text-decoration: none;
   }
@@ -882,7 +882,7 @@
   }
   .work-gallery-head {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgb(var(--text) / 0.6);
@@ -965,28 +965,28 @@
     margin-top: 12px;
   }
   .prose h2 {
-    font-size: 30px;
-    line-height: 36px;
+    font-size: 1.875rem;
+    line-height: 2.25rem;
     font-weight: 600;
     letter-spacing: -0.01em;
     color: rgb(var(--text) / 0.95);
     text-wrap: balance;
   }
   .prose h3 {
-    font-size: 22px;
-    line-height: 28px;
+    font-size: 1.375rem;
+    line-height: 1.75rem;
     font-weight: 600;
     color: rgb(var(--text) / 0.95);
     text-wrap: balance;
   }
   @media (max-width: 767.98px) {
     .prose h2 {
-      font-size: 24px;
-      line-height: 30px;
+      font-size: 1.5rem;
+      line-height: 1.875rem;
     }
     .prose h3 {
-      font-size: 20px;
-      line-height: 26px;
+      font-size: 1.25rem;
+      line-height: 1.625rem;
     }
   }
   .prose [id],
@@ -1012,8 +1012,8 @@
   .prose h4 {
     margin-top: 32px;
     font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 18px;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1028,16 +1028,16 @@
     left: -20px;
     display: flex;
     align-items: center;
-    height: 36px;
+    height: 2.25rem;
     font-family: var(--font-mono);
-    font-size: 14px;
+    font-size: 0.875rem;
     color: rgb(var(--text) / 0.4);
     text-decoration: none !important;
     opacity: 0;
     transition: opacity 0.2s ease, color 0.2s ease;
   }
   .hd-3 .hd-anchor {
-    height: 28px;
+    height: 1.75rem;
   }
   .hd:hover .hd-anchor,
   .hd-anchor:focus-visible,
@@ -1052,14 +1052,14 @@
     position: absolute;
     bottom: 100%;
     left: 0;
-    font-size: 11px;
+    font-size: 0.6875rem;
     color: rgb(var(--link));
   }
   @media (max-width: 767.98px) {
     .hd-anchor {
       left: -18px;
-      height: 30px;
-      font-size: 12px;
+      height: 1.875rem;
+      font-size: 0.75rem;
     }
   }
 
@@ -1121,8 +1121,8 @@
     content: counter(takeaway, decimal-leading-zero);
     left: 0;
     top: 0.3em;
-    font-size: 12px;
-    line-height: 20px;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
     color: rgb(var(--text) / 0.55);
   }
 
@@ -1142,8 +1142,8 @@
     align-items: center;
     gap: 8px;
     font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: 0.6875rem;
+    line-height: 1rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgb(var(--text) / 0.65);
@@ -1153,8 +1153,8 @@
   }
   .prose .callout-body {
     margin-top: 10px;
-    font-size: 16px;
-    line-height: 26px;
+    font-size: 1rem;
+    line-height: 1.625rem;
     color: rgb(var(--text) / 0.8);
   }
   .prose .callout-body > * + * {
@@ -1164,7 +1164,7 @@
   /* Margin notes: inline after their paragraph by default... */
   .prose .note-ref {
     font-family: var(--font-mono);
-    font-size: max(12px, 0.65em);
+    font-size: max(0.75rem, 0.65em);
     line-height: 0;
     margin-left: 1px;
   }
@@ -1173,7 +1173,7 @@
   }
   .mnote-num {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 0.6875rem;
     color: rgb(var(--text) / 0.6);
   }
   .prose .mnote-float {
@@ -1183,8 +1183,8 @@
     display: block;
     margin-top: 10px;
     padding-left: 16px;
-    font-size: 14px;
-    line-height: 21px;
+    font-size: 0.875rem;
+    line-height: 1.3125rem;
     color: rgb(var(--text) / 0.62);
   }
   /* ...and in the notes track beside the reference on wide screens. */
@@ -1196,8 +1196,8 @@
       width: 168px;
       /* 24px right of the paragraph's measure, the column the note sits in. */
       margin-right: -192px;
-      font-size: 13px;
-      line-height: 19px;
+      font-size: 0.8125rem;
+      line-height: 1.1875rem;
       font-weight: 400;
       color: rgb(var(--text) / 0.62);
     }
@@ -1227,8 +1227,8 @@
   .prose figcaption {
     margin-top: 10px;
     max-width: 100%;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     color: rgb(var(--text) / 0.6);
     text-wrap: pretty;
   }
@@ -1240,7 +1240,7 @@
   .prose .fig-num {
     margin-right: 8px;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 0.75rem;
     color: rgb(var(--text) / 0.8);
   }
   .prose .fig-title {
@@ -1259,11 +1259,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    height: 36px;
+    min-height: 2.25rem;
     padding-inline: 14px 6px;
     border-bottom: 1px solid rgb(var(--divider));
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 0.75rem;
     color: rgb(var(--text) / 0.65);
   }
   .code-title {
@@ -1284,10 +1284,10 @@
     align-items: center;
     gap: 6px;
     flex: none;
-    height: 26px;
+    min-height: 1.625rem;
     padding-inline: 8px;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 0.75rem;
     color: rgb(var(--text) / 0.6);
     cursor: pointer;
     transition: color 0.2s ease;
@@ -1316,8 +1316,8 @@
     padding: 20px;
     overflow-x: auto;
     font-family: var(--font-mono);
-    font-size: 13.5px;
-    line-height: 21px;
+    font-size: 0.8438rem;
+    line-height: 1.3125rem;
   }
   .prose pre.has-lines {
     display: flex;
@@ -1400,8 +1400,8 @@
   .prose th {
     border-bottom: 1px solid rgb(var(--divider));
     font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: 0.6875rem;
+    line-height: 1rem;
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1409,8 +1409,8 @@
     vertical-align: bottom;
   }
   .prose td {
-    font-size: 15px;
-    line-height: 22px;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
   }
   .prose tbody tr + tr td {
     border-top: 1px solid rgb(var(--divider) / 0.5);
@@ -1421,7 +1421,7 @@
   }
   .prose td.num {
     font-family: var(--font-mono);
-    font-size: 14px;
+    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
   }
   .prose td code {
@@ -1470,7 +1470,7 @@
   }
   .chart-svg text {
     font-family: var(--font-sans);
-    font-size: 13px;
+    font-size: 0.8125rem;
     fill: rgb(var(--text) / 0.75);
   }
   .chart-svg .c-value {
@@ -1479,7 +1479,7 @@
   }
   .chart-svg .c-axis {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 0.6875rem;
     fill: rgb(var(--text) / 0.5);
   }
   .chart-svg .c-group {
@@ -1566,8 +1566,8 @@
     cursor: pointer;
     list-style: none;
     font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 20px;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgb(var(--text) / 0.6);
@@ -1591,8 +1591,8 @@
   .prose .chart-data-caption {
     margin-top: 10px;
     max-width: 100%;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     color: rgb(var(--text) / 0.6);
   }
 
@@ -1617,15 +1617,15 @@
     content: counter(step, decimal-leading-zero);
     display: block;
     font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 0.75rem;
+    line-height: 1rem;
     color: rgb(var(--text) / 0.6);
   }
   .prose .step-name {
     display: block;
     margin-top: 6px;
-    font-size: 15px;
-    line-height: 20px;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
     font-weight: 600;
     color: rgb(var(--text) / 0.92);
   }
@@ -1633,16 +1633,16 @@
     display: block;
     margin-top: 6px;
     font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 17px;
+    font-size: 0.75rem;
+    line-height: 1.0625rem;
     color: rgb(var(--text) / 0.7);
     overflow-wrap: anywhere;
   }
   .prose .step-when {
     display: block;
     margin-top: 6px;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
     color: rgb(var(--text) / 0.7);
   }
   @media (max-width: 639.98px) {
@@ -1661,7 +1661,7 @@
     }
     .prose ol.steps > li::before {
       grid-row: 1 / span 3;
-      line-height: 20px;
+      line-height: 1.25rem;
     }
     .prose .step-name {
       margin-top: 0;
@@ -1696,7 +1696,7 @@
   }
   .flow-svg text {
     font-family: var(--font-sans);
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .flow-svg .f-name {
     fill: rgb(var(--text) / 0.9);
@@ -1760,16 +1760,16 @@
   }
   .rail-facts dd {
     margin-top: 4px;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     color: rgb(var(--text) / 0.85);
   }
   .rail-more {
     margin-top: 4px;
     padding-block: 6px;
     font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 0.75rem;
+    line-height: 1rem;
     color: rgb(var(--text) / 0.7);
     text-decoration: underline;
     text-decoration-color: rgb(var(--divider));
