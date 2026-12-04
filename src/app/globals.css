@@ -2074,3 +2074,31 @@ html.os-mode body::before {
     transform: scaleY(0.1);
   }
 }
+
+/* Printing a piece: charts drawn in full (a chart below the fold waits for
+   a scroll that never comes), one copy of each margin note, and none of the
+   reading controls. */
+@media print {
+  .chart.will-draw .c-bar,
+  .chart.will-draw .c-whisker {
+    transform: none !important;
+    animation: none !important;
+  }
+  .chart.will-draw .c-dot,
+  .chart.will-draw .c-cap,
+  .chart.will-draw .c-value {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .article-rail,
+  .chapter-bar,
+  .code-copy,
+  .hd-anchor,
+  .back-to-top,
+  .prose .mnote-float {
+    display: none !important;
+  }
+  .prose .mnote-inline {
+    display: block !important;
+  }
+}

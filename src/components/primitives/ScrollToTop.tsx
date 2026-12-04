@@ -53,7 +53,7 @@ export function ScrollToTop() {
       tabIndex={show ? undefined : -1}
       aria-hidden={show ? undefined : true}
       className={cn(
-        "fixed bottom-3 end-3 z-40 flex h-8 w-8 items-center justify-center border border-divider bg-bg font-mono text-sm text-text/70 transition-[opacity,transform,color,border-color] duration-300 hover:border-text/50 hover:text-text",
+        "back-to-top fixed bottom-3 end-3 z-40 flex h-8 w-8 items-center justify-center border border-divider bg-bg font-mono text-sm text-text/70 transition-[opacity,transform,color,border-color] duration-300 hover:border-text/50 hover:text-text",
         show
           ? "translate-y-0 opacity-100"
           : "invisible pointer-events-none translate-y-2 opacity-0",
