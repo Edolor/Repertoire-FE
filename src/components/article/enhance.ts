@@ -35,6 +35,19 @@ export async function copyText(text: string): Promise<boolean> {
 const RESET_MS = 1800;
 
 /**
+ * A margin note is written twice and CSS shows one: the inline copy (the
+ * #note-N target) below 1280px, the float copy beside its reference above.
+ * Returns whichever is on screen.
+ */
+function shownNote(id: string): HTMLElement | null {
+  const inline = document.getElementById(id);
+  if (!inline || inline.getClientRects().length) return inline;
+  const sup = document.getElementById(`note-ref-${id.slice("note-".length)}`)?.parentElement;
+  const float = sup?.nextElementSibling;
+  return float instanceof HTMLElement && float.classList.contains("mnote-float") ? float : inline;
+}
+
+/**
  * Wires up compiled article HTML (src/lib/rehype), all additive so the piece
  * reads the same if this never runs:
  *  - figure images open in a zoom view and load lazily
@@ -112,12 +125,20 @@ export function enhanceArticle(
       const ev = e as MouseEvent;
       if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       const id = decodeURIComponent(a.hash.slice(1));
-      const target = document.getElementById(id);
+      const target = /^note-\d+$/.test(id) ? shownNote(id) : document.getElementById(id);
       if (!target || !root.contains(target)) return;
       e.preventDefault();
-      scrollToId(id);
+      scrollToId(id, target);
     });
   });
+
+  // A #note-N deep link on a wide screen points at the hidden inline copy,
+  // which the browser cannot scroll to; bring the float copy up instead.
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (/^note-\d+$/.test(hash)) {
+    const note = shownNote(hash);
+    if (note && note.id !== hash && root.contains(note)) note.scrollIntoView({ block: "start" });
+  }
 
   // A table wider than its column fades at the edge it can still scroll to.
   const wraps = root.querySelectorAll<HTMLElement>(".table-wrap");

@@ -116,6 +116,51 @@ describe("enhanceArticle", () => {
     expect(ref).toHaveFocus();
   });
 
+  // What src/lib/rehype/margin-notes writes: a float copy beside the
+  // reference (shown from 1280px) and an inline copy after the paragraph.
+  const note =
+    '<p>Text<sup class="note-ref"><a href="#note-1" id="note-ref-1">1</a></sup>' +
+    '<span class="mnote mnote-float" role="note"><span class="mnote-num">1</span> The note.</span> more.</p>' +
+    '<aside class="mnote mnote-inline" id="note-1" role="note"><span class="mnote-num">1</span> The note.</aside>';
+  const shown = (el: Element, on: boolean) =>
+    (el.getClientRects = () => (on ? [{}] : []) as unknown as DOMRectList);
+
+  it("takes a note reference to the float copy when the inline one is hidden (1280px and up)", () => {
+    const root = mount(note);
+    const [float, inline] = [root.querySelector<HTMLElement>(".mnote-float")!, root.querySelector<HTMLElement>("#note-1")!];
+    shown(inline, false);
+    float.scrollIntoView = vi.fn();
+    inline.scrollIntoView = vi.fn();
+    enhanceArticle(root, { onZoom: () => {} });
+    root.querySelector("sup a")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(float.scrollIntoView).toHaveBeenCalledOnce();
+    expect(inline.scrollIntoView).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe("#note-1");
+    expect(float).toHaveFocus();
+  });
+
+  it("takes a note reference to the inline copy when that is the one shown", () => {
+    const root = mount(note);
+    const inline = root.querySelector<HTMLElement>("#note-1")!;
+    shown(inline, true);
+    inline.scrollIntoView = vi.fn();
+    enhanceArticle(root, { onZoom: () => {} });
+    root.querySelector("sup a")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(inline.scrollIntoView).toHaveBeenCalledOnce();
+    expect(inline).toHaveFocus();
+  });
+
+  it("brings a #note-N deep link to the float copy when the inline one is hidden", () => {
+    history.replaceState(null, "", "#note-1");
+    const root = mount(note);
+    const float = root.querySelector<HTMLElement>(".mnote-float")!;
+    shown(root.querySelector("#note-1")!, false);
+    float.scrollIntoView = vi.fn();
+    enhanceArticle(root, { onZoom: () => {} });
+    expect(float.scrollIntoView).toHaveBeenCalledWith({ block: "start" });
+    history.replaceState(null, "", "#");
+  });
+
   it("leaves a link to something outside the article to the browser", () => {
     const root = mount('<p><a href="#contact">Contact</a></p>');
     enhanceArticle(root, { onZoom: () => {} });

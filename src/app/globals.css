@@ -988,7 +988,8 @@
       line-height: 26px;
     }
   }
-  .prose [id] {
+  .prose [id],
+  .prose .mnote {
     /* With the page's 80px scroll-padding: lands 112px down, clear of the
        header and the chapter bar, for headings, figures, notes and
        references alike. */

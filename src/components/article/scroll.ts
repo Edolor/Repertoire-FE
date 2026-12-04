@@ -5,10 +5,12 @@ import { prefersReducedMotion } from "@/lib/media";
  * Brings a section or figure to the top of the reading area and records it in
  * the URL. Lenis, when it runs, glides there; it honours the target's
  * scroll-margin-top and the page's scroll-padding-top, as a native jump does,
- * so both land in the same place (112px down: header, gap).
+ * so both land in the same place (112px down: header, gap). `target` stands
+ * in for the element with that id when another copy of it is the one on
+ * screen (a margin note's float copy).
  */
-export function scrollToId(id: string) {
-  const el = document.getElementById(id);
+export function scrollToId(id: string, target?: HTMLElement | null) {
+  const el = target ?? document.getElementById(id);
   if (!el) return;
   const lenis = getLenis();
   if (lenis) {
