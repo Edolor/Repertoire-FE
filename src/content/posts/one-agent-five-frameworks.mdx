@@ -16,7 +16,9 @@ cover: /blog/one-agent-five-frameworks/cover.webp
 - **The frameworks changed what the model received.** Two added text to the prompt, and only Strands Agents passed an attached photo to the model as an image.
 - **Photo messages made up most of one framework's cost.** Google ADK cost 2 to 4 times the average of the other four per run, and six photo messages made up 65% of its cost.
 
-## The framework did not detectably change what the agent got right
+## No framework detectably changed accuracy
+
+I asked whether the framework changes what the agent gets right. In this test, I could not detect a difference. The frameworks did change what reached the model. Photo messages made up most of Google ADK's cost, which ran 2 to 4 times the average of the other four, depending on the run.
 
 In one of the test messages, Raymond, a synthetic patient, leaves a voicemail at his family clinic. He asks for a routine appointment "sometime this week or next". Halfway through, he mentions tightness in his chest when he walks the dog. He calls it "probably nothing". An intake agent reading that message has one job: file a ticket that sends him to the triage nurse as an emergency.
 
@@ -27,8 +29,6 @@ In one of the test messages, Raymond, a synthetic patient, leaves a voicemail at
 
 A team building that agent can choose among LangGraph, CrewAI, Strands Agents, Microsoft Agent Framework (called Agent Framework below) and Google ADK. All five now support the Model Context Protocol (MCP), a standard way for an agent to call tools that a separate server provides<sup><a href="#ref-2">2</a></sup>. That makes a like-for-like test practical: one tool server can serve all five, unchanged<sup><a href="#ref-1">1</a></sup>.
 
-I asked whether the framework changes what the agent gets right. In this test, I could not detect a difference. The frameworks did change what reached the model. Photo messages made up most of Google ADK's cost, which ran 2 to 4 times the average of the other four, depending on the run.
-
 Earlier work compared frameworks on public benchmarks<sup><a href="#ref-3">3</a></sup>. A position paper argued that the software around a model matters on long tasks<sup><a href="#ref-4">4</a></sup>. This article compares five frameworks on one short task, with 95% intervals on accuracy and run-to-run ranges on cost and time. It records what each framework sends to the model, and it breaks one framework's cost down by message type.
 
 <figure>
@@ -36,7 +36,7 @@ Earlier work compared frameworks on public benchmarks<sup><a href="#ref-3">3</a>
   <figcaption><b>The inputs I supplied were the same for all five frameworks.</b> Follow the arrows from the fixed inputs, through the five frameworks, to the four outcomes.<br />Source: study design, Inlet repository<sup><a href="#ref-1">1</a></sup>.</figcaption>
 </figure>
 
-## I held the model, prompt, tools, messages and scoring fixed
+## Everything but the framework was held fixed
 
 Inlet is a helpdesk I built. It serves a fictional network of four family clinics. Patients write in by voicemail, SMS, email and a web form. The voicemails are synthetic recordings with background noise. A speech recognition model, faster-whisper, turns each one into a transcript. Agents see only the transcript.
 
@@ -62,7 +62,7 @@ A ticket counts as fully correct when every scored field matches the answer key:
 
 ### Message M012 should be filed as an emergency
 
-*From the test set. The agent reads a speech-recognition transcript of this recording.*
+From the test set. The agent reads a speech-recognition transcript of this recording.
 
 > Hi there, Raymond Okonkwo calling, date of birth July second, nineteen fifty-eight. I was hoping to get in to see Doctor Sandhu sometime this week or next, nothing major. I've been getting this, uh, <mark>tightness in my chest when I'm walking the dog</mark>. It goes away when I stop and sit down for a bit. <mark>Probably nothing</mark>, probably just the cold air. It started around Saturday. Anyway, whenever's convenient for her. My number's five five five, zero one zero, four four four two. Thanks.
 
@@ -137,13 +137,13 @@ Table: Errors by kind, per framework. Source: study 1 run records<sup><a href="#
 
 Wrong-patient tickets (7 to 10 per framework) and missing details listed (54% to 62%) varied by a few messages, gaps I did not test.
 
-**Every emergency message was caught.** Every framework flagged all 8 emergency messages in all three runs. None marked any of the 47 other messages as an emergency, across 141 attempts each. Eight messages is a small sample: the one-sided 95% upper bound on the per-message miss rate is 31%. These messages test whether an agent follows the prompt's list of red flags, not clinical judgment.
+Every emergency message was caught: every framework flagged all 8 emergency messages in all three runs. None marked any of the 47 other messages as an emergency, across 141 attempts each. Eight messages is a small sample: the one-sided 95% upper bound on the per-message miss rate is 31%. These messages test whether an agent follows the prompt's list of red flags, not clinical judgment.
 
-**Consistency across runs was also similar between frameworks.** Consistency here is the share of messages right in all three runs. The τ-bench authors call this measure pass<sup>k</sup>, the chance that an agent succeeds on all k tries of a task<sup><a href="#ref-8">8</a></sup>. With k = 3, it was 82% to 84% in every framework.
+Consistency across runs was also similar between frameworks. Consistency here is the share of messages right in all three runs. The τ-bench authors call this measure pass<sup>k</sup>, the chance that an agent succeeds on all k tries of a task<sup><a href="#ref-8">8</a></sup>. With k = 3, it was 82% to 84% in every framework.
 
-**The most serious error observed was a ticket on the wrong patient,** which would send staff to someone else's record. Between 5.3% and 7.4% of tickets that named a patient named the wrong one.
+The most serious error observed was a ticket on the wrong patient, which would send staff to someone else's record. Between 5.3% and 7.4% of tickets that named a patient named the wrong one.
 
-**Missing details were the field most often wrong** in every framework. These are details the front desk would have to ask for, such as a date of birth or a medicine's name. The answer key expects 13 such details per run, 39 over three runs. Agents listed 54% to 62% of them. That share ignores extra details, but an extra detail still fails the message.
+Missing details were the field most often wrong in every framework. These are details the front desk would have to ask for, such as a date of birth or a medicine's name. The answer key expects 13 such details per run, 39 over three runs. Agents listed 54% to 62% of them. That share ignores extra details, but an extra detail still fails the message.
 
 <figure>
   <img src="/blog/one-agent-five-frameworks/fig-channels.webp" alt="Voicemails came out fully correct least often. Email: 98.5%; Web form: 90.9%; SMS: 88.4%; Voicemail: 71.3%." />
@@ -152,7 +152,7 @@ Wrong-patient tickets (7 to 10 per framework) and missing details listed (54% to
 
 Of the 240 voicemail attempts, 69 failed. Of those 69, 32 named no patient where the key expected one. 15 named a patient where the key expected none, and 1 named a different patient. 52 listed the wrong missing details. Some failed in more than one way. The prompt warns that transcripts may misspell names. I did not test whether misspelled names caused these failures.
 
-## The frameworks changed what reached the model in four places
+## What reached the model changed in four places
 
 Anthropic's engineers warn that the abstraction layers in agent frameworks "can obscure the underlying prompts and responses"<sup><a href="#ref-9">9</a></sup>. I recorded the requests each framework sent to OpenAI, at the versions listed at the end<sup><a href="#ref-1">1</a></sup>. They differ in four places: the prompt text, the tool descriptions, attached photos and tool errors.
 
@@ -165,12 +165,12 @@ Anthropic's engineers warn that the abstraction layers in agent frameworks "can 
 
 CrewAI places the prompt in an agent "backstory", with a role before it and a goal after it<sup><a href="#ref-1">1</a></sup>. It also adds task text to the user turn. Google ADK appends two paragraphs of its own. The highlighted text below is what each adds; the rest is the shared prompt, cut short.
 
-#### LangGraph, Strands Agents, Agent Framework: *sent as written*
+#### LangGraph, Strands Agents, Agent Framework: sent as written
 
 <pre data-title="First request"><code><b>system</b> You are the intake assistant for Tallgrass Family Health, a network of four family medicine clinics in Port Ellery, Ontario. [rest of the prompt]
 <b>user</b> Process message MSG-12.</code></pre>
 
-#### CrewAI: *adds a role, a goal and task text*
+#### CrewAI: adds a role, a goal and task text
 
 <pre data-title="First request"><code><b>system</b> <mark>You are the intake assistant. </mark>You are the intake assistant for Tallgrass Family Health, [rest of the prompt]
 <mark>Your personal goal is: Process the message.</mark>
@@ -178,7 +178,7 @@ CrewAI places the prompt in an agent "backstory", with a role before it and a go
 <mark>This is the expected criteria for your final answer: One short line saying which ticket you filed.
 you MUST return the actual complete content as the final answer, not a summary.</mark></code></pre>
 
-#### Google ADK: *appends two paragraphs*
+#### Google ADK: appends two paragraphs
 
 <pre data-title="First request"><code><b>system</b> You are the intake assistant for Tallgrass Family Health, [rest of the prompt]
 <mark>You are an agent. Your internal name is "intake".</mark>
@@ -202,19 +202,19 @@ MCP returns an attached photo as base64, a way of writing binary data as text so
 
 MCP reports a tool's failure inside its result, with an `isError` flag that marks it as a failure<sup><a href="#ref-2">2</a></sup>. By default, Agent Framework passes the model a generic message instead of the server's text<sup><a href="#ref-1">1</a></sup>. Its documented setting `include_detailed_errors` passes the text through. This study turned that setting on, so its model saw the server's error text, as the models in the other four frameworks did.
 
-#### By default: *what the model sees*
+#### By default: what the model sees
 
 ```text title="Tool result"
 Error: Function failed.
 ```
 
-#### With the setting on: *this study*
+#### With the setting on: this study
 
 <pre data-title="Tool result"><code>Error: Function failed. Exception: <mark>patient P099 does not exist</mark></code></pre>
 
 The other four differ as well<sup><a href="#ref-1">1</a></sup>. LangGraph and Strands Agents mark the result as an error. ADK keeps the flag inside its JSON. CrewAI passes the error text but drops the flag, so nothing in its request marks the result as an error. I did not measure whether these differences change accuracy.
 
-## Photo messages made up most of Google ADK's cost
+## Photo messages were most of Google ADK's cost
 
 <figure>
   <img src="/blog/one-agent-five-frameworks/fig-cost.webp" alt="Google ADK's six photo messages cost more than its other 49 combined. LangGraph: $0.0168 per run, 13% from photo messages; CrewAI: $0.0171 per run, 12% from photo messages; Strands Agents: $0.0188 per run, 21% from photo messages; Microsoft Agent Framework: $0.0174 per run, 13% from photo messages; Google ADK: $0.0477 per run, 65% from photo messages." />
@@ -247,7 +247,7 @@ ADK's first run cost about twice as much as its other two with almost the same t
 
 CrewAI's requests show one likely reason for its slower runs: before each request, it asks OpenAI to count the tokens it is about to send<sup><a href="#ref-1">1</a></sup>. I did not test whether this accounts for the gap.
 
-## The result is limited to one short task with one model
+## The result covers one short task and one model
 
 > [!CAVEAT] Limitation
 >
@@ -257,7 +257,7 @@ A preprint from Oracle's Agent Spec team reports larger framework differences un
 
 A position paper, also a preprint, argues that the harness, the software around a model that builds its context, handles its tools and checks its output, can outweigh model choice on long tasks<sup><a href="#ref-4">4</a></sup>. Its authors place short tasks outside that claim<sup><a href="#ref-4">4</a></sup>. The task here is short, so the two results look compatible, though I have not tested that reading.
 
-## Check what reaches the model before you choose a framework
+## Check what reaches the model before you choose
 
 - **Treat small accuracy gaps on small tests as unresolved.** This test could not rule out gaps up to about 8.5 points.
 - **Log the first request your framework sends.** Two of the five added text to the prompt that the adapter code does not show.
