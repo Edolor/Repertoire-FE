@@ -40,6 +40,15 @@ function figureSize(longest: number, cols: number) {
   return `clamp(1.15rem, ${cqw.toFixed(2)}cqw, 3rem)`;
 }
 
+// With JavaScript off nothing would ever open the clip, so lay the cover out
+// as under reduced motion: the card on top, the clip whole below it.
+const NO_SCRIPT = [
+  ".cover-intro{height:auto!important}",
+  ".cover-intro-card{position:static!important}",
+  ".cover-intro-media{position:relative!important;clip-path:none!important}",
+  ".cover-intro-toggle{display:none}",
+].join("");
+
 // "closing" is the wipe back down after Replay: the clip keeps running until
 // it is covered, so it never jumps to its first frame in view.
 type Phase = "card" | "opening" | "open" | "closing";
@@ -125,6 +134,7 @@ export function CoverIntro({
 
   return (
     <>
+      <noscript dangerouslySetInnerHTML={{ __html: `<style>${NO_SCRIPT}</style>` }} />
       <div ref={frame} className={cn("cover-intro relative [container-type:inline-size]", frameClassName)}>
         <div
           data-phase={phase}

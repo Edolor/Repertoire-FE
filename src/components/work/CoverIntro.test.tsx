@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { CoverIntro, HOLD_MS, REVEAL_MS, CLOSE_MS } from "@/components/work/CoverIntro";
 
 const clip = {
@@ -270,6 +271,17 @@ describe("CoverIntro", () => {
     const media = container.querySelector<HTMLElement>(".cover-intro-media")!;
     expect(media).not.toHaveAttribute("inert");
     expect(media).not.toHaveAttribute("aria-hidden");
+  });
+
+  it("ships a no-script rule that uncovers the clip and sets the card above it", () => {
+    const html = renderToString(<CoverIntro item={clip} intro={intro} />);
+    // The server markup clips the clip away; only the script would open it.
+    expect(html).toContain("clip-path:inset(100% 0 0 0)");
+    const noscript = /<noscript>(.*?)<\/noscript>/s.exec(html)?.[1] ?? "";
+    expect(noscript).toMatch(/^<style>.*<\/style>$/s);
+    expect(noscript).toMatch(/\.cover-intro-media\s*\{[^}]*clip-path:\s*none\s*!important/);
+    expect(noscript).toMatch(/\.cover-intro-card\s*\{[^}]*position:\s*static\s*!important/);
+    expect(noscript).toMatch(/\.cover-intro-toggle\s*\{[^}]*display:\s*none/);
   });
 
   it("does not clip the clip under reduced motion", () => {
