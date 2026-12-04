@@ -22,3 +22,6 @@ export const prefersReducedData = () =>
  */
 export const ambientEffectsAllowed = () =>
   isFinePointer() && !prefersReducedMotion() && !prefersReducedData();
+
+/** Below Tailwind's `sm` breakpoint (640px): phone-width layouts. */
+export const isNarrowScreen = () => matches("(max-width: 639.98px)");

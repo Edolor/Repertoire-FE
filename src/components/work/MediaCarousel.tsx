@@ -17,7 +17,8 @@ const CLIP_BACKSTOP_MS = 45000;
  *
  * Moves on by itself, slowly: stills after SLIDE_MS, clips when they finish.
  * It holds still while hovered, while focus is inside, while off screen,
- * after the reader presses Pause, and always under reduced motion.
+ * while a clip is open full screen, after the reader presses Pause, and
+ * always under reduced motion.
  */
 export function MediaCarousel({
   items,
@@ -34,11 +35,13 @@ export function MediaCarousel({
   const [focused, setFocused] = useState(false);
   const [onScreen, setOnScreen] = useState(false);
   const [stopped, setStopped] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const reduced = useReducedMotion();
   const root = useRef<HTMLElement>(null);
   const id = useId();
 
-  const held = hovered || focused || !onScreen || stopped || reduced;
+  const held =
+    hovered || focused || !onScreen || stopped || reduced || fullscreen;
   const current = items[index];
   const clip = isVideo(current.src);
 
@@ -94,7 +97,7 @@ export function MediaCarousel({
       }}
       onKeyDown={onKeyDown}
     >
-      <div className="grid overflow-hidden border border-divider bg-bg">
+      <div className="grid overflow-hidden border-y border-divider bg-bg sm:border">
         {items.map((m, i) => {
           const on = i === index;
           return (
@@ -115,6 +118,8 @@ export function MediaCarousel({
                 active={on}
                 loop={false}
                 onEnded={onClipEnd}
+                expandable
+                onFullscreen={setFullscreen}
                 className="h-auto"
               />
             </div>
@@ -122,7 +127,7 @@ export function MediaCarousel({
         })}
       </div>
 
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mt-3 flex flex-col gap-3 px-5 sm:flex-row sm:items-start sm:justify-between sm:px-0">
         <p
           id={`${id}-caption`}
           aria-live={held ? "polite" : "off"}

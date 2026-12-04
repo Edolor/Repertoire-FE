@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { isLivePage, isVideo } from "@/lib/inline-media";
-import { prefersReducedMotion } from "@/lib/media";
+import { isNarrowScreen, prefersReducedMotion } from "@/lib/media";
 import { LiveFrame } from "./LiveFrame";
 
 export type WorkMediaItem = {
@@ -14,6 +14,25 @@ export type WorkMediaItem = {
   fit?: "cover" | "contain";
   aspect?: string;
 };
+
+type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+
+/**
+ * Opens a clip in the browser's own fullscreen player. iPhone Safari has no
+ * element fullscreen, only the video-specific webkitEnterFullscreen.
+ */
+export function openFullscreen(video: HTMLVideoElement) {
+  video.play().catch(() => {});
+  if (typeof video.requestFullscreen === "function") {
+    video.requestFullscreen().catch(() => {});
+    return;
+  }
+  try {
+    (video as WebkitVideo).webkitEnterFullscreen?.();
+  } catch {
+    // Not loaded yet; the next tap will work.
+  }
+}
 
 /**
  * One image, muted video loop or live page. Videos start only when on screen
@@ -29,6 +48,8 @@ export function WorkMedia({
   active = true,
   loop = true,
   onEnded,
+  expandable = false,
+  onFullscreen,
 }: {
   item: WorkMediaItem;
   className?: string;
@@ -38,8 +59,38 @@ export function WorkMedia({
   active?: boolean;
   loop?: boolean;
   onEnded?: (video: HTMLVideoElement) => void;
+  /**
+   * Phone widths only: a tap on the clip, or the Full screen button, opens it
+   * in the native player. Wider screens look and behave as before.
+   */
+  expandable?: boolean;
+  onFullscreen?: (on: boolean) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !expandable) return;
+    const set = (on: boolean) => {
+      // Loop with controls while full screen, so the clip doesn't end and
+      // move a carousel on behind the reader.
+      el.controls = on;
+      el.loop = on || loop;
+      if (on) el.play().catch(() => {});
+      onFullscreen?.(on);
+    };
+    const onChange = () => set(document.fullscreenElement === el);
+    const begin = () => set(true);
+    const end = () => set(false);
+    el.addEventListener("fullscreenchange", onChange);
+    el.addEventListener("webkitbeginfullscreen", begin);
+    el.addEventListener("webkitendfullscreen", end);
+    return () => {
+      el.removeEventListener("fullscreenchange", onChange);
+      el.removeEventListener("webkitbeginfullscreen", begin);
+      el.removeEventListener("webkitendfullscreen", end);
+    };
+  }, [expandable, loop, onFullscreen]);
 
   useEffect(() => {
     const el = ref.current;
@@ -85,7 +136,7 @@ export function WorkMedia({
   }
 
   if (isVideo(item.src)) {
-    return (
+    const video = (
       <video
         ref={ref}
         className={frame}
@@ -98,7 +149,28 @@ export function WorkMedia({
         preload="none"
         aria-label={item.alt}
         onEnded={onEnded ? (e) => onEnded(e.currentTarget) : undefined}
+        onClick={
+          expandable
+            ? (e) => {
+                if (isNarrowScreen()) openFullscreen(e.currentTarget);
+              }
+            : undefined
+        }
       />
+    );
+    if (!expandable) return video;
+    return (
+      <div className="relative">
+        {video}
+        <button
+          type="button"
+          aria-label={`Full screen: ${item.alt}`}
+          onClick={() => ref.current && openFullscreen(ref.current)}
+          className="absolute right-2 top-2 border border-divider bg-bg px-2 py-1 font-mono text-xs text-text/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link sm:hidden"
+        >
+          Full screen
+        </button>
+      </div>
     );
   }
   // Same-origin static files of unknown size; next/image would need fixed
