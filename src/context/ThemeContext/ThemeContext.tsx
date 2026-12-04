@@ -1,6 +1,9 @@
 "use client";
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 
+// Page background per theme (--bg in globals.css).
+const BAR_COLOR = { light: "#EEEFE9", dark: "#151515" } as const;
+
 type ThemeContextProps = {
   theme: string;
   setTheme: React.Dispatch<React.SetStateAction<string>>;
@@ -25,6 +28,11 @@ export default function ThemeProvider({
   useEffect(() => {
     if (theme !== "dark" && theme !== "light") return;
     document.documentElement.classList.toggle("dark", theme === "dark");
+    // The mobile browser bar follows the chosen theme, not just the default
+    // light value layout.tsx renders.
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", BAR_COLOR[theme]);
   }, [theme]);
 
   const toggle = useCallback(() => {
