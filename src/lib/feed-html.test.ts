@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { feedHtml } from "./feed-html";
 
 const dom = (html: string) => {
@@ -55,5 +55,19 @@ describe("feed.json", () => {
     for (const item of feed.items) {
       expect(item.content_html).not.toMatch(/mnote-float|code-copy|hd-anchor|<details/);
     }
+  });
+
+  it("reads HTML cleaned at content build, with no HTML parser at request time", async () => {
+    vi.resetModules();
+    const refuse = () => {
+      throw new Error("the feed route must not parse HTML when it runs");
+    };
+    vi.doMock("@/lib/feed-html", refuse);
+    vi.doMock("unified", refuse);
+    const { GET } = await import("@/app/feed.json/route");
+    const feed = await GET().json();
+    expect(feed.items.every((i: { content_html: string }) => i.content_html.length > 0)).toBe(true);
+    vi.doUnmock("@/lib/feed-html");
+    vi.doUnmock("unified");
   });
 });

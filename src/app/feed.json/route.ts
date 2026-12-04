@@ -1,6 +1,7 @@
 import { publishedPosts } from "@/lib/content";
 import { SITE_URL as SITE } from "@/lib/seo";
-import { feedHtml } from "@/lib/feed-html";
+// Cleaned for feed readers at content build (velite.config.ts, complete).
+import feedHtml from "../../../.velite/feed-html.json";
 
 // JSON Feed 1.1 (https://www.jsonfeed.org/version/1.1/).
 export function GET() {
@@ -17,7 +18,7 @@ export function GET() {
       url: `${SITE}${p.permalink}`,
       title: p.title,
       summary: p.description,
-      content_html: feedHtml(p.body),
+      content_html: (feedHtml as Record<string, string>)[p.slug] ?? p.body,
       date_published: new Date(p.date).toISOString(),
       tags: p.tags,
     })),

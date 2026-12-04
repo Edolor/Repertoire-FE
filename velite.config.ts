@@ -1,8 +1,11 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { defineConfig, defineCollection, s } from "velite";
 import rehypeHighlight from "rehype-highlight";
 import { markerKeys } from "./src/lib/inline-media";
 import { wrapTables } from "./src/lib/tables";
 import { plainText, splitDek } from "./src/lib/article-outline";
+import { feedHtml } from "./src/lib/feed-html";
 import {
   rehypeCallouts,
   rehypeCharts,
@@ -212,6 +215,12 @@ export default defineConfig({
       rehypeInlineCode,
       rehypeHeadings,
     ],
+  },
+  // Feed readers get each post's HTML cleaned here, once, into a file of its
+  // own: the feed route only reads it, and the client bundle never carries it.
+  complete: ({ posts }) => {
+    const out = Object.fromEntries(posts.map((p) => [p.slug, feedHtml(p.body)]));
+    writeFileSync(join(process.cwd(), ".velite", "feed-html.json"), JSON.stringify(out));
   },
   prepare: ({ posts, work }) => {
     // Every [[media:key]] marker needs an entry, and every entry a marker.
