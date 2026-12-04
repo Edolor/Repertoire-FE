@@ -110,9 +110,10 @@ export default async function PostPage({
               <Byline
                 fields={[
                   { label: "Published", value: <time dateTime={p.date}>{formatDate(p.date)}</time> },
-                  ...(p.updated
-                    ? [{ label: "Updated", value: <time dateTime={p.updated}>{formatDate(p.updated)}</time> }]
-                    : []),
+                  {
+                    label: "Updated",
+                    value: <time dateTime={p.updated ?? p.date}>{formatDate(p.updated ?? p.date)}</time>,
+                  },
                   { label: "Read", value: `${p.metadata.readingTime} min` },
                 ]}
               />
@@ -132,7 +133,7 @@ export default async function PostPage({
             <RailIndex
               sections={toc}
               figures={figs}
-              dateLabel={p.updated ? "Updated" : "Published"}
+              dateLabel="Updated"
               date={formatDate(p.updated ?? p.date)}
             />
           ) : undefined
