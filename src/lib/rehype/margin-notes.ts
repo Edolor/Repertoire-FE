@@ -31,6 +31,17 @@ function noteContent(li: Element): ElementContent[] {
   return out;
 }
 
+/** The block a reference may not sit in, if any of its ancestors is one. */
+function placeOf(ancestors: (Root | Element)[]): string | null {
+  for (const a of ancestors) {
+    if (a.type !== "element") continue;
+    if (/^h[1-6]$/.test(a.tagName)) return "a heading";
+    if (a.tagName === "td" || a.tagName === "th" || a.tagName === "table") return "a table";
+    if (a.tagName === "blockquote" || a.tagName === "aside") return "a quote";
+  }
+  return null;
+}
+
 export function rehypeMarginNotes() {
   return (tree: Root) => {
     const sectionIndex = tree.children.findIndex(
@@ -62,7 +73,17 @@ export function rehypeMarginNotes() {
       const block = ancestors[1] as Element | undefined;
       if (!isEl(sup, "sup") || !block || ancestors[0] !== tree) {
         throw new Error(
-          `Footnote reference ${num} cannot be placed: put it inside running text (a paragraph, list item, quote or table cell).`,
+          `Footnote reference ${num} cannot be placed: put it inside running text (a paragraph or a list item).`,
+        );
+      }
+      // A float copy inside a heading ends up in its id and title, one in a
+      // table pushes the caption off the table, and one in a quote is placed
+      // against the quote rather than the measure.
+      const place = placeOf(ancestors);
+      if (place) {
+        const where = textOf(block).replace(/\s+/g, " ").trim().slice(0, 40);
+        throw new Error(
+          `Footnote reference ${num} is in ${place} ("${where}"). Cite notes only from a paragraph or a list item.`,
         );
       }
 
