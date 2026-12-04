@@ -67,6 +67,20 @@ describe("rehypeMarginNotes", () => {
     );
   });
 
+  it("gives a note referenced from a list item both copies, the inline one after the list", () => {
+    const html = gfm("The note.").replace(/<p>(Text with a note.*?)<\/p>/s, "<ul><li>$1</li></ul>");
+    const out = dom(run(html, rehypeMarginNotes));
+    expect(out.querySelector("li .mnote-float")!.textContent).toBe("1 The note.");
+    expect(out.querySelector("ul")!.nextElementSibling!.id).toBe("note-1");
+  });
+
+  it("stops the build when a reference cannot be placed or has no note", () => {
+    const loose = gfm("The note.").replace(/<sup>(<a .*?<\/a>)<\/sup>/s, "$1");
+    expect(() => run(loose, rehypeMarginNotes)).toThrow(/Footnote reference 1 .*inside running text/);
+    const orphan = gfm("The note.").replace('<li id="user-content-fn-1">', '<li id="user-content-fn-9">');
+    expect(() => run(orphan, rehypeMarginNotes)).toThrow(/Footnote reference 1 has no note/);
+  });
+
   it("does nothing without footnotes", () => {
     expect(run("<p>Plain.</p>", rehypeMarginNotes)).toBe("<p>Plain.</p>");
   });

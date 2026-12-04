@@ -50,8 +50,9 @@ export function rehypeMarginNotes() {
       if (!(node.tagName === "a" && "dataFootnoteRef" in (node.properties ?? {}))) return;
       const target = String(node.properties?.href ?? "").replace(/^#/, "");
       const li = notes.get(target);
-      if (!li) return;
       const num = textOf(node);
+      // Leaving either case alone would ship a link to the removed list.
+      if (!li) throw new Error(`Footnote reference ${num} has no note.`);
       const content = noteContent(li);
       const words = textOf(el("span", {}, content)).split(/\s+/).filter(Boolean).length;
       if (words > MAX_NOTE_WORDS) {
@@ -59,7 +60,11 @@ export function rehypeMarginNotes() {
       }
       const sup = ancestors[ancestors.length - 1] as Element;
       const block = ancestors[1] as Element | undefined;
-      if (!isEl(sup, "sup") || !block || ancestors[0] !== tree) return;
+      if (!isEl(sup, "sup") || !block || ancestors[0] !== tree) {
+        throw new Error(
+          `Footnote reference ${num} cannot be placed: put it inside running text (a paragraph, list item, quote or table cell).`,
+        );
+      }
 
       // The reference no longer jumps to a list at the end: it points at the note.
       node.properties = { ...node.properties, href: `#note-${num}`, id: `note-ref-${num}` };
