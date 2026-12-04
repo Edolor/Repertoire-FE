@@ -406,7 +406,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 14px 32px;
+    gap: 14px 24px;
   }
   .byline-more {
     margin-top: 12px;
@@ -417,7 +417,6 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    margin-right: 8px;
   }
   .byline-name {
     font-size: 14px;
@@ -434,7 +433,7 @@
   .byline-fields {
     display: flex;
     flex-wrap: wrap;
-    gap: 14px 32px;
+    gap: 14px 20px;
   }
   .byline-more .byline-field {
     flex: 1 1 100%;
@@ -458,6 +457,27 @@
     margin-left: auto;
     font-size: 14px;
     line-height: 20px;
+  }
+  @media (max-width: 767.98px) {
+    .byline-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 14px 16px;
+    }
+    .byline-author {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .byline-contact {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .byline-fields {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      gap: 12px 24px;
+    }
   }
   .byline-name:hover,
   .byline-name:focus-visible {
@@ -1705,6 +1725,35 @@
   html.dark .article .prose figure img[src*="/fig-"],
   html.dark .article .prose figure img[src$="/bench.webp"] {
     filter: invert(0.9) hue-rotate(180deg);
+  }
+
+  /* Long case studies: Stack and Links under the rail's index. */
+  .rail-facts {
+    margin-top: 28px;
+  }
+  .rail-facts .fact {
+    padding-block: 10px;
+    border-top: 1px solid rgb(var(--divider));
+  }
+  .rail-facts dd {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 20px;
+    color: rgb(var(--text) / 0.85);
+  }
+  .rail-more {
+    margin-top: 4px;
+    padding-block: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    color: rgb(var(--text) / 0.7);
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--divider));
+    text-underline-offset: 3px;
+  }
+  .rail-more:hover {
+    color: rgb(var(--text) / 0.95);
   }
 
   /* Light theme: small labels and captions a step darker so they pass

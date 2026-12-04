@@ -92,7 +92,7 @@ export default async function WorkPage({
 
   const toc = sections(w.body);
   const long = toc.length >= 3;
-  const figs = figureList(w.body);
+  const figs = figureList(w.body, Infinity);
   const i = publishedWork.findIndex((x) => x.slug === w.slug);
   const next = publishedWork.length > 1 ? publishedWork[(i + 1) % publishedWork.length] : undefined;
 
@@ -103,16 +103,17 @@ export default async function WorkPage({
     ...(stack ? [{ label: "Stack", value: stack }] : []),
     ...(links.length ? [{ label: "Links", value: <FactLinks links={links} /> }] : []),
   ];
-  // Long pieces carry the facts in the byline; short ones in the rail (or,
-  // below 1280px, a small table under the byline). Once per page either way.
+  // Long pieces carry Year and Role in the byline and Stack and Links in the
+  // rail under the index; short ones carry all four in the rail. Below
+  // 1280px, where there is no rail, the rail's share sits in a small table
+  // under the byline. Once per page either way.
   const bylineFields: BylineField[] = long
     ? [
         { label: "Year", value: String(w.year) },
         ...(w.role ? [{ label: "Role", value: w.role }] : []),
-        ...(stack ? [{ label: "Stack", value: stack, wide: true }] : []),
-        ...(links.length ? [{ label: "Links", value: <FactLinks links={links} />, wide: true }] : []),
       ]
     : [];
+  const railFacts: Fact[] = long ? facts.filter((f) => f.label === "Stack" || f.label === "Links") : facts;
 
   const cover = w.cover && (
     // The project's own clip leads the page, rising into place like the home
@@ -153,11 +154,17 @@ export default async function WorkPage({
             dek={w.outcome}
             byline={<Byline fields={bylineFields} />}
           >
-            {!long && <FactsRail facts={facts} variant="inline" />}
+            {railFacts.length > 0 && <FactsRail facts={railFacts} variant="inline" />}
           </TitleBlock>
         }
         bar={long ? <MobileChapterBar sections={toc} /> : undefined}
-        rail={long ? <RailIndex sections={toc} figures={figs} /> : <FactsRail facts={facts} variant="rail" />}
+        rail={
+          long ? (
+            <RailIndex sections={toc} figures={figs} facts={railFacts} />
+          ) : (
+            <FactsRail facts={facts} variant="rail" />
+          )
+        }
         end={<Colophon next={next && { title: next.title, href: next.permalink }} />}
       >
         <ArticleEnhancer>

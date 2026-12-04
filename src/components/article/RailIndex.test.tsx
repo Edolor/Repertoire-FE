@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { RailIndex } from "./RailIndex";
+import { FIGURES_SHOWN, RailIndex } from "./RailIndex";
 import { stage } from "./spy-test-utils";
 
 const sections = [
@@ -69,6 +69,39 @@ describe("RailIndex", () => {
     rerender(<RailIndex sections={sections} figures={figures} />);
     expect(screen.getByText("Figures")).toBeInTheDocument();
     expect(row("Cost per run")).toHaveAttribute("href", "#fig-1");
+  });
+
+  it("folds figures past the first few behind a toggle", () => {
+    const many = Array.from({ length: FIGURES_SHOWN + 2 }, (_, k) => ({
+      id: `fig-${k + 1}`,
+      label: `Fig ${k + 1}`,
+      title: `Figure number ${k + 1}`,
+    }));
+    render(<RailIndex sections={sections} figures={many} />);
+    const figs = () => document.querySelectorAll("#rail-figures li").length;
+    expect(figs()).toBe(FIGURES_SHOWN);
+    const more = screen.getByRole("button", { name: `All figures (${many.length})` });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    expect(more).toHaveAttribute("aria-controls", "rail-figures");
+    fireEvent.click(more);
+    expect(figs()).toBe(many.length);
+    expect(screen.getByRole("button", { name: "Fewer figures" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("has no toggle when every figure fits", () => {
+    render(<RailIndex sections={sections} figures={figures} />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("drops backticks from figure titles", () => {
+    render(<RailIndex sections={sections} figures={[...figures, { id: "fig-2", label: "Fig 2", title: "Run `npm i`" }]} />);
+    expect(row("Run npm i")).toHaveAttribute("href", "#fig-2");
+  });
+
+  it("lists the facts it is given", () => {
+    render(<RailIndex sections={sections} facts={[{ label: "Stack", value: "Python, Vue" }]} />);
+    expect(screen.getByText("Stack").tagName).toBe("DT");
+    expect(screen.getByText("Python, Vue").tagName).toBe("DD");
   });
 
   it("jumps to a section on click without a native hash jump", () => {

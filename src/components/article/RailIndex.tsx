@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { FigureRef, Section } from "@/lib/article-outline";
 import { cn } from "@/lib/cn";
 import { useScrollSpy } from "./useScrollSpy";
@@ -12,24 +12,32 @@ const jump = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
   scrollToId(id);
 };
 
+/** Figures listed before the rest fold behind "All figures". */
+export const FIGURES_SHOWN = 6;
+
 /**
  * The left rail of a long piece: a numbered index of its H2s with the one
- * being read marked, then its numbered figures, then the date. Sticky beside
- * the body; scrolls on its own if it outgrows the window.
+ * being read marked, then any facts (a case study's stack and links), then
+ * its numbered figures, then the date. Sticky beside the body; scrolls on
+ * its own if it outgrows the window.
  */
 export function RailIndex({
   sections,
   figures = [],
+  facts = [],
   dateLabel,
   date,
 }: {
   sections: Section[];
   figures?: FigureRef[];
+  facts?: { label: string; value: ReactNode }[];
   dateLabel?: string;
   date?: string;
 }) {
   const active = useScrollSpy(sections.map((s) => s.id));
   const nav = useRef<HTMLElement>(null);
+  const [allFigures, setAllFigures] = useState(false);
+  const shownFigures = allFigures ? figures : figures.slice(0, FIGURES_SHOWN);
 
   // A rail taller than the window follows the reader: keep the active row
   // in view inside it.
@@ -61,19 +69,40 @@ export function RailIndex({
           </li>
         ))}
       </ol>
+      {facts.length > 0 && (
+        <dl className="rail-facts">
+          {facts.map((f) => (
+            <div key={f.label} className="fact">
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {figures.length >= 2 && (
         <>
           <p className="rail-head rail-head-figures">Figures</p>
-          <ol className="rail-list rail-figures">
-            {figures.map((f) => (
+          <ol id="rail-figures" className="rail-list rail-figures">
+            {shownFigures.map((f) => (
               <li key={f.id}>
                 <a href={`#${f.id}`} onClick={jump(f.id)} className="rail-row rail-fig">
                   <span className="rail-num">{f.label}</span>
-                  <span className="rail-title">{f.title}</span>
+                  <span className="rail-title">{f.title.replace(/`/g, "")}</span>
                 </a>
               </li>
             ))}
           </ol>
+          {figures.length > FIGURES_SHOWN && (
+            <button
+              type="button"
+              className="rail-more"
+              aria-expanded={allFigures}
+              aria-controls="rail-figures"
+              onClick={() => setAllFigures((v) => !v)}
+            >
+              {allFigures ? "Fewer figures" : `All figures (${figures.length})`}
+            </button>
+          )}
         </>
       )}
       {date && (

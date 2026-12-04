@@ -86,7 +86,7 @@ export default async function PostPage({
 
   const toc = sections(p.body);
   const long = toc.length >= 3;
-  const figs = figureList(p.body);
+  const figs = figureList(p.body, Infinity);
   const i = publishedPosts.findIndex((x) => x.slug === p.slug);
   const next = publishedPosts.length > 1 ? publishedPosts[(i + 1) % publishedPosts.length] : undefined;
   const year = new Date(p.date).getUTCFullYear();
