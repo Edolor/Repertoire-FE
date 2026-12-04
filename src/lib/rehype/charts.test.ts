@@ -202,6 +202,24 @@ describe("rehypeCharts", () => {
     expect([...labels].map((t) => t.textContent)).toEqual(["Google ADK", "LangGraph"]);
   });
 
+  it("fails the build on a chart its scale cannot draw", () => {
+    const chart = (cells: string[], directive = "") => {
+      const body = cells.map((c, i) => `<tr><td>R${i}</td><td>${c}</td></tr>`).join("");
+      const html = `<table><thead><tr><th>F</th><th>N</th></tr></thead><tbody>${body}</tbody></table>
+        <p>{chart=bar col=2 ${directive} title="T"}</p>`;
+      return () => run(html, rehypeCharts);
+    };
+    expect(chart(["0", "0"])).toThrow(/"T" has nothing to scale/);
+    expect(chart(["0 of 0", "0 of 0"])).toThrow(/"T" has nothing to scale/);
+    expect(chart(["60", "120"], "max=100")).toThrow(/"T" shows 120, which runs past max=100/);
+    expect(chart(["-3", "5"])).toThrow(/"T" has a negative value \(-3\)/);
+    expect(chart(["\u22123", "5"])).toThrow(/negative value/);
+    expect(chart(["4 of 5", "40 of 50"])).toThrow(/mixes counts out of 5, 50/);
+    expect(chart(["60 of 55", "40 of 55"])).toThrow(/shows 60 of 55, which runs past its total of 55/);
+    // A hyphen inside a word or a span is not a minus sign.
+    expect(chart(["GPT-4", "5"])).not.toThrow();
+  });
+
   it("names a missing row, column or highlight", () => {
     expect(() => run(`${COST_TABLE}<p>{chart=bar col=2 rows=3 unit="$" title="x"}</p>`, rehypeCharts)).toThrow(
       /row 3, but the table has 2/,

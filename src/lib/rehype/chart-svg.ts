@@ -49,6 +49,7 @@ export function describe(spec: ChartSpec): string {
 }
 
 export function renderChart(spec: ChartSpec, variant: Variant): Element {
+  if (!(spec.domainMax > 0)) throw new Error(`Chart "${spec.title}" has no scale: domainMax is ${spec.domainMax}.`);
   const W = WIDTHS[variant];
   const narrow = variant === "narrow";
   const labelW = narrow ? 0 : variant === "wide" ? 200 : 168;

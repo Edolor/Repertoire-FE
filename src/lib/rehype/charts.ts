@@ -48,14 +48,33 @@ export function buildSpec(table: Element, d: Directive, id: string): ChartSpec {
     throw new Error(`Chart "${d.title}" highlights "${d.highlight}", which is not a row label.`);
   }
   const cells = rows.flatMap((r) => r.series.map((s) => s.cell));
-  const outOf = Math.max(0, ...cells.map((c) => c.outOf ?? 0));
+  const negative = cells.find((c) => Math.min(c.value, c.min ?? c.value) < 0);
+  if (negative) {
+    throw new Error(`Chart "${d.title}" has a negative value (${negative.display}); charts start at zero.`);
+  }
+  const totals = Array.from(new Set(cells.flatMap((c) => (c.outOf === undefined ? [] : [c.outOf]))));
+  if (totals.length > 1) {
+    throw new Error(
+      `Chart "${d.title}" mixes counts out of ${totals.join(", ")}; every "x of y" in one chart needs the same y.`,
+    );
+  }
+  const outOf = totals[0] ?? 0;
   const top = Math.max(...cells.map((c) => c.max ?? c.value));
+  const domainMax = d.max ?? (outOf || top);
+  if (!(domainMax > 0)) {
+    throw new Error(`Chart "${d.title}" has nothing to scale: its largest value or total is 0.`);
+  }
+  const over = cells.find((c) => (c.max ?? c.value) > domainMax);
+  if (over) {
+    const limit = d.max !== undefined ? `max=${d.max}` : `its total of ${domainMax}`;
+    throw new Error(`Chart "${d.title}" shows ${over.display}, which runs past ${limit}.`);
+  }
   return {
     id,
     kind: d.chart,
     title: d.title,
     rows,
-    domainMax: d.max ?? (outOf || top),
+    domainMax,
     seriesNames: d.cols.length > 1 ? d.cols.map((c) => header[c - 1] ?? `Column ${c}`) : [],
   };
 }

@@ -37,9 +37,11 @@ export type Cell = {
   display: string;
 };
 
-const NUM = /(\$)?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(%)?/g;
+// A minus counts as a sign only where it does not join two words or numbers
+// ("-3", "−0.2", not the "-" in "GPT-4" or "2024-25").
+const NUM = /((?<![\w.])[-\u2212])?(\$)?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(%)?/g;
 
-const toNumber = (s: string) => Number(s.replace(/[$,%]/g, ""));
+const toNumber = (s: string) => Number(s.replace(/[$,%]/g, "").replace("\u2212", "-"));
 
 type Found = { literal: string; value: number; pct: boolean; index: number; end: number };
 
@@ -50,7 +52,7 @@ function numbers(s: string): Found[] {
     out.push({
       literal,
       value: toNumber(literal),
-      pct: Boolean(m[4]),
+      pct: Boolean(m[5]),
       index: m.index ?? 0,
       end: (m.index ?? 0) + literal.length,
     });
