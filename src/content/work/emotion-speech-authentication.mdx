@@ -13,6 +13,11 @@ year: 2022
 role: "Data scientist"
 stack: ["Python", "Keras", "scikit-learn", "pandas", "NumPy"]
 featured: false
+cover:
+  src: /media/work/emotion-speech-authentication/duress-gate.webp
+  fit: contain
+  alt: "A flow chart: the spoken passphrase goes to an emotion classifier. If the speaker sounds afraid, access is refused. If not, the spoken keyword is checked against the saved passphrase: a match grants access, no match refuses it."
+  caption: "How the two-step check decides."
 ---
 
 The idea was a duress check. Someone forced to log in under threat may sound afraid, so the system should notice before it checks the password. I trained a Keras neural network to classify emotion from speech on more than 7,000 audio clips, each labelled with an emotion.
