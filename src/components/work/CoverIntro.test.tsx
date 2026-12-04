@@ -250,6 +250,28 @@ describe("CoverIntro", () => {
     expect(card(container)).not.toHaveAttribute("style");
   });
 
+  it("keeps the hidden clip and its Full screen button out of reach until it opens", () => {
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    const media = container.querySelector<HTMLElement>(".cover-intro-media")!;
+    expect(media).toHaveAttribute("inert");
+    expect(media).toHaveAttribute("aria-hidden", "true");
+    tick(HOLD_MS);
+    tick(REVEAL_MS);
+    expect(media).not.toHaveAttribute("inert");
+    expect(media).not.toHaveAttribute("aria-hidden");
+    fireEvent.click(screen.getByRole("button", { name: "Replay intro" }));
+    expect(media).toHaveAttribute("inert");
+    expect(media).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("leaves the clip reachable under reduced motion", () => {
+    stubReducedMotion(true);
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    const media = container.querySelector<HTMLElement>(".cover-intro-media")!;
+    expect(media).not.toHaveAttribute("inert");
+    expect(media).not.toHaveAttribute("aria-hidden");
+  });
+
   it("does not clip the clip under reduced motion", () => {
     stubReducedMotion(true);
     const { container } = render(<CoverIntro item={clip} intro={intro} />);

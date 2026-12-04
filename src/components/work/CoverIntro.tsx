@@ -64,6 +64,7 @@ export function CoverIntro({
   frameClassName?: string;
 }) {
   const frame = useRef<HTMLDivElement>(null);
+  const media = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("card");
   const [inView, setInView] = useState(false);
   // Read after mount so the server and first client render match. Layout for
@@ -101,6 +102,18 @@ export function CoverIntro({
   }, [phase, inView, reduced]);
 
   const shown = phase === "card" || phase === "closing";
+  const hidden = shown && !reduced;
+
+  // While the card covers it, the clip's controls and Full screen button must
+  // not take focus or taps. Set here rather than in the markup, so with no
+  // JavaScript the clip stays reachable. (React 18 has no inert prop.)
+  useEffect(() => {
+    const el = media.current;
+    if (!el) return;
+    el.toggleAttribute("inert", hidden);
+    if (hidden) el.setAttribute("aria-hidden", "true");
+    else el.removeAttribute("aria-hidden");
+  }, [hidden]);
   const longest = Math.max(...intro.stats.map((s) => s.value.length));
   // Four stats in one row leave the card mostly empty above them, so four
   // are set as two rows of two, which fills the frame at a larger size.
@@ -145,6 +158,7 @@ export function CoverIntro({
         {/* The clip sits over the card and is uncovered from the bottom up.
             Only its clip changes, so nothing slides or half-covers the card. */}
         <div
+          ref={media}
           data-reveal={shown ? "hidden" : "shown"}
           className="cover-intro-media z-10"
           style={
