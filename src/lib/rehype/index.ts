@@ -3,6 +3,9 @@
  * between: charts and tables must read the plain table before anything else
  * touches it, and code figures wrap <pre> after highlighting has tokenised it.
  * Headings go last so ids never collide with figure and note ids.
+ *
+ * The plugins act on top-level blocks only. A heading, table, image, list or
+ * callout nested in a quote, list item or HTML wrapper is left as it is.
  */
 export { rehypeTakeaways } from "./takeaways";
 export { rehypeCallouts } from "./callouts";
