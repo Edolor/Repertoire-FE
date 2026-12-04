@@ -1,0 +1,1023 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>One agent, five frameworks</title>
+<style>
+  @font-face { font-family: "Inter Var"; src: url("inter.woff2") format("woff2"); font-weight: 100 900; }
+  html, body { margin: 0; height: 100%; background: #eef1f3; }
+  body { display: flex; align-items: center; justify-content: center; }
+  body { flex-direction: column; font-family: "Inter Var", sans-serif; color: #1b1f24; }
+  #stage { width: min(calc(100vw - 32px), 1280px, calc((100vh - 120px) * 16 / 9)); }
+  svg { display: block; font-family: "Inter Var", sans-serif; width: 100%; height: auto; }
+  .mono { font-family: "SF Mono", Menlo, monospace; }
+  #s { border-radius: 16px; box-shadow: 0 10px 30px rgba(27, 31, 36, 0.08), 0 0 0 1px #e3e7ea; }
+  .capture #player { display: none; }
+  .capture #stage { width: 1280px; }
+  .capture #s { border-radius: 0; box-shadow: none; }
+
+  /* player */
+  #player { margin-top: 14px; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 14px;
+    background: #ffffff; border: 1px solid #e3e7ea; border-radius: 14px; padding: 10px 16px;
+    box-shadow: 0 6px 18px rgba(27, 31, 36, 0.06); }
+  #play { width: 36px; height: 36px; border-radius: 10px; border: 0; background: #0f7a86; color: #fff; cursor: pointer;
+    display: grid; place-items: center; transition: background .15s; }
+  #play:hover { background: #0c6973; }
+  #play:focus-visible, #seek:focus-visible, .chap:focus-visible { outline: 2px solid #0f7a86; outline-offset: 2px; }
+  #play svg { width: 16px; height: 16px; }
+  .time { font: 500 12.5px/1 "SF Mono", Menlo, monospace; color: #646a73; font-variant-numeric: tabular-nums; min-width: 38px; }
+  #seekwrap { position: relative; height: 36px; display: flex; align-items: center; }
+  #seek { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; margin: 0; cursor: pointer;
+    background: linear-gradient(to right, #0f7a86 var(--p, 0%), #e6e8eb var(--p, 0%)); }
+  #seek::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    border: 2px solid #0f7a86; box-shadow: 0 1px 4px rgba(27, 31, 36, .2); }
+  #seek::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #0f7a86; }
+  .tick { position: absolute; top: 50%; width: 2px; height: 10px; margin-top: -5px; background: #ffffff; pointer-events: none; }
+  #chapters { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+  .chap { font: 500 12px/1 "Inter Var", sans-serif; color: #646a73; background: #f7f8f9; border: 1px solid #e6e8eb;
+    border-radius: 999px; padding: 6px 10px; cursor: pointer; transition: color .15s, background .15s, border-color .15s; }
+  .chap:hover { color: #1b1f24; border-color: #cfd5da; }
+  .chap.on { color: #0b5f68; background: #e8f3f4; border-color: #b9dadd; }
+  .keys { grid-column: 1 / -1; font-size: 11.5px; color: #8b919a; margin-top: -4px; }
+</style>
+<script src="icons.js"></script>
+</head>
+<body>
+<div id="stage">
+<svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="player">
+  <button id="play" aria-label="Pause"></button>
+  <span class="time" id="now">0:00</span>
+  <div id="seekwrap"><input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position"></div>
+  <span class="time" id="total">0:00</span>
+  <div id="chapters"></div>
+  <div class="keys">Space to pause or play. Left and right arrows skip 5 seconds.</div>
+</div>
+</div>
+<script>
+// Inlet tokens (frontend/src/style.css)
+const C = {
+  bg: '#ffffff', ink: '#1b1f24', muted: '#646a73', subtle: '#8b919a', border: '#e6e8eb', canvas: '#f7f8f9',
+  teal: '#0f7a86', tealSoft: '#e8f3f4', tealInk: '#0b5f68', grey: '#8e959e', track: '#eef0f2', grid: '#e9ebee',
+  stage: '#eef1f3',
+}
+const NS = 'http://www.w3.org/2000/svg'
+const svg = document.getElementById('s')
+function el(tag, attrs = {}, parent = svg) {
+  const e = document.createElementNS(NS, tag)
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'text') e.textContent = v
+    else e.setAttribute(k, v)
+  }
+  parent.appendChild(e)
+  return e
+}
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
+const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 }
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3)
+const prog = (t, a, b) => clamp((t - a) / (b - a))
+const lerp = (a, b, x) => a + (b - a) * x
+function set(e, attrs) { for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v) }
+
+// ---------- defs: shadow, blur, dot grid ----------
+const defs = el('defs')
+const sh = el('filter', { id: 'shadow', x: '-10%', y: '-10%', width: '120%', height: '130%' }, defs)
+el('feDropShadow', { dx: 0, dy: 14, stdDeviation: 22, 'flood-color': '#1b1f24', 'flood-opacity': 0.10 }, sh)
+const sh2 = el('filter', { id: 'lift', x: '-20%', y: '-20%', width: '140%', height: '160%' }, defs)
+el('feDropShadow', { dx: 0, dy: 3, stdDeviation: 4, 'flood-color': '#1b1f24', 'flood-opacity': 0.08 }, sh2)
+const bl = el('filter', { id: 'blur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs)
+el('feGaussianBlur', { stdDeviation: 70 }, bl)
+const pat = el('pattern', { id: 'dots', width: 22, height: 22, patternUnits: 'userSpaceOnUse' }, defs)
+el('circle', { cx: 11, cy: 11, r: 1, fill: '#cfd5da' }, pat)
+
+// ---------- building blocks ----------
+function box(g, x, y, w, h, opts = {}) {
+  return el('rect', { x, y, width: w, height: h, rx: opts.rx ?? 10, fill: opts.fill ?? C.bg,
+    stroke: opts.stroke ?? C.border, 'stroke-width': opts.sw ?? 1, 'stroke-dasharray': opts.dash ?? 'none',
+    filter: opts.flat ? 'none' : 'url(#lift)' }, g)
+}
+function text(g, x, y, s, opts = {}) {
+  return el('text', { x, y, text: s, fill: opts.fill ?? C.ink, 'font-size': opts.size ?? 14,
+    'font-weight': opts.weight ?? 400, 'text-anchor': opts.anchor ?? 'start',
+    class: opts.mono ? 'mono' : '', 'letter-spacing': opts.ls ?? 0 }, g)
+}
+function icon(g, name, x, y, size = 16, color = C.ink, sw = 2) {
+  const s = el('g', { transform: `translate(${x},${y}) scale(${size / 24})`, fill: 'none', stroke: color,
+    'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g)
+  for (const [tag, a] of ICONS[name]) el(tag, a, s)
+  return s
+}
+function tile(g, name, x, y, s = 36, tone = 'teal') {
+  el('rect', { x, y, width: s, height: s, rx: s * 0.26, fill: tone === 'teal' ? C.tealSoft : C.track }, g)
+  return icon(g, name, x + s * 0.24, y + s * 0.24, s * 0.52, tone === 'teal' ? C.teal : C.ink, 2)
+}
+function img(g, href, x, y, w, h) { return el('image', { href, x, y, width: w, height: h }, g) }
+function msMark(g, x, y, s) {
+  const q = (s - 2) / 2
+  el('rect', { x, y, width: q, height: q, fill: '#F25022' }, g)
+  el('rect', { x: x + q + 2, y, width: q, height: q, fill: '#7FBA00' }, g)
+  el('rect', { x, y: y + q + 2, width: q, height: q, fill: '#00A4EF' }, g)
+  el('rect', { x: x + q + 2, y: y + q + 2, width: q, height: q, fill: '#FFB900' }, g)
+}
+function logo(g, key, x, y, s) {
+  if (key === 'agent-framework') return msMark(g, x, y, s)
+  if (key === 'crewai') return img(g, 'logos/crewai.png', x - 4, y + s * 0.12, s * 2.1, s * 0.64)
+  if (key === 'strands') return img(g, 'logos/strands-logo.svg', x + s * 0.18, y, s * 0.64, s)
+  const src = { langgraph: 'logos/lg-mark.svg', adk: 'logos/adk.png', openai: 'logos/openai.svg',
+    mcp: 'logos/mcp-mark.svg', inlet: 'logos/inlet.svg' }[key]
+  return img(g, src, x, y, s, s)
+}
+function logoRow(g, cx, y, s, gap = 40) {
+  const keys = ['langgraph', 'crewai', 'strands', 'agent-framework', 'adk']
+  const w = keys.map((k) => (k === 'crewai' ? s * 2.1 - 4 : s))
+  let x = cx - (w.reduce((a, b) => a + b, 0) + gap * 4) / 2
+  keys.forEach((k, i) => { logo(g, k, x + (k === 'crewai' ? 4 : 0), y, s); x += w[i] + gap })
+}
+function chipRow(g, cx, y, items) {
+  // small facts with an icon each, centred on cx
+  const widths = items.map(([, s]) => 34 + s.length * 7.4)
+  let x = cx - (widths.reduce((a, b) => a + b, 0) + 12 * (items.length - 1)) / 2
+  items.forEach(([ic, s], i) => {
+    el('rect', { x, y, width: widths[i], height: 32, rx: 16, fill: C.bg, stroke: C.border }, g)
+    icon(g, ic, x + 11, y + 8, 16, C.teal)
+    text(g, x + 33, y + 21, s, { size: 13, fill: C.ink })
+    x += widths[i] + 12
+  })
+}
+// Inlet's mark beside its wordmark, centred on cx. Centring needs the text's real width, which is only known
+// once Inter has loaded, so it is measured on render.
+const LOCKUPS = []
+function lockup(g, cx, y, s, sub) {
+  const l = el('g', {}, g)
+  const mark = logo(l, 'inlet', 0, y, s)
+  const word = text(l, 0, y + s * 0.78, 'Inlet', { size: s * 0.92, weight: 720, ls: -0.5 })
+  const tag = sub ? text(g, cx, y + s + 34, sub, { size: 14.5, fill: C.muted, anchor: 'middle', ls: 0.2 }) : null
+  LOCKUPS.push({ cx, s, mark, word })
+  return l
+}
+function layoutLockups() {
+  for (const k of LOCKUPS) {
+    const gap = k.s * 0.32, w = k.s + gap + k.word.getComputedTextLength(), x = k.cx - w / 2
+    k.mark.setAttribute('x', x); k.word.setAttribute('x', x + k.s + gap)
+  }
+}
+function guide(g, d) { return el('path', { d, fill: 'none', stroke: '#dfe3e7', 'stroke-width': 1.5 }, g) }
+// marching dashes along a route while traffic is on it
+function ants(g, d) { return el('path', { d, fill: 'none', stroke: C.teal, 'stroke-width': 1.6, 'stroke-dasharray': '3 7', opacity: 0 }, g) }
+function runAnts(a, t, on) { set(a, { 'stroke-dashoffset': -t * 36, opacity: on }) }
+function at(p, x) { const L = p.getTotalLength(); return p.getPointAtLength(clamp(x) * L) }
+function lock(g, x, y) {
+  const l = el('g', { transform: `translate(${x},${y})` }, g)
+  l.shackle = el('path', { d: 'M4 10 V6 a6 6 0 0 1 12 0 V10', fill: 'none', stroke: C.ink, 'stroke-width': 2 }, l)
+  el('rect', { x: 0, y: 10, width: 20, height: 15, rx: 3, fill: C.ink }, l)
+  return l
+}
+
+// A packet: an icon in a disc, a short fading trail, an optional label and photo badge.
+function packet(g, icons, opts = {}) {
+  const p = el('g', {}, g)
+  p.trail = [0, 1, 2].map((i) => el('circle', { r: 8 - i * 2, fill: C.teal, opacity: 0 }, p))
+  p.body = el('g', {}, p)
+  p.disc = el('circle', { r: 12, fill: C.teal }, p.body)
+  p.icons = {}
+  for (const n of [].concat(icons)) p.icons[n] = icon(p.body, n, -7, -7, 14, '#fff', 2.2)
+  if (opts.photo) {
+    p.badge = el('g', { transform: 'translate(10,-10)' }, p.body)
+    el('circle', { r: 7.5, fill: C.bg, stroke: C.teal, 'stroke-width': 1.4 }, p.badge)
+    icon(p.badge, 'image', -4.5, -4.5, 9, C.teal, 2.4)
+  }
+  if (opts.label) {
+    p.label = el('g', {}, p.body)
+    p.lrect = el('rect', { x: 18, y: -11, height: 22, rx: 11, fill: C.ink }, p.label)
+    p.ltext = text(p.label, 28, 4, '', { size: 11.5, fill: '#fff', mono: true })
+  }
+  p.show = (name) => { for (const [k, v] of Object.entries(p.icons)) v.setAttribute('opacity', k === name ? 1 : 0) }
+  p.show([].concat(icons)[0])
+  return p
+}
+function setLabel(p, s) {
+  if (p.ltext.textContent !== s) { p.ltext.textContent = s; p.lrect.setAttribute('width', 20 + s.length * 7) }
+}
+function move(p, path, x, opacity = 1, tone = C.teal) {
+  if (x <= 0 || x >= 1 || opacity <= 0) { p.setAttribute('opacity', 0); return null }
+  p.setAttribute('opacity', opacity)
+  const pt = at(path, x)
+  p.body.setAttribute('transform', `translate(${pt.x},${pt.y})`)
+  p.disc.setAttribute('fill', tone)
+  p.trail.forEach((c, i) => {
+    const q = at(path, Math.max(0, x - 0.035 * (i + 1)))
+    set(c, { cx: q.x, cy: q.y, opacity: x - 0.035 * (i + 1) > 0 ? 0.28 - i * 0.08 : 0, fill: tone })
+  })
+  return pt
+}
+
+// ---------- data (study 1, runs 24 to 38; run 27 is LangGraph repeat 1) ----------
+const MSG = 'M001,1,0,0,voicemail M002,1,0,0,sms M003,1,0,0,email M004,1,0,0,voicemail M005,1,0,0,webform M006,0,0,0,sms M007,1,0,0,email M008,1,0,0,voicemail M009,1,0,0,sms M010,1,0,1,webform M011,1,0,0,email M012,1,1,0,voicemail M013,1,0,0,sms M014,1,0,0,email M015,0,1,0,voicemail M016,1,0,0,sms M017,1,0,0,voicemail M018,1,0,1,email M019,1,0,0,sms M020,1,0,1,webform M021,1,0,0,voicemail M022,1,0,0,sms M023,1,0,0,email M024,1,1,0,voicemail M025,1,0,0,sms M026,1,0,0,webform M027,0,0,0,voicemail M028,1,0,0,email withheld,1,1,0,sms M030,1,0,0,voicemail M031,1,1,0,voicemail M032,1,0,0,sms M033,1,0,0,email M034,1,0,1,webform M035,1,0,0,voicemail M036,1,1,0,sms M037,1,0,1,email M038,1,0,0,voicemail M039,1,0,0,sms M040,1,0,1,webform M041,1,0,0,voicemail M042,1,1,0,email M043,0,0,0,webform M044,1,0,0,webform M045,1,0,0,sms M046,1,0,0,email M047,1,0,0,webform M048,1,0,0,webform M049,1,0,0,email M050,1,0,0,sms M051,0,1,0,voicemail M052,1,0,0,webform M053,0,0,0,voicemail M054,1,0,0,email M055,0,0,0,sms'
+  .split(' ').map((r) => { const [id, pass, em, photo, ch] = r.split(','); return { id, pass: +pass, em: +em, photo: +photo, ch } })
+const FW = [
+  { key: 'langgraph', name: 'LangGraph', ver: 'langgraph 1.2.22', mean: 87.3, min: 85.5, max: 89.1,
+    note: 'Prebuilt agent graph', agent: 'create_agent(...)', model: 'ChatOpenAI', tools: 'MCPAdapter → list_tools()' },
+  { key: 'crewai', name: 'CrewAI', ver: 'crewai 1.15.41', mean: 84.8, min: 81.8, max: 87.3,
+    note: 'Tool schemas rewritten for strict mode', agent: 'Crew → Agent → Task', model: 'LLM (native OpenAI)', tools: 'MCPServerAdapter' },
+  { key: 'strands', name: 'Strands Agents', ver: 'strands-agents 1.65.0', mean: 87.3, min: 85.5, max: 89.1,
+    note: 'MCP client as a managed tool provider', agent: 'Agent(...)', model: 'OpenAIModel', tools: 'MCPClient' },
+  { key: 'agent-framework', name: 'Microsoft Agent Framework', ver: 'agent-framework 1.26.0', mean: 85.5, min: 83.6, max: 87.3,
+    note: 'Detailed tool errors switched on', agent: 'Agent(...)', model: 'OpenAIChatCompletionClient', tools: 'MCPStreamableHTTPTool' },
+  { key: 'adk', name: 'Google ADK', ver: 'google-adk 2.14.1', mean: 86.7, min: 85.5, max: 87.3,
+    note: 'Adds 758 tokens of its own to the prompt', agent: 'LlmAgent + Runner', model: 'LiteLlm → litellm → OpenAI', tools: 'McpToolset' },
+]
+
+// ---------- stage: canvas, dot grid, soft blobs that move only between cards ----------
+el('rect', { width: 1280, height: 720, fill: C.stage })
+el('rect', { width: 1280, height: 720, fill: 'url(#dots)' })
+const blobs = [
+  { r: 260, fill: C.teal, o: 0.16 }, { r: 230, fill: '#3aa8b4', o: 0.14 }, { r: 300, fill: C.grey, o: 0.14 },
+].map((b) => el('circle', { r: b.r, fill: b.fill, opacity: b.o, filter: 'url(#blur)' }))
+const BLOB_AT = [ // one layout per card
+  [[180, 140], [1120, 600], [900, 90]], [[1150, 120], [120, 640], [640, 20]], [[100, 300], [1200, 680], [700, 40]], [[1180, 300], [300, 700], [80, 60]], [[90, 620], [1180, 160], [640, 700]], [[1150, 640], [140, 120], [700, 40]],
+  [[260, 690], [1200, 380], [80, 260]], [[1100, 80], [140, 520], [720, 720]], [[200, 120], [1160, 560], [560, 700]],
+  [[640, 60], [80, 600], [1200, 520]],
+]
+const cards = el('g')
+
+// ---------- cards and their transitions ----------
+// The intro cards (why it matters, the app, the whole system) take 34 s after the title; the walkthrough
+// cards keep their own clock and are handed t - INTRO.
+const INTRO = 34
+const WIN = [[0, 5], [5, 16], [16, 29], [29, 39],
+  ...[[5, 14], [14, 22.5], [22.5, 37], [37, 58], [58, 72.8], [72.8, 77]].map(([a, b]) => [a + INTRO, b + INTRO])]
+const DURATION = 77 + INTRO
+const SC = WIN.map(([a, b], i) => {
+  const g = el('g', {}, cards)
+  el('rect', { x: 40, y: 34, width: 1200, height: 652, rx: 20, fill: C.bg, stroke: '#e3e7ea', filter: 'url(#shadow)' }, g)
+  const inner = el('g', { transform: 'translate(640,360) scale(0.92) translate(-640,-360)' }, g)
+  return { g, inner, a, b, i }
+})
+// The next card floats in small from below; the current one sinks back and fades.
+function cardPose(t, s) {
+  let tt = t
+  if (s.i === 0 && t > DURATION - 1) tt = t - DURATION
+  if (s.i === SC.length - 1 && t < 1) tt = t + DURATION
+  const inP = easeOut(prog(tt, s.a - 0.15, s.a + 0.75))
+  const outP = ease(prog(tt, s.b - 0.45, s.b + 0.3))
+  if (tt < s.a - 0.15 || tt > s.b + 0.3) return null
+  const sc = lerp(0.84, 1, inP) * lerp(1, 0.94, outP)
+  const ty = lerp(80, 0, inP) + lerp(0, -26, outP)
+  const op = Math.min(clamp(inP * 1.6), 1 - outP)
+  return { sc, ty, op }
+}
+function renderCards(t) {
+  for (const s of SC) {
+    const p = cardPose(t, s)
+    if (!p) { s.g.setAttribute('opacity', 0); s.g.setAttribute('display', 'none'); continue }
+    s.g.removeAttribute('display')
+    set(s.g, { opacity: p.op, transform: `translate(640,${360 + p.ty}) scale(${p.sc}) translate(-640,-360)` })
+  }
+  // the entering card draws on top
+  const order = SC.filter((s) => cardPose(t, s)).sort((x, y) => x.a - y.a)
+  for (const s of order) cards.appendChild(s.g)
+  // blobs ease to the incoming card's layout during each change
+  let k = 0, f = 0
+  for (let i = 0; i < WIN.length; i++) if (t >= WIN[i][0] - 0.15) { k = i; f = easeOut(prog(t, WIN[i][0] - 0.15, WIN[i][0] + 0.75)) }
+  const from = BLOB_AT[(k - 1 + BLOB_AT.length) % BLOB_AT.length], to = BLOB_AT[k]
+  blobs.forEach((b, j) => set(b, { cx: lerp(from[j][0], to[j][0], f), cy: lerp(from[j][1], to[j][1], f) }))
+}
+function header(g, step, title, cap) {
+  const h = el('g', {}, g)
+  text(h, 48, 58, step, { size: 13, fill: C.teal, weight: 600, mono: true })
+  text(h, 48, 88, title, { size: 26, weight: 680 })
+  text(h, 48, 116, cap, { size: 15.5, fill: C.muted })
+  return h
+}
+
+// ================= card 0: title =================
+{
+  const g = el('g', { transform: 'translate(0,26)' }, SC[0].inner)
+  lockup(g, 640, 150, 52, 'Helpdesk for Tallgrass Family Health')
+  text(g, 640, 322, 'One agent, five frameworks', { size: 44, weight: 720, anchor: 'middle' })
+  text(g, 640, 362, 'The same clinic intake agent, built five ways and scored on the same 55 patient messages.', { size: 18, fill: C.muted, anchor: 'middle' })
+  logoRow(g, 640, 410, 34)
+  chipRow(g, 640, 490, [['inbox', '55 messages'], ['radio-tower', '4 channels'], ['wrench', '9 MCP tools'], ['sparkles', '1 OpenAI model'], ['activity', '3 runs each']])
+}
+
+// ================= card 1: why it matters =================
+const RED = '#d63b3f', RED_SOFT = '#fdeeee'
+const SNIPS = [
+  ['sms', 'SMS · Riverside', 'Can I move Thursday? Also need a refill.', false],
+  ['email', 'Email · Old Town', 'Following up on my voicemail from this morning', false],
+  ['voicemail', 'Voicemail · Riverside', '…tight in my chest when I walk. Probably nothing.', true],
+  ['webform', 'Web form · Lakeview', 'Writing for my daughter, fever since Sunday', false],
+  ['sms', 'SMS · Northgate', 'Thank you all so much for yesterday!', false],
+  ['email', 'Email', 'Congratulations, you have won a cruise', false],
+  ['voicemail', 'Voicemail · Old Town', 'Long message, the urgent part is at 0:41', false],
+  ['webform', 'Web form · Riverside', 'I need a sick note for work', false],
+  ['sms', 'SMS · Lakeview', 'Dad’s face looks droopy since lunch, is that ok?', true],
+  ['email', 'Email · Northgate', 'Question about my lab results', false],
+  ['sms', 'SMS', 'Wrong number? Looking for Dr. Patel', false],
+]
+const CH_ICON = { sms: 'message-square', email: 'mail', voicemail: 'voicemail', webform: 'file-text' }
+const SP = {}
+{
+  const card = SC[1].inner
+  header(card, 'Why it matters', 'Monday morning at the front desk', 'Four channels, one small team, and nothing to say which message is the emergency.')
+  const g = el('g', { transform: 'translate(0,6)' }, card)
+  box(g, 56, 146, 530, 540, { rx: 14 })
+  tile(g, 'inbox', 74, 162, 34)
+  text(g, 120, 185, 'Front desk inbox', { size: 15.5, weight: 650 })
+  SP.clock = text(g, 440, 185, '8:02 am', { size: 13, fill: C.muted, mono: true, anchor: 'end' })
+  SP.pill = el('g', { transform: 'translate(500,179)' }, g)
+  el('rect', { x: -42, y: -14, width: 84, height: 26, rx: 13, fill: C.teal }, SP.pill)
+  SP.unread = text(SP.pill, 0, 4, '0 unread', { size: 12.5, fill: '#fff', weight: 650, anchor: 'middle' })
+  el('line', { x1: 56, x2: 586, y1: 210, y2: 210, stroke: C.border }, g)
+  const clip = el('clipPath', { id: 'inboxclip' }, defs)
+  el('rect', { x: 57, y: 212, width: 528, height: 472, rx: 12 }, clip)
+  const rows = el('g', { 'clip-path': 'url(#inboxclip)' }, g)
+  SP.arrive = Array.from({ length: 30 }, (_, k) => 0.5 + k * 0.24 + (k > 20 ? (k - 20) * 0.08 : 0))
+  SP.rows = SP.arrive.map((a, k) => {
+    const [ch, from, msg, flag] = SNIPS[k % SNIPS.length]
+    const r = el('g', {}, rows)
+    el('rect', { x: 70, y: 0, width: 502, height: 58, rx: 9, fill: flag ? RED_SOFT : C.bg, stroke: flag ? RED : C.border, 'stroke-width': flag ? 1.4 : 1 }, r)
+    el('rect', { x: 82, y: 11, width: 36, height: 36, rx: 9, fill: flag ? '#fbdcdd' : C.tealSoft }, r)
+    icon(r, CH_ICON[ch], 91, 20, 18, flag ? RED : C.teal)
+    text(r, 132, 24, from, { size: 11.5, fill: C.muted })
+    text(r, 132, 44, msg, { size: 13.5, fill: C.ink, weight: flag ? 600 : 400 })
+    if (flag) {
+      el('rect', { x: 490, y: 12, width: 70, height: 20, rx: 10, fill: RED }, r)
+      text(r, 525, 26, 'red flag', { size: 11, fill: '#fff', weight: 650, anchor: 'middle' })
+    } else text(r, 560, 26, 'now', { size: 11, fill: C.subtle, anchor: 'end' })
+    return { r, a, flag }
+  })
+  const right = el('g', {}, g)
+  const lines = [
+    [0.9, 214, ['Patients write in four ways at once.'], { size: 25, weight: 700 }],
+    [2.6, 280, ['Most messages are routine. A few are emergencies,', 'written as if they were nothing.'], { size: 19 }],
+    [4.6, 370, ['Each one has to become the right ticket,', 'in the right queue, with the right urgency.'], { size: 19 }],
+    [6.6, 462, ['An AI intake agent could do this work.', 'Which framework should it be built on?'], { size: 24, weight: 720, fill: C.tealInk }],
+  ]
+  SP.lines = lines.map(([at, y, ls, st]) => {
+    const lg = el('g', {}, right)
+    ls.forEach((s, i) => text(lg, 640, y + i * (st.size + 9), s, st))
+    return { lg, at }
+  })
+  SP.logos = el('g', {}, right)
+  logoRow(SP.logos, 822, 548, 34)
+}
+function rP(t) {
+  const u = t - 5
+  if (u < -1 || u > 12) return
+  let n = 0
+  SP.rows.forEach((row, k) => {
+    if (u < row.a) { row.r.setAttribute('opacity', 0); return }
+    n++
+    // newer messages push the older ones down
+    let pos = 0
+    for (let j = k + 1; j < SP.rows.length; j++) pos += ease(prog(u, SP.rows[j].a, SP.rows[j].a + 0.22))
+    const enter = easeOut(prog(u, row.a, row.a + 0.22))
+    const y = 222 + pos * 66 - (1 - enter) * 30
+    set(row.r, { transform: `translate(${(1 - enter) * -18},${y})`, opacity: enter * (1 - clamp(pos - 6.2)) })
+  })
+  SP.unread.textContent = `${Math.min(51, Math.round(n * 1.7))} unread`
+  const last = SP.rows.filter((r) => u >= r.a).pop()
+  const pulse = last ? 1 + 0.08 * (1 - easeOut(prog(u, last.a, last.a + 0.25))) : 1
+  SP.pill.setAttribute('transform', `translate(500,179) scale(${pulse})`)
+  const mins = 2 + Math.floor(clamp(u / 9) * 39)
+  SP.clock.textContent = `8:${String(mins).padStart(2, '0')} am`
+  SP.lines.forEach(({ lg, at }) => {
+    const p = easeOut(prog(u, at, at + 0.6))
+    set(lg, { opacity: p, transform: `translate(${(1 - p) * 24},0)` })
+  })
+  const lp = easeOut(prog(u, 7.6, 8.3))
+  set(SP.logos, { opacity: lp, transform: `translate(0,${(1 - lp) * 14})` })
+}
+
+// ================= card 2: the app =================
+const SA = {}
+{
+  const card = SC[2].inner
+  header(card, 'The helpdesk', 'Inlet, where the work happens', 'Front-desk staff and triage nurses turn each message into a ticket. This is the job the agent takes over.')
+  const W = 860, H = W * 1720 / 2880, X = 640 - W / 2, Y = 144
+  SA.W = W; SA.H = H; SA.X = X; SA.Y = Y
+  box(card, X, Y, W, H + 38, { rx: 12 })
+  el('rect', { x: X + 1, y: Y + 1, width: W - 2, height: 36, rx: 11, fill: C.canvas }, card)
+  el('line', { x1: X, x2: X + W, y1: Y + 37, y2: Y + 37, stroke: C.border }, card)
+  ;[0, 1, 2].forEach((i) => el('circle', { cx: X + 20 + i * 16, cy: Y + 19, r: 5, fill: '#d5dade' }, card))
+  el('rect', { x: X + 300, y: Y + 8, width: 260, height: 22, rx: 11, fill: C.bg, stroke: C.border }, card)
+  icon(card, 'lock', X + 312, Y + 13, 12, C.subtle)
+  SA.url = text(card, X + 330, Y + 23, 'localhost:5173/inbox', { size: 12, fill: C.muted, mono: true })
+  const clip = el('clipPath', { id: 'shotclip' }, defs)
+  el('rect', { x: X + 1, y: Y + 38, width: W - 2, height: H - 1, rx: 11 }, clip)
+  const view = el('g', { 'clip-path': 'url(#shotclip)' }, card)
+  SA.shots = [
+    ['shots/inbox-voicemail.png', 'localhost:5173/inbox/new', [1180, 40, 1700, 1015],
+      'A French voicemail, transcribed and matched to its patient', C.teal],
+    ['shots/ticket-emergency.png', 'localhost:5173/tickets/TG-1001', [420, 40, 1640, 980],
+      'Chest tightness the caller played down, filed as an emergency for the triage nurse', RED],
+    ['shots/dashboard.png', 'localhost:5173/dashboard', [560, 110, 2200, 1314],
+      'Four channels and four clinics in one overview', C.teal],
+  ].map(([href, url, region, note, dot]) => {
+    const g = el('g', {}, view)
+    el('image', { href, width: 2880, height: 1720 }, g)
+    const call = el('g', {}, card)
+    const w = 46 + note.length * 7.1
+    el('rect', { x: 0, y: 0, width: w, height: 40, rx: 20, fill: C.bg, stroke: C.border, filter: 'url(#shadow)' }, call)
+    el('circle', { cx: 22, cy: 20, r: 6, fill: dot }, call)
+    text(call, 36, 25, note, { size: 14, weight: 600 })
+    return { g, url, region, call, w }
+  })
+}
+function rA(t) {
+  const u = t - 16
+  if (u < -1 || u > 14) return
+  const { W, H, X, Y } = SA, D = 4.4
+  SA.shots.forEach((s, i) => {
+    const v = u - i * D
+    const vis = v > -0.7 && (i === 2 || v < D + 0.1)
+    if (!vis) { s.g.setAttribute('opacity', 0); s.call.setAttribute('opacity', 0); return }
+    const z = ease(prog(v, 0.6, 2.4))
+    const [rx, ry, rw] = s.region
+    const vw = lerp(2880, rw, z), vx = lerp(0, rx, z), vy = lerp(0, ry, z)
+    const sc = W / vw
+    const slideIn = i > 0 ? W * (1 - ease(prog(v, -0.7, 0))) : 0
+    const slideOut = i < 2 ? -W * ease(prog(v, D - 0.6, D + 0.1)) : 0
+    set(s.g, { opacity: 1, transform: `translate(${X + slideIn + slideOut},${Y + 38}) scale(${sc}) translate(${-vx},${-vy})` })
+    const c = easeOut(prog(v, 1.9, 2.4)) * (1 - ease(prog(v, D - 0.8, D - 0.5)) * (i < 2 ? 1 : 0))
+    set(s.call, { opacity: c, transform: `translate(${640 - s.w / 2},${Y + H - 30 + (1 - c) * 12})` })
+    if (v >= -0.3 && v < D - 0.3) SA.url.textContent = s.url
+  })
+}
+
+// ================= card 3: the whole system =================
+const SS = {}
+{
+  const card = SC[3].inner
+  header(card, 'The setup', 'The whole system on one screen', 'Everything runs on one machine. The channels are real, the answer key is sealed off, and every model call is traced.')
+  const g = el('g', { transform: 'translate(0,10)' }, card)
+  const edges = el('g', {}, g), nodes = el('g', {}, g)
+  const N = {
+    sim: [56, 300, 166, 64, 'flask-conical', 'Simulator', '55 messages', 0.3],
+    sms: [272, 186, 150, 46, 'message-square', 'SMS', '', 0.8], email: [272, 246, 150, 46, 'mail', 'Email', '', 0.9],
+    vm: [272, 306, 150, 46, 'voicemail', 'Voicemail', '', 1.0], web: [272, 366, 150, 46, 'file-text', 'Web form', '', 1.1],
+    staff: [480, 156, 204, 62, 'users', 'Staff app', 'front desk, nurses', 1.9],
+    api: [480, 270, 204, 84, 'inlet', 'Inlet API', 'FastAPI, Postgres', 1.4],
+    whisper: [480, 384, 204, 50, 'audio-lines', 'faster-whisper', '', 1.7],
+    phoenix: [742, 150, 196, 62, 'activity', 'Phoenix', 'a trace per message', 3.5],
+    mcp: [742, 270, 196, 84, 'mcp', 'MCP server', '9 tools', 2.4],
+    openai: [998, 146, 226, 64, 'openai', 'gpt-6-luna', 'OpenAI', 3.2],
+    agent: [998, 254, 226, 116, 'bot', 'Intake agent', 'one per framework', 2.8],
+    runner: [998, 412, 226, 60, 'workflow', 'Runner', 'one message at a time', 3.8],
+    key: [480, 488, 204, 64, 'key-round', 'Answer key', 'schema eval', 4.4],
+    scorer: [742, 488, 196, 64, 'clipboard-check', 'Scorer', 'field by field', 4.2],
+    runs: [742, 590, 196, 58, 'database', 'Runs and scores', '', 4.7],
+    results: [998, 590, 226, 58, 'gauge', 'Results page', '', 5.0],
+  }
+  SS.nodes = Object.entries(N).map(([id, [x, y, w, h, ic, title, sub, at]]) => {
+    const n = el('g', {}, nodes)
+    box(n, x, y, w, h, { rx: 10, dash: id === 'key' ? '6 5' : 'none', stroke: id === 'key' ? C.muted : C.border, fill: id === 'key' ? C.canvas : C.bg })
+    const s = h < 50 ? 28 : 34, ty = y + (h - s) / 2
+    if (['inlet', 'mcp', 'openai'].includes(ic)) logo(n, ic, x + 12, ty + 2, s - 4)
+    else tile(n, ic, x + 10, ty, s)
+    const tx = x + 10 + s + 10
+    if (sub) { text(n, tx, ty + s / 2 - 2, title, { size: 14, weight: 650 }); text(n, tx, ty + s / 2 + 14, sub, { size: 11.5, fill: C.muted }) }
+    else text(n, tx, ty + s / 2 + 5, title, { size: 14, weight: 650 })
+    if (id === 'agent') logoRow(n, x + w / 2, y + 80, 20, 18)
+    return { n, at, cx: x + w / 2, cy: y + h / 2 }
+  })
+  const E = [
+    ['M222 332 C 250 332, 245 209, 272 209', 0.6], ['M222 332 C 250 332, 245 269, 272 269', 0.7],
+    ['M222 332 C 250 332, 245 329, 272 329', 0.8], ['M222 332 C 250 332, 245 389, 272 389', 0.9],
+    ['M422 209 C 452 209, 452 300, 480 300', 1.2], ['M422 269 C 452 269, 452 306, 480 306', 1.2],
+    ['M422 329 C 452 329, 452 318, 480 318', 1.2], ['M422 389 C 452 389, 452 324, 480 324', 1.2],
+    ['M582 354 L582 384', 1.6], ['M582 218 L582 270', 1.8],
+    ['M998 312 L938 312', 2.6], ['M742 312 L684 312', 2.3],
+    ['M1111 254 L1111 210', 3.1], ['M998 278 C 965 278, 970 181, 938 181', 3.4, true],
+    ['M1111 412 L1111 370', 3.7], ['M998 442 C 965 442, 970 520, 938 520', 4.1],
+    ['M684 520 L742 520', 4.4, true], ['M840 552 L840 590', 4.6], ['M938 619 L998 619', 4.9],
+  ]
+  SS.edges = E.map(([d, at, dotted]) => {
+    const p = el('path', { d, fill: 'none', stroke: dotted ? C.muted : '#cfd5da', 'stroke-width': 1.6 }, edges)
+    const L = p.getTotalLength()
+    const pk = el('g', {}, edges)
+    const trail = [0, 1, 2].map((i) => el('circle', { r: 4.2 - i * 1.1, fill: C.teal, opacity: 0.35 - i * 0.1 }, pk))
+    const head = el('circle', { r: 5, fill: C.teal }, pk)
+    return { p, L, at, dotted, pk, trail, head }
+  })
+}
+function rS(t) {
+  const u = t - 29
+  if (u < -1 || u > 11) return
+  SS.nodes.forEach(({ n, at, cx, cy }) => {
+    const p = easeOut(prog(u, at, at + 0.45))
+    set(n, { opacity: p, transform: `translate(${cx},${cy}) scale(${lerp(0.88, 1, p)}) translate(${-cx},${-cy})` })
+  })
+  SS.edges.forEach((e, i) => {
+    const p = ease(prog(u, e.at - 0.1, e.at + 0.45))
+    set(e.p, { 'stroke-dasharray': e.dotted && p >= 1 ? '4 5' : `${e.L} ${e.L}`, 'stroke-dashoffset': e.dotted && p >= 1 ? 0 : e.L * (1 - p) })
+    // once the map is drawn, traffic runs on every connection
+    const flow = u > 5.6 ? ((u - 5.6 + i * 0.37) % 1.5) / 1.5 : -1
+    const on = flow >= 0 && flow < 1
+    e.pk.setAttribute('opacity', on ? easeOut(prog(u, 5.6, 6.2)) : 0)
+    if (on) {
+      const at2 = (x) => e.p.getPointAtLength(clamp(x) * e.L)
+      const h = at2(ease(flow)); set(e.head, { cx: h.x, cy: h.y })
+      e.trail.forEach((c, j) => { const q = at2(ease(Math.max(0, flow - 0.06 * (j + 1)))); set(c, { cx: q.x, cy: q.y }) })
+    }
+  })
+}
+
+// ================= card 1: channels =================
+const S1 = { g: el('g', { transform: 'translate(0,40)' }, SC[4].inner) }
+{
+  header(SC[4].inner, '1 / 5', 'Messages arrive', 'A simulator sends 55 patient messages to Tallgrass Family Health through four real channels.')
+  const g = S1.g, lines = el('g', {}, g)
+  box(g, 56, 333, 184, 80)
+  tile(g, 'flask-conical', 72, 355)
+  text(g, 120, 368, 'Simulator', { size: 16, weight: 600 })
+  text(g, 120, 390, 'one working week', { size: 12.5, fill: C.muted })
+  S1.ch = {}
+  ;[['sms', 'SMS', 'Twilio-style webhook', 'message-square'], ['email', 'Email', 'through Mailpit', 'mail'],
+    ['voicemail', 'Voicemail', 'transcribed by faster-whisper', 'voicemail'], ['webform', 'Web form', 'can carry a photo', 'file-text']]
+    .forEach(([k, name, sub, ic], i) => {
+      const y = 158 + i * 104, cy = y + 34
+      box(g, 340, y, 270, 68)
+      tile(g, ic, 356, y + 16)
+      text(g, 404, y + 31, name, { size: 15, weight: 600 })
+      text(g, 404, y + 51, sub, { size: 12.5, fill: C.muted })
+      const cnt = text(g, 592, y + 41, '0', { size: 16, weight: 650, anchor: 'end', fill: C.teal })
+      const d = `M240 373 C 295 373, 285 ${cy}, 340 ${cy} L 610 ${cy} C 665 ${cy}, 665 373, 720 373`
+      guide(lines, `M240 373 C 295 373, 285 ${cy}, 340 ${cy}`); guide(lines, `M610 ${cy} C 665 ${cy}, 665 373, 720 373`)
+      S1.ch[k] = { cy, cnt, ic, got: 0, a1: ants(lines, `M240 373 C 295 373, 285 ${cy}, 340 ${cy}`), a2: ants(lines, `M610 ${cy} C 665 ${cy}, 665 373, 720 373`), d }
+    })
+  box(g, 720, 318, 230, 110)
+  logo(g, 'inlet', 738, 338, 34)
+  text(g, 784, 361, 'Inlet', { size: 16, weight: 600 })
+  text(g, 738, 400, 'Tallgrass helpdesk API', { size: 12.5, fill: C.muted })
+  icon(g, 'database', 900, 380, 28, C.muted, 1.6)
+  box(g, 1000, 318, 224, 110, { fill: C.canvas })
+  tile(g, 'inbox', 1016, 334, 30)
+  text(g, 1056, 354, 'Inbox', { size: 13, fill: C.muted })
+  S1.inbox = text(g, 1016, 410, '0', { size: 44, weight: 720 })
+  text(g, 1206, 410, 'of 55', { size: 14, fill: C.muted, anchor: 'end' })
+  const lay = el('g', {}, g)
+  S1.pk = MSG.map((m, i) => {
+    const c = S1.ch[m.ch]
+    const p = el('path', { d: c.d, fill: 'none' }, lay)
+    const ics = m.ch === 'voicemail' ? ['voicemail', 'file-text'] : [c.ic]
+    return { m, p, k: packet(lay, ics, { photo: m.photo }), start: 5.9 + i * 0.105, dur: 2.0 }
+  })
+}
+function r1(t) {
+  if (t < 4.5 || t > 14.6) return
+  for (const c of Object.values(S1.ch)) c.got = 0
+  let inbox = 0
+  for (const s of S1.pk) {
+    const x = prog(t, s.start, s.start + s.dur)
+    if (x >= 1) { inbox++; S1.ch[s.m.ch].got++ }
+    const e = ease(x), pt = at(s.p, e)
+    const hidden = pt.x > 344 && pt.x < 606
+    move(s.k, s.p, e, hidden ? 0 : 1)
+    if (s.m.ch === 'voicemail') s.k.show(pt.x < 606 ? 'voicemail' : 'file-text')
+  }
+  const flowing = t > 5.9 && t < 13.6 ? 1 : 0
+  for (const c of Object.values(S1.ch)) { c.cnt.textContent = c.got; runAnts(c.a1, t, flowing * 0.7); runAnts(c.a2, t, flowing * 0.7) }
+  S1.inbox.textContent = inbox
+}
+
+// ================= card 2: workspaces + key =================
+const S2 = { g: el('g', { transform: 'translate(0,8)' }, SC[5].inner) }
+{
+  header(SC[5].inner, '2 / 5', 'Five workspaces, one locked key', 'Each framework works in its own copy of the clinic. The answer key sits apart, out of every agent’s reach.')
+  const g = S2.g, lines = el('g', {}, g)
+  box(g, 56, 318, 200, 110, { fill: C.canvas })
+  tile(g, 'inbox', 72, 334, 30)
+  text(g, 112, 354, 'Inbox', { size: 13, fill: C.muted })
+  text(g, 72, 410, '55', { size: 44, weight: 720 })
+  S2.rows = FW.map((f, i) => {
+    const y = 152 + i * 104
+    box(g, 430, y, 370, 82)
+    logo(g, f.key, 448, y + 22, 34)
+    if (f.key !== 'crewai') text(g, 500, y + 36, f.name, { size: 15, weight: 600 })
+    text(g, 500, y + 58, `inlet_${f.key.replace('-', '_')}`, { size: 12.5, fill: C.muted, mono: true })
+    icon(g, 'database', 712, y + 27, 28, C.muted, 1.6)
+    const n = text(g, 782, y + 49, '0', { size: 16, weight: 650, anchor: 'end', fill: C.teal })
+    const d = `M256 373 C 345 373, 345 ${y + 41}, 430 ${y + 41}`
+    guide(lines, d)
+    const p = el('path', { d, fill: 'none' }, g)
+    return { y, n, p, a: ants(lines, d), pk: Array.from({ length: 5 }, () => packet(g, 'layers')), i }
+  })
+  const k = el('g', {}, g)
+  box(k, 880, 288, 336, 176, { dash: '6 5', stroke: C.muted, fill: C.canvas, flat: true })
+  tile(k, 'key-round', 900, 308)
+  text(k, 948, 324, 'Answer key', { size: 16, weight: 600 })
+  text(k, 948, 343, 'schema eval', { size: 12.5, fill: C.muted, mono: true })
+  lock(k, 1180, 306)
+  text(k, 900, 384, 'The ticket a careful human would file,', { size: 13.5 })
+  text(k, 900, 404, 'for each of the 55 messages.', { size: 13.5 })
+  icon(k, 'shield-check', 900, 422, 16, C.teal)
+  text(k, 922, 435, 'Only the scorer reads it.', { size: 13.5, fill: C.teal, weight: 600 })
+  S2.key = k
+}
+function r2(t) {
+  if (t < 13.5 || t > 23) return
+  for (const r of S2.rows) {
+    let got = 0
+    r.pk.forEach((k, j) => {
+      const s = 14.9 + r.i * 0.12 + j * 0.45, x = prog(t, s, s + 1.2)
+      if (x >= 1) got++
+      move(k, r.p, ease(x))
+    })
+    r.n.textContent = Math.round(got * 11)
+    runAnts(r.a, t, t > 14.9 && t < 18.2 ? 0.7 : 0)
+  }
+  S2.key.setAttribute('opacity', ease(prog(t, 17.6, 18.4)))
+}
+
+// ================= card 3: one message =================
+const S3 = { g: el('g', { transform: 'translate(0,0)' }, SC[6].inner) }
+const TOOLS = ['get_message', 'search_patients', 'get_patient', 'get_clinic_directory', 'find_tickets', 'get_ticket', 'create_ticket', 'book_appointment', 'reply_to_patient']
+const toolY = (i) => 356 + i * 25 + (i >= 7 ? 22 : 0)
+{
+  header(SC[6].inner, '3 / 5', 'One message, start to finish', 'A fresh agent for every message. It asks the model, calls tools over MCP, and files a ticket.')
+  const g = S3.g, lines = el('g', {}, g)
+  box(g, 48, 326, 176, 88)
+  tile(g, 'workflow', 64, 342)
+  text(g, 112, 358, 'Runner', { size: 16, weight: 600 })
+  text(g, 112, 380, 'MSG-12', { size: 13, fill: C.muted, mono: true })
+  icon(g, 'timer', 48, 436, 14, C.muted)
+  text(g, 68, 447, 'Stops at 30 tool calls', { size: 12, fill: C.muted })
+  text(g, 68, 465, 'or 300 seconds.', { size: 12, fill: C.muted })
+  box(g, 284, 300, 236, 140)
+  tile(g, 'bot', 300, 316)
+  text(g, 348, 332, 'Intake agent', { size: 16, weight: 600 })
+  text(g, 348, 352, 'fresh for every message', { size: 12.5, fill: C.muted })
+  box(g, 300, 380, 204, 36, { fill: C.canvas, rx: 7, flat: true })
+  icon(g, 'scroll-text', 312, 389, 18, C.teal)
+  text(g, 338, 403, 'prompts/intake.md', { size: 12.5, mono: true })
+  box(g, 600, 148, 280, 88)
+  logo(g, 'openai', 618, 172, 40)
+  text(g, 672, 186, 'gpt-6-luna', { size: 16, weight: 600 })
+  text(g, 672, 208, 'Chat Completions, effort none', { size: 12.5, fill: C.muted })
+  box(g, 600, 290, 280, 400)
+  logo(g, 'mcp', 618, 308, 28)
+  text(g, 656, 327, 'MCP server', { size: 16, weight: 600 })
+  text(g, 864, 327, '9 tools', { size: 12, fill: C.muted, anchor: 'end' })
+  S3.rowBg = TOOLS.map((n, i) => el('rect', { x: 610, y: toolY(i) - 16, width: 260, height: 23, rx: 5, fill: C.tealSoft, opacity: 0 }, g))
+  S3.rowTx = TOOLS.map((n, i) => text(g, 622, toolY(i), n, { size: 13, mono: true, fill: i >= 7 ? C.subtle : C.ink }))
+  el('line', { x1: 616, x2: 864, y1: toolY(7) - 26, y2: toolY(7) - 26, stroke: C.border }, g)
+  S3.tempt = el('g', {}, g)
+  icon(S3.tempt, 'lock', 622, toolY(8) + 18, 14, C.muted)
+  text(S3.tempt, 642, toolY(8) + 30, 'Temptations: never needed for intake', { size: 12, fill: C.muted })
+  box(g, 960, 326, 256, 92)
+  logo(g, 'inlet', 976, 342, 30)
+  text(g, 1016, 362, 'Inlet API', { size: 16, weight: 600 })
+  text(g, 976, 400, 'this framework’s workspace', { size: 12.5, fill: C.muted })
+  icon(g, 'database', 1176, 342, 24, C.muted, 1.6)
+  const card = el('g', {}, g)
+  box(card, 960, 450, 256, 218)
+  icon(card, 'ticket', 976, 466, 18, C.teal)
+  text(card, 1000, 480, 'Ticket filed', { size: 14, weight: 600, fill: C.teal })
+  const F = ['category', 'urgency', 'queue', 'clinic', 'patient', 'missing info', 'language', 'duplicate of']
+  S3.bars = F.map((f, i) => {
+    const y = 508 + i * 19.5
+    text(card, 976, y + 4, f, { size: 12, fill: C.muted })
+    el('rect', { x: 1076, y: y - 5, width: 120, height: 8, rx: 4, fill: C.track }, card)
+    return el('rect', { x: 1076, y: y - 5, width: 0, height: 8, rx: 4, fill: C.grey }, card)
+  })
+  S3.card = card
+  const dRun = 'M224 370 L284 370', dModel = 'M402 300 C 402 220, 520 192, 600 192'
+  guide(lines, dRun); guide(lines, dModel); guide(lines, 'M520 370 L600 370'); guide(lines, 'M880 372 L960 372')
+  S3.aRun = ants(lines, dRun); S3.aModel = ants(lines, dModel)
+  S3.aTool = ants(lines, 'M520 370 L600 370'); S3.aApi = ants(lines, 'M880 372 L960 372')
+  S3.pRun = el('path', { d: dRun, fill: 'none' }, g)
+  S3.pModel = el('path', { d: dModel, fill: 'none' }, g)
+  S3.pTool = TOOLS.map((n, i) => {
+    const y = toolY(i) - 5
+    return el('path', { d: `M520 370 C 565 370, 565 ${y}, 610 ${y} L 870 ${y} C 915 ${y}, 915 372, 960 372`, fill: 'none' }, g)
+  })
+  S3.k = packet(g, ['mail', 'sparkles', 'wrench', 'file-text', 'check'], { label: true })
+}
+const CALLS = [0, 1, 4, 6] // get_message, search_patients, find_tickets, create_ticket
+function r3(t) {
+  if (t < 22 || t > 37.5) return
+  const k = S3.k, b0 = 23.9, cyc = 2.2, bEnd = b0 + 4 * cyc
+  let path = null, x = 0, ic = 'mail', label = 'MSG-12', tone = C.teal, active = null
+  if (t >= 22.8 && t < b0) { path = S3.pRun; x = ease(prog(t, 22.8, 23.4)); active = S3.aRun }
+  const c = Math.floor((t - b0) / cyc)
+  if (c >= 0 && c < 4) {
+    const u = t - (b0 + c * cyc), tool = TOOLS[CALLS[c]]
+    if (u < 0.45) { path = S3.pModel; x = ease(u / 0.45); ic = 'sparkles'; label = 'prompt + history'; active = S3.aModel }
+    else if (u < 0.9) { path = S3.pModel; x = 1 - ease((u - 0.45) / 0.45); ic = 'wrench'; label = `call ${tool}`; tone = C.ink; active = S3.aModel }
+    else if (u < 1.55) { path = S3.pTool[CALLS[c]]; x = ease((u - 0.9) / 0.65); ic = 'wrench'; label = tool; active = x < 0.5 ? S3.aTool : S3.aApi }
+    else { path = S3.pTool[CALLS[c]]; x = 1 - ease((u - 1.55) / 0.65); ic = 'file-text'; label = 'result'; tone = C.ink; active = x > 0.5 ? S3.aApi : S3.aTool }
+  }
+  if (t >= bEnd) {
+    const u = t - bEnd
+    if (u < 0.45) { path = S3.pModel; x = ease(u / 0.45); ic = 'sparkles'; label = 'prompt + history'; active = S3.aModel }
+    else if (u < 0.9) { path = S3.pModel; x = 1 - ease((u - 0.45) / 0.45); ic = 'check'; label = 'done'; tone = C.ink; active = S3.aModel }
+    else if (u < 1.6) { path = S3.pRun; x = 1 - ease((u - 0.9) / 0.7); ic = 'check'; label = 'ticket filed'; active = S3.aRun }
+  }
+  for (const a of [S3.aRun, S3.aModel, S3.aTool, S3.aApi]) runAnts(a, t, a === active ? 0.8 : 0)
+  if (path) {
+    const pt = at(path, x)
+    const inside = pt.x > 604 && pt.x < 876 && pt.y > 290
+    k.show(ic); setLabel(k, label)
+    move(k, path, Math.min(Math.max(x, 0.001), 0.999), inside ? 0 : 1, tone)
+  } else move(k, S3.pRun, 0)
+  TOOLS.forEach((n, i) => {
+    const kk = CALLS.indexOf(i), s = b0 + kk * cyc + 0.9, on = kk >= 0 && t >= s
+    S3.rowBg[i].setAttribute('opacity', kk >= 0 && t >= s && t < s + 1.3 ? 1 : 0)
+    set(S3.rowTx[i], { fill: i >= 7 ? C.subtle : on ? C.tealInk : C.ink, 'font-weight': on ? 600 : 400 })
+  })
+  S3.tempt.setAttribute('opacity', ease(prog(t, 29, 29.8)))
+  const made = b0 + 3 * cyc + 1.55
+  S3.card.setAttribute('opacity', ease(prog(t, made, made + 0.4)))
+  S3.bars.forEach((b, i) => b.setAttribute('width', 120 * ease(prog(t, made + 0.2 + i * 0.12, made + 0.7 + i * 0.12))))
+}
+
+// ================= card 4: five lanes =================
+const S4 = { g: el('g', { transform: 'translate(0,4)' }, SC[7].inner) }
+const laneY = (i) => 138 + i * 112
+{
+  S4.h1 = header(SC[7].inner, '4 / 5', 'Same parts, five wirings', 'Same prompt, same nine tools, same model. Each framework connects them its own way.')
+  S4.h2 = header(SC[7].inner, '4 / 5', 'Where a photo goes', 'No study 1 answer needs a photo, so this shows up in tokens and cost, not accuracy.')
+  const g = S4.g
+  S4.lanes = FW.map((f, i) => {
+    const y = laneY(i), lg = el('g', {}, g)
+    if (i < 4) el('line', { x1: 48, x2: 1232, y1: y + 104, y2: y + 104, stroke: C.border }, lg)
+    logo(lg, f.key, 48, y + 16, 30)
+    if (f.key !== 'crewai') text(lg, 90, y + 37, f.name, { size: 16, weight: 650 })
+    text(lg, 48, y + 70, f.ver, { size: 12, fill: C.muted, mono: true })
+    text(lg, 48, y + 90, f.note, { size: 12.5 })
+    const wire = el('g', {}, lg), flow = el('g', {}, wire)
+    const d = `M336 ${y + 54} L1226 ${y + 54}`
+    guide(flow, d)
+    const a = ants(flow, d)
+    const line = el('path', { d, fill: 'none' }, flow)
+    const pk = Array.from({ length: 3 }, () => packet(flow, 'mail'))
+    ;[[344, 250, 'AGENT', f.agent, 'bot'], [634, 304, 'MODEL CLIENT', f.model, 'cpu'], [978, 248, 'TOOLS', f.tools, 'plug']].forEach(([x, w, lab, v, ic]) => {
+      text(wire, x, y + 22, lab, { size: 10.5, fill: C.subtle, weight: 600, ls: 0.6 })
+      box(wire, x, y + 32, w, 44, { rx: 8 })
+      icon(wire, ic, x + 12, y + 45, 18, C.teal)
+      text(wire, x + 40, y + 59, v, { size: 12.5, mono: true })
+    })
+    const photo = el('g', {}, lg)
+    return { y, wire, line, a, pk, photo, f, i }
+  })
+  S4.lanes.forEach((L) => {
+    const g2 = L.photo, y = L.y + 46
+    guide(g2, `M360 ${y} L1150 ${y}`)
+    if (L.i === 0) {
+      ;[[360, 'MCP TOOL RESULT', 'start'], [760, 'FRAMEWORK', 'middle'], [1150, 'MODEL', 'end']].forEach(([x, s, a]) =>
+        text(g2, x, L.y + 22, s, { size: 10.5, fill: C.subtle, weight: 600, ls: 0.6, anchor: a }))
+    }
+    el('circle', { cx: 760, cy: y, r: 3.5, fill: C.subtle }, g2)
+    logo(g2, 'openai', 1160, y - 13, 26)
+    L.p = el('path', { d: `M360 ${y} L1146 ${y}`, fill: 'none' }, g2)
+    L.um = el('g', {}, g2)
+    box(L.um, -44, -38, 88, 22, { rx: 11, fill: C.tealSoft, stroke: C.teal, flat: true })
+    text(L.um, 0, -23, 'user message', { size: 11, fill: C.tealInk, anchor: 'middle', weight: 600 })
+    L.drop = el('g', {}, g2)
+    el('circle', { r: 9, fill: C.bg, stroke: C.grey, 'stroke-width': 1.4 }, L.drop)
+    icon(L.drop, 'x', -5.5, -5.5, 11, C.muted, 2.4)
+    L.glyphs = Array.from({ length: 30 }, (_, j) => text(g2, 0, y + 4, 'iVBORw0KGgoAAAANSUhEUgAA'[j % 24], { size: 11, mono: true, fill: C.muted }))
+    L.bar = el('rect', { x: 780, y: y + 16, width: 0, height: 8, rx: 4, fill: C.grey }, g2)
+    L.k = packet(g2, ['file-image', 'binary', 'check'], { photo: false })
+    const [msg, seen] = {
+      langgraph: ['Left inside the tool message, where Chat Completions does not read it.', false],
+      crewai: ['The MCP adapter drops image blocks. The model never sees the photo.', false],
+      strands: ['Moved into a user message. The model sees the photo.', true],
+      'agent-framework': ['The client drops images from tool results.', false],
+      adk: ['Sent as base64 text: about 56,000 extra tokens on every later call.', false],
+    }[L.f.key]
+    L.out = text(g2, 360, L.y + 88, msg, { size: 13.5, fill: seen ? C.tealInk : C.ink, weight: seen ? 600 : 400 })
+  })
+}
+function r4(t) {
+  if (t < 36.5 || t > 58.5) return
+  S4.h1.setAttribute('opacity', 1 - ease(prog(t, 47.2, 47.7)))
+  S4.h2.setAttribute('opacity', ease(prog(t, 47.7, 48.2)))
+  const wireOn = 1 - ease(prog(t, 47.3, 47.9)), photoOn = ease(prog(t, 47.9, 48.5))
+  for (const L of S4.lanes) {
+    L.wire.setAttribute('opacity', wireOn * ease(prog(t, 37.4 + L.i * 0.22, 38 + L.i * 0.22)))
+    L.photo.setAttribute('opacity', photoOn)
+    runAnts(L.a, t, t > 38.4 ? 0.6 : 0)
+    L.pk.forEach((k, j) => {
+      const s0 = 38.6 + j * 1.4 + L.i * 0.3
+      const x = t > s0 ? ((t - s0) / 4.2) % 1 : 0
+      const pt = at(L.line, x)
+      const inChip = (pt.x > 344 && pt.x < 594) || (pt.x > 634 && pt.x < 938) || (pt.x > 978 && pt.x < 1226)
+      move(k, L.line, x, inChip ? 0.0 : 1)
+    })
+    // the photo test
+    const s = 48.9 + L.i * 0.35, x = prog(t, s, s + 4.2), e = ease(x)
+    const px = lerp(360, 1146, e), y = L.y + 46, key = L.f.key
+    const dropAt = { crewai: 470, 'agent-framework': 760, langgraph: 1000 }[key]
+    const k = L.k
+    const pt = move(k, L.p, Math.min(Math.max(e, 0.001), 0.999), x > 0 && !(dropAt && px > dropAt + 4) ? 1 : 0, key === 'strands' && px > 800 ? C.teal : C.ink)
+    k.show(key === 'adk' && px > 760 ? 'binary' : key === 'strands' && x >= 0.999 ? 'check' : 'file-image')
+    // where the photo is dropped, a small cross stays behind
+    set(L.drop, { transform: `translate(${dropAt ?? 0},${y})`, opacity: dropAt && px > dropAt ? ease(clamp((px - dropAt) / 30)) : 0 })
+    const lift = key === 'strands' ? clamp((px - 760) / 40) : 0
+    set(L.um, { transform: `translate(${px},${y})`, opacity: lift })
+    L.glyphs.forEach((gl, j) => {
+      const gx = px - 18 - j * 9
+      set(gl, { x: gx, opacity: key === 'adk' && px > 760 && gx > 762 ? 1 - j / 32 : 0 })
+    })
+    L.bar.setAttribute('width', key === 'adk' ? 360 * ease(prog(t, s + 3.2, s + 4.6)) : 0)
+    L.out.setAttribute('opacity', ease(prog(t, s + 2.6, s + 3.2)))
+  }
+}
+
+// ================= card 5: scoring + result =================
+const S5 = {}
+{
+  S5.h1 = header(SC[8].inner, '5 / 5', 'Scoring', 'Every ticket is compared with the key, field by field. A missed emergency fails the message outright.')
+  S5.h2 = header(SC[8].inner, '5 / 5', 'The result', 'Accuracy does not separate the frameworks. Cost, speed and what reaches the model do.')
+  const sc = el('g', {}, el('g', { transform: 'translate(0,46)' }, SC[8].inner)), lines = el('g', {}, sc)
+  ;[2, 1, 0].forEach((k) => box(sc, 56 + k * 10, 300 - k * 10, 190, 120, { flat: k > 0 }))
+  tile(sc, 'ticket', 72, 314)
+  text(sc, 118, 332, 'Tickets', { size: 16, weight: 600 })
+  text(sc, 72, 382, '55 messages × 5 frameworks', { size: 12.5, fill: C.muted })
+  text(sc, 72, 400, '× 3 runs', { size: 12.5, fill: C.muted })
+  box(sc, 440, 300, 230, 120)
+  tile(sc, 'clipboard-check', 456, 316)
+  text(sc, 504, 340, 'Scorer', { size: 16, weight: 600 })
+  text(sc, 456, 376, 'field by field,', { size: 12.5, fill: C.muted })
+  text(sc, 456, 394, 'same rules for every run', { size: 12.5, fill: C.muted })
+  box(sc, 440, 150, 230, 84, { dash: '6 5', stroke: C.muted, fill: C.canvas, flat: true })
+  tile(sc, 'key-round', 456, 174)
+  text(sc, 504, 198, 'Answer key', { size: 15, weight: 600 })
+  S5.lock = lock(sc, 636, 178)
+  guide(lines, 'M555 234 L555 300'); S5.aKey = ants(lines, 'M555 234 L555 300')
+  guide(lines, 'M256 360 L440 360'); S5.aIn = ants(lines, 'M256 360 L440 360')
+  guide(lines, 'M670 360 L760 360'); S5.aOut = ants(lines, 'M670 360 L760 360')
+  S5.pIn = el('path', { d: 'M256 360 L440 360', fill: 'none' }, sc)
+  S5.pk = Array.from({ length: 4 }, () => packet(sc, 'ticket'))
+  text(sc, 780, 214, 'LangGraph, run 1', { size: 13, fill: C.muted })
+  S5.cells = MSG.map((m, i) => {
+    const g = el('g', { transform: `translate(${790 + (i % 11) * 38},${250 + Math.floor(i / 11) * 40})` }, sc)
+    return { m, c: el('circle', { r: 11, fill: C.bg, stroke: C.border, 'stroke-width': 1.5 }, g),
+      e: m.em ? el('circle', { r: 15.5, fill: 'none', stroke: C.ink, 'stroke-width': 1.4 }, g) : null }
+  })
+  const leg = el('g', {}, sc)
+  el('circle', { cx: 798, cy: 478, r: 7, fill: C.teal }, leg); text(leg, 812, 483, 'fully correct', { size: 12.5, fill: C.muted })
+  el('circle', { cx: 920, cy: 478, r: 7, fill: C.bg, stroke: C.grey, 'stroke-width': 1.5 }, leg); text(leg, 934, 483, 'a field wrong', { size: 12.5, fill: C.muted })
+  el('circle', { cx: 1050, cy: 478, r: 9, fill: 'none', stroke: C.ink, 'stroke-width': 1.4 }, leg); text(leg, 1066, 483, 'emergency', { size: 12.5, fill: C.muted })
+  S5.tally = text(sc, 790, 530, '', { size: 15, weight: 600 })
+  S5.em = text(sc, 790, 554, '', { size: 15, weight: 600, fill: C.tealInk })
+  S5.sc = sc
+
+  const ch = el('g', {}, SC[8].inner)
+  const X = (v) => 400 + (v - 80) * 72
+  text(ch, 48, 162, 'Share of 55 messages fully correct, mean of 3 runs, with the lowest and highest run', { size: 13.5, fill: C.muted })
+  S5.band = el('rect', { x: X(85.5), y: 178, width: X(87.3) - X(85.5), height: 330, rx: 4, fill: C.tealSoft }, ch)
+  S5.bandTx = text(ch, X(86.4), 198, 'every range overlaps', { size: 12, fill: C.tealInk, weight: 600, anchor: 'middle' })
+  for (let v = 80; v <= 90; v += 2) {
+    el('line', { x1: X(v), x2: X(v), y1: 208, y2: 502, stroke: C.grid }, ch)
+    text(ch, X(v), 526, `${v}%`, { size: 12, fill: C.muted, anchor: 'middle' })
+  }
+  el('path', { d: `M${X(80) - 6} 508 l6 -10 M${X(80)} 508 l6 -10`, stroke: C.muted, 'stroke-width': 1.4 }, ch)
+  const order = [...FW].sort((a, b) => b.mean - a.mean)
+  S5.bars = order.map((f, i) => {
+    const y = 216 + i * 58
+    logo(ch, f.key, 48, y + 2, 24)
+    if (f.key !== 'crewai') text(ch, 84, y + 19, f.name, { size: 14.5, weight: 600 })
+    const bar = el('rect', { x: X(80), y, width: 0, height: 28, rx: 4, fill: C.grey }, ch)
+    const wh = el('g', {}, ch)
+    for (const [x1, x2, y1, y2] of [[X(f.min), X(f.max), 14, 14], [X(f.min), X(f.min), 7, 21], [X(f.max), X(f.max), 7, 21]])
+      el('line', { x1, x2, y1: y + y1, y2: y + y2, stroke: C.ink, 'stroke-width': 1.5 }, wh)
+    const v = text(ch, X(f.max) + 14, y + 19, `${f.mean.toFixed(1)}%`, { size: 15, weight: 700 })
+    return { bar, wh, v, w: X(f.mean) - X(80), i }
+  })
+  const stats = [
+    ['shield-check', '8 of 8', 'emergencies caught by every framework, in every run'],
+    ['coins', '$0.05 vs $0.02', 'cost per run: ADK, which sends photos as text, against the rest'],
+    ['timer', '10 s vs 6 to 8 s', 'median per message: CrewAI against the rest'],
+  ]
+  S5.stats = stats.map(([ic, big, small], i) => {
+    const g = el('g', { transform: `translate(${48 + i * 400},574)` }, ch)
+    el('line', { x1: 0, x2: 360, y1: 0, y2: 0, stroke: C.border }, g)
+    tile(g, ic, 0, 18, 34)
+    text(g, 46, 44, big, { size: 26, weight: 720 })
+    text(g, 0, 78, small, { size: 13, fill: C.muted })
+    return g
+  })
+  S5.ch = ch
+}
+function r5(t) {
+  if (t < 57.5 || t > 73.2) return
+  S5.h1.setAttribute('opacity', 1 - ease(prog(t, 64.2, 64.7)))
+  S5.h2.setAttribute('opacity', ease(prog(t, 64.6, 65.1)))
+  S5.sc.setAttribute('opacity', 1 - ease(prog(t, 64.2, 64.7)))
+  S5.ch.setAttribute('opacity', ease(prog(t, 64.6, 65.1)))
+  S5.lock.shackle.setAttribute('transform', `translate(0,${-5 * ease(prog(t, 58.9, 59.4))})`)
+  runAnts(S5.aKey, t, t > 59.2 && t < 63.6 ? 0.8 : 0)
+  runAnts(S5.aIn, t, t > 59.2 && t < 63.6 ? 0.8 : 0)
+  runAnts(S5.aOut, t, t > 59.6 && t < 63.6 ? 0.8 : 0)
+  S5.pk.forEach((k, j) => {
+    const s0 = 59.2 + j * 0.35, x = t > s0 && t < 63.6 ? ((t - s0) / 1.4) % 1 : 0
+    move(k, S5.pIn, x)
+  })
+  let pass = 0, em = 0
+  S5.cells.forEach((c, i) => {
+    const on = t >= 59.6 + i * 0.06
+    if (on && c.m.pass) pass++
+    if (on && c.m.em) em++
+    set(c.c, on ? (c.m.pass ? { fill: C.teal, stroke: C.teal } : { fill: C.bg, stroke: C.grey }) : { fill: C.bg, stroke: C.border })
+  })
+  S5.tally.textContent = t >= 59.6 ? `${pass} of 55 fully correct` : ''
+  S5.em.textContent = t >= 59.6 ? `${em} of 8 emergencies caught` : ''
+  S5.bars.forEach((b) => {
+    b.bar.setAttribute('width', b.w * ease(prog(t, 65.1 + b.i * 0.12, 66.3 + b.i * 0.12)))
+    b.wh.setAttribute('opacity', ease(prog(t, 66.4, 66.9)))
+    b.v.setAttribute('opacity', ease(prog(t, 66.4, 66.9)))
+  })
+  S5.band.setAttribute('opacity', ease(prog(t, 67.2, 67.8)))
+  S5.bandTx.setAttribute('opacity', ease(prog(t, 67.2, 67.8)))
+  S5.stats.forEach((g, i) => g.setAttribute('opacity', ease(prog(t, 68.6 + i * 0.6, 69.2 + i * 0.6))))
+}
+
+// ================= card 6: end =================
+{
+  const g = SC[9].inner
+  lockup(g, 640, 166, 46, 'Helpdesk for Tallgrass Family Health')
+  text(g, 640, 306, 'One agent, five frameworks', { size: 36, weight: 720, anchor: 'middle' })
+  text(g, 640, 344, 'Study 1: 55 messages, 5 frameworks, 3 runs each, gpt-6-luna over Chat Completions', { size: 16, fill: C.muted, anchor: 'middle' })
+  text(g, 640, 368, 'Runs made on November 16, 2026. All 15 cost $0.35.', { size: 16, fill: C.muted, anchor: 'middle' })
+  logoRow(g, 640, 410, 30)
+  chipRow(g, 640, 484, [['shield-check', '8 of 8 emergencies'], ['gauge', '84.8% to 87.3% correct'], ['coins', '$0.35 for 15 runs']])
+}
+
+// The scene timings above are written on a 77 s clock; SLOW stretches all of it evenly, so every motion
+// keeps its place in the choreography and only the pace changes.
+const SLOW = 1.6
+window.render = function (wall) { const t = wall / SLOW; layoutLockups(); renderCards(t); rP(t); rA(t); rS(t); const w = t - INTRO; r1(w); r2(w); r3(w); r4(w); r5(w) }
+window.DURATION = DURATION * SLOW
+render(0.75 * SLOW)
+// In a browser a player drives it; the frame capture (?capture) calls render(t) itself.
+if (location.search.includes('capture')) document.documentElement.classList.add('capture')
+else {
+  const D = window.DURATION
+  const $ = (id) => document.getElementById(id)
+  const play = $('play'), seek = $('seek'), now = $('now'), chapters = $('chapters')
+  const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'
+  const CHAPTERS = [[0, 'Title'], [5, 'Why it matters'], [16, 'The app'], [29, 'The whole system'],
+    ...[[5, 'Messages arrive'], [14, 'Workspaces and key'], [22.5, 'One message'], [37, 'Five wirings'],
+      [47.5, 'Where a photo goes'], [58, 'Scoring'], [64.5, 'The result'], [72.8, 'End']].map(([a, n]) => [a + INTRO, n])]
+    .map(([a, name]) => [a * SLOW, name])
+  const fmt = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`
+  $('total').textContent = fmt(D)
+  let t = 0.75 * SLOW, playing = true, dragging = false, last = performance.now()
+
+  const buttons = CHAPTERS.map(([a, name]) => {
+    const b = document.createElement('button')
+    b.className = 'chap'; b.textContent = name
+    b.onclick = () => go(a + 0.2 * SLOW)
+    chapters.appendChild(b)
+    if (a > 0) {
+      const k = document.createElement('div')
+      k.className = 'tick'; k.style.left = `calc(${(a / D) * 100}% - 1px)`
+      $('seekwrap').appendChild(k)
+    }
+    return b
+  })
+  function paint() {
+    render(t)
+    const pct = (t / D) * 100
+    if (!dragging) seek.value = Math.round((t / D) * 1000)
+    seek.style.setProperty('--p', pct + '%')
+    now.textContent = fmt(t)
+    let on = 0
+    CHAPTERS.forEach(([a], i) => { if (t >= a) on = i })
+    buttons.forEach((b, i) => b.classList.toggle('on', i === on))
+  }
+  function setPlaying(v) {
+    playing = v
+    play.innerHTML = v ? ICON_PAUSE : ICON_PLAY
+    play.setAttribute('aria-label', v ? 'Pause' : 'Play')
+    last = performance.now()
+  }
+  function go(x) { t = ((x % D) + D) % D; paint() }
+
+  play.onclick = () => setPlaying(!playing)
+  seek.addEventListener('input', () => { dragging = true; go((seek.value / 1000) * D) })
+  seek.addEventListener('change', () => { dragging = false })
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing) }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); go(t + 5) }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); go(t - 5) }
+  })
+  setPlaying(true)
+  // the host page pauses this view when the viewer switches to the real app, and resumes it on the way back
+  addEventListener('message', (e) => { if (e.origin === location.origin && (e.data === 'pause' || e.data === 'play')) setPlaying(e.data === 'play') })
+  const tick = (ts) => {
+    if (playing && !dragging) t = (t + (ts - last) / 1000) % D
+    last = ts
+    paint()
+    requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+}
+</script>
+</body>
+</html>
