@@ -1048,7 +1048,7 @@
   /* Margin notes: inline after their paragraph by default... */
   .prose .note-ref {
     font-family: var(--font-mono);
-    font-size: 0.65em;
+    font-size: max(12px, 0.65em);
     line-height: 0;
     margin-left: 1px;
   }
@@ -1624,6 +1624,39 @@
   html.dark .article .prose figure img[src*="/fig-"],
   html.dark .article .prose figure img[src$="/bench.webp"] {
     filter: invert(0.9) hue-rotate(180deg);
+  }
+
+  /* Light theme: small labels and captions a step darker so they pass
+     contrast on paper. The dark theme keeps its values. */
+  html:not(.dark) .article-eyebrow,
+  html:not(.dark) .byline-field dt,
+  html:not(.dark) .fact dt,
+  html:not(.dark) .rail-head,
+  html:not(.dark) .rail-num,
+  html:not(.dark) .rail-date,
+  html:not(.dark) .chapter-bar-num,
+  html:not(.dark) .colophon-next-label,
+  html:not(.dark) .prose ul.takeaways > li::before,
+  html:not(.dark) .prose ol > li::marker,
+  html:not(.dark) .chart-svg .c-axis {
+    color: rgb(var(--text) / 0.68);
+    fill: rgb(var(--text) / 0.68);
+  }
+  html:not(.dark) .rail-row.is-active .rail-num,
+  html:not(.dark) .chapter-bar-button.has-current .chapter-bar-num {
+    color: rgb(var(--accent));
+  }
+  html:not(.dark) .prose th,
+  html:not(.dark) .prose figcaption,
+  html:not(.dark) .prose .chart-data-caption,
+  html:not(.dark) .prose .chart-data summary,
+  html:not(.dark) .prose .note-ref,
+  html:not(.dark) .mnote-num,
+  html:not(.dark) .byline-role,
+  html:not(.dark) .work-cover-caption,
+  html:not(.dark) .work-gallery-head,
+  html:not(.dark) .prose h4 {
+    color: rgb(var(--text) / 0.7);
   }
 
   /* Build-time syntax-highlighting theme (rehype-highlight / highlight.js
