@@ -64,7 +64,8 @@ const DIAGRAM = '.diagram, .prose figure img[src*="/fig-"], .prose figure img[sr
  *  - charts below the fold draw in once when they come into view
  *  - a table that scrolls sideways fades at the edge it can scroll to
  * `permalink` is the article's own path, for when it is shown somewhere
- * else (the desktop reader window); it defaults to the current page.
+ * else (the desktop reader window); it defaults to the current page. Given
+ * one, jumps inside the article leave the host page's address as it is.
  * Returns a cleanup function.
  */
 export function enhanceArticle(
@@ -72,6 +73,8 @@ export function enhanceArticle(
   { onZoom, permalink }: { onZoom: (img: Zoom) => void; permalink?: string },
 ): () => void {
   const cleanups: Array<() => void> = [];
+  // Away from its own page, an article's "#id" is not the page's to record.
+  const record = permalink === undefined;
   const on = (el: Element, type: string, fn: EventListener) => {
     el.addEventListener(type, fn);
     cleanups.push(() => el.removeEventListener(type, fn));
@@ -145,7 +148,7 @@ export function enhanceArticle(
         window.clearTimeout(timer);
         timer = window.setTimeout(() => a.classList.remove("is-copied"), RESET_MS);
       });
-      scrollToId(id, { root });
+      scrollToId(id, { root, record });
     });
     cleanups.push(() => window.clearTimeout(timer));
   });
@@ -160,7 +163,7 @@ export function enhanceArticle(
       const target = /^note-\d+$/.test(id) ? shownNote(root, id) : byId(root, id);
       if (!target) return;
       e.preventDefault();
-      scrollToId(id, { target });
+      scrollToId(id, { target, record });
     });
   });
 

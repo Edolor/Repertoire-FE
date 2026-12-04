@@ -9,10 +9,17 @@ import { prefersReducedMotion } from "@/lib/media";
  * up inside `root`, so a reader window finds its own copy rather than the
  * page behind it. `target` stands in for the element with that id when
  * another copy of it is the one on screen (a margin note's float copy).
+ * `record: false` leaves the address bar alone, for an article shown away
+ * from its own page (the desktop reader window), whose "#id" would land on
+ * the page behind it.
  */
 export function scrollToId(
   id: string,
-  { root = document, target }: { root?: ParentNode; target?: HTMLElement | null } = {},
+  {
+    root = document,
+    target,
+    record = true,
+  }: { root?: ParentNode; target?: HTMLElement | null; record?: boolean } = {},
 ) {
   const el = target ?? byId(root, id);
   if (!el) return;
@@ -23,7 +30,7 @@ export function scrollToId(
   } else {
     el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   }
-  history.pushState(null, "", `#${id}`);
+  if (record) history.pushState(null, "", `#${id}`);
   // Keyboard and screen-reader users continue from the section they chose.
   if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
   el.focus({ preventScroll: true });

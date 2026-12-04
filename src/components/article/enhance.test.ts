@@ -130,6 +130,29 @@ describe("enhanceArticle", () => {
     expect(write).toHaveBeenCalledWith(`${location.origin}/writing/some-post#results`);
   });
 
+  it("leaves the host page's address alone when the article is shown away from its page", () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    history.replaceState(null, "", "/#writing");
+    const root = mount(
+      '<div class="hd"><h2 id="results">Results</h2><a class="hd-anchor" href="#results">#</a></div>' +
+        '<p>See<sup><a href="#ref-2">2</a></sup>.</p><ol><li id="ref-2">The source.</li></ol>',
+    );
+    const [h2, ref] = ["h2", "ol li"].map((q) => root.querySelector<HTMLElement>(q)!);
+    [h2, ref].forEach((el) => (el.scrollIntoView = vi.fn()));
+    const push = vi.spyOn(history, "pushState");
+    try {
+      enhanceArticle(root, { onZoom: () => {}, permalink: "/writing/some-post" });
+      root.querySelector(".hd-anchor")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      root.querySelector('a[href="#ref-2"]')!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      expect(h2.scrollIntoView).toHaveBeenCalledOnce();
+      expect(ref).toHaveFocus();
+      expect(push).not.toHaveBeenCalled();
+      expect(location.hash).toBe("#writing");
+    } finally {
+      history.replaceState(null, "", "/");
+    }
+  });
+
   it("leaves a modified click on a heading link to the browser", () => {
     const write = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText: write } });
