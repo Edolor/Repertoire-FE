@@ -8,6 +8,9 @@ const config: Config = {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/content/**/*.{md,mdx}",
+    // The article markup is built by these plugins at compile time, so the
+    // class names they emit (code-head, callout-label, c-bar...) live here.
+    "./src/lib/rehype/**/*.ts",
   ],
   // Syntax-highlighting token classes (hljs-*) are emitted by rehype-highlight
   // into the build-time HTML, which the content globs above never scan — keep

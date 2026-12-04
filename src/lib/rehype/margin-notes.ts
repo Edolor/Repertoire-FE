@@ -1,0 +1,99 @@
+/**
+ * Markdown footnotes ([^1]) become margin notes. Each note is written twice,
+ * and CSS shows one: a float inside the paragraph that sits in the notes
+ * track beside its reference (1280px and up), and an aside after the
+ * paragraph for narrower screens. The hidden copy is display:none, so a
+ * screen reader meets the note once. The footnotes section is removed.
+ */
+import type { ElementContent, Root, RootContent } from "hast";
+import { el, isEl, text, textOf, walk, type Element } from "./hast";
+
+export const MAX_NOTE_WORDS = 40;
+
+/** Inline content of a footnote item: paragraphs joined, back-links dropped. */
+function noteContent(li: Element): ElementContent[] {
+  const out: ElementContent[] = [];
+  const strip = (nodes: ElementContent[]): ElementContent[] =>
+    nodes
+      .filter((n) => !(isEl(n, "a") && "dataFootnoteBackref" in (n.properties ?? {})))
+      .map((n) => (isEl(n) ? { ...n, children: strip(n.children) } : n));
+  li.children.forEach((c) => {
+    if (isEl(c, "p")) {
+      if (out.length) out.push(text(" "));
+      out.push(...strip(c.children));
+    } else if (!(c.type === "text" && !c.value.trim())) {
+      out.push(...strip([c as ElementContent]));
+    }
+  });
+  // Trailing space left by the removed back-link.
+  const last = out[out.length - 1];
+  if (last?.type === "text") last.value = last.value.replace(/\s+$/, "");
+  return out;
+}
+
+export function rehypeMarginNotes() {
+  return (tree: Root) => {
+    const sectionIndex = tree.children.findIndex(
+      (n) => isEl(n, "section") && "dataFootnotes" in (n.properties ?? {}),
+    );
+    if (sectionIndex < 0) return;
+    const section = tree.children[sectionIndex] as Element;
+    const notes = new Map<string, Element>();
+    walk(section, (n) => {
+      if (n.tagName === "li" && typeof n.properties?.id === "string") notes.set(n.properties.id, n);
+    });
+    tree.children.splice(sectionIndex, 1);
+
+    // Refs grouped by the top-level block that holds them.
+    const pending: { block: Element; num: string; content: ElementContent[] }[] = [];
+    walk(tree, (node, ancestors) => {
+      if (!(node.tagName === "a" && "dataFootnoteRef" in (node.properties ?? {}))) return;
+      const target = String(node.properties?.href ?? "").replace(/^#/, "");
+      const li = notes.get(target);
+      if (!li) return;
+      const num = textOf(node);
+      const content = noteContent(li);
+      const words = textOf(el("span", {}, content)).split(/\s+/).filter(Boolean).length;
+      if (words > MAX_NOTE_WORDS) {
+        throw new Error(`Margin note ${num} has ${words} words; the limit is ${MAX_NOTE_WORDS}.`);
+      }
+      const sup = ancestors[ancestors.length - 1] as Element;
+      const block = ancestors[1] as Element | undefined;
+      if (!isEl(sup, "sup") || !block || ancestors[0] !== tree) return;
+
+      // The reference no longer jumps to a list at the end: it points at the note.
+      node.properties = { ...node.properties, href: `#note-${num}`, id: `note-ref-${num}` };
+      delete node.properties.dataFootnoteRef;
+      delete node.properties.ariaDescribedBy;
+      sup.properties = { ...sup.properties, className: ["note-ref"] };
+
+      // Float copy, right after the reference.
+      const parent = ancestors[ancestors.length - 2] as Element;
+      const at = parent.children.indexOf(sup);
+      parent.children.splice(
+        at + 1,
+        0,
+        el("span", { className: ["mnote", "mnote-float"], role: "note" }, [
+          el("span", { className: ["mnote-num"] }, [text(num)]),
+          text(" "),
+          ...structuredClone(content),
+        ]),
+      );
+      pending.push({ block, num, content });
+    });
+
+    // Inline copies, after their block, in reference order.
+    for (const { block, num, content } of pending.reverse()) {
+      const at = tree.children.indexOf(block as RootContent);
+      tree.children.splice(
+        at + 1,
+        0,
+        el("aside", { className: ["mnote", "mnote-inline"], id: `note-${num}`, role: "note" }, [
+          el("span", { className: ["mnote-num"] }, [text(num)]),
+          text(" "),
+          ...content,
+        ]),
+      );
+    }
+  };
+}

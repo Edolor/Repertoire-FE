@@ -15,6 +15,8 @@ export type Post = {
   updated?: string;
   tags: string[];
   description: string;
+  /** The standfirst under the title: the post's own lede, else its description. */
+  dek: string;
   cover?: string;
   draft: boolean;
   body: string;

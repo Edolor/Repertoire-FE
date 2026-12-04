@@ -2,6 +2,17 @@ import { defineConfig, defineCollection, s } from "velite";
 import rehypeHighlight from "rehype-highlight";
 import { markerKeys } from "./src/lib/inline-media";
 import { wrapTables } from "./src/lib/tables";
+import { plainText, splitDek } from "./src/lib/article-outline";
+import {
+  rehypeCallouts,
+  rehypeCharts,
+  rehypeCodeFigures,
+  rehypeFigures,
+  rehypeHeadings,
+  rehypeMarginNotes,
+  rehypeTables,
+  rehypeTakeaways,
+} from "./src/lib/rehype";
 
 // Build-time, Zod-validated content. No remote/runtime MDX: every post and
 // case study is compiled and type-checked at build, then imported as data.
@@ -34,7 +45,10 @@ const posts = defineCollection({
       metadata: s.metadata(), // reading time + word count
       excerpt: s.excerpt(),
     })
-    .transform((d) => ({ ...d, body: wrapTables(d.body), permalink: `/writing/${d.slug}` })),
+    .transform((d) => {
+      const { dek, body } = splitDek(d.body);
+      return { ...d, dek: dek ?? d.description, body: wrapTables(body), permalink: `/writing/${d.slug}` };
+    }),
 });
 
 // A case-study file: an image or a muted loop under public/media/work/<slug>/,
@@ -130,6 +144,38 @@ const work = defineCollection({
     .transform((d) => ({ ...d, body: wrapTables(d.body), permalink: `/work/${d.slug}` })),
 });
 
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+/**
+ * A cover card may only show figures the page itself states. Each number in
+ * a stat must appear, as written (or spelled out, for 0 to 12), in the body,
+ * outcome, summary, role or stack.
+ */
+function introGaps(w: {
+  intro?: { stats: { value: string }[] };
+  body: string;
+  outcome: string;
+  summary: string;
+  role?: string;
+  stack: string[];
+}): string[] {
+  if (!w.intro) return [];
+  const said = ` ${[plainText(w.body), w.outcome, w.summary, w.role ?? "", ...w.stack].join(" ")} `.toLowerCase();
+  const stated = (n: string) => {
+    const esc = n.replace(/[.]/g, "\\.");
+    if (new RegExp(`(^|[^\\d.,])${esc}(?![\\d]|[.,]\\d)`).test(said)) return true;
+    const word = NUMBER_WORDS[Number(n)];
+    return Boolean(word) && new RegExp(`\\b${word}\\b`).test(said);
+  };
+  return w.intro.stats.flatMap(({ value }) =>
+    (value.match(/\d+(?:[.,]\d+)*/g) ?? []).filter((n) => !stated(n)).map(() => value),
+  ).filter((v, i, a) => a.indexOf(v) === i);
+}
+
+// Cards written before the check existed. Each is reported on every build
+// until its page states the figures; a new card cannot join this list.
+const INTRO_PENDING = new Set(["agentic-coding-platform"]);
+
 export default defineConfig({
   root: "src/content",
   output: {
@@ -140,19 +186,40 @@ export default defineConfig({
     clean: true,
   },
   collections: { posts, work },
-  // Build-time syntax highlighting (rehype-highlight / lowlight). Runs at build
-  // only — adds `hljs` token classes to the compiled HTML, themed in
-  // globals.css. No client JS and CSP-safe (no runtime eval). `ignoreMissing`
-  // keeps an unknown language fence from failing the build.
+  // A chart that shows a number the article never states, or a broken
+  // directive, must stop the build rather than drop the post.
+  strict: true,
+  // Article markup is built here, once, as plain HTML (src/lib/rehype). Order
+  // matters: charts and table captions read the table as written, before
+  // highlighting; code figures wrap <pre> after rehype-highlight has added its
+  // `hljs` token classes (themed in globals.css, no client JS, CSP-safe);
+  // heading ids come last. `ignoreMissing` keeps an unknown fence language
+  // from failing the build.
   markdown: {
     gfm: true,
-    rehypePlugins: [[rehypeHighlight, { ignoreMissing: true, detect: false }]],
+    rehypePlugins: [
+      rehypeTakeaways,
+      rehypeCallouts,
+      rehypeMarginNotes,
+      rehypeCharts,
+      rehypeTables,
+      rehypeFigures,
+      [rehypeHighlight, { ignoreMissing: true, detect: false }],
+      rehypeCodeFigures,
+      rehypeHeadings,
+    ],
   },
   prepare: ({ posts, work }) => {
     // Every [[media:key]] marker needs an entry, and every entry a marker.
     for (const w of work) {
       if (w.intro && !w.cover) {
         throw new Error(`${w.slug}: an intro opens into the cover, so it needs one`);
+      }
+      const gaps = introGaps(w);
+      if (gaps.length) {
+        const msg = `${w.slug}: the cover card states ${gaps.map((g) => `"${g}"`).join(", ")}, which the page never does`;
+        if (!INTRO_PENDING.has(w.slug)) throw new Error(msg);
+        console.warn(`[intro] ${msg} (pending a copy pass)`);
       }
       const used = markerKeys(w.body);
       const declared = Object.keys(w.inline);
