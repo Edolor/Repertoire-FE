@@ -81,6 +81,17 @@ describe("enhanceArticle", () => {
     expect(a).not.toHaveClass("is-copied");
   });
 
+  it("copies the article's own link when it is shown away from its page", async () => {
+    const write = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText: write } });
+    // The desktop reader window shows a post while the address bar says "/".
+    const root = mount('<div class="hd"><h2 id="results">Results</h2><a class="hd-anchor" href="#results">#</a></div>');
+    root.querySelector("h2")!.scrollIntoView = () => {};
+    enhanceArticle(root, { onZoom: () => {}, permalink: "/writing/some-post" });
+    root.querySelector(".hd-anchor")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(write).toHaveBeenCalledWith(`${location.origin}/writing/some-post#results`);
+  });
+
   it("leaves a modified click on a heading link to the browser", () => {
     const write = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText: write } });

@@ -35,7 +35,7 @@ const PATH_TO_APP: Record<string, AppId> = {
   "/#contact": "contact",
 };
 
-type ReaderDoc = { title: string; subtitle: string; html: string };
+type ReaderDoc = { title: string; subtitle: string; html: string; permalink: string };
 
 /** Body of the dynamic reader window: an article/case-study opened from a link. */
 function ReaderPane({ doc }: { doc: ReaderDoc }) {
@@ -46,7 +46,7 @@ function ReaderPane({ doc }: { doc: ReaderDoc }) {
         {doc.subtitle}
       </p>
       <h1 className="text-2xl font-bold leading-tight">{doc.title}</h1>
-      <ArticleBody html={doc.html} />
+      <ArticleBody html={doc.html} permalink={doc.permalink} />
     </div>
   );
 }
@@ -300,6 +300,7 @@ export function OsShell() {
           title: post.title,
           subtitle: `writing · ${formatDate(post.date)} · ${post.metadata.readingTime} min`,
           html: post.body,
+          permalink: post.permalink,
         });
         return;
       }
@@ -310,6 +311,7 @@ export function OsShell() {
           title: wk.title,
           subtitle: `work · ${wk.client}`,
           html: markersAsStills(wk.body, wk.inline),
+          permalink: wk.permalink,
         });
         return;
       }

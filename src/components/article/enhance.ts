@@ -42,11 +42,13 @@ const RESET_MS = 1800;
  *  - each heading's "#" copies the section's link and goes there
  *  - charts below the fold draw in once when they come into view
  *  - a table that scrolls sideways fades at the edge it can scroll to
+ * `permalink` is the article's own path, for when it is shown somewhere
+ * else (the desktop reader window); it defaults to the current page.
  * Returns a cleanup function.
  */
 export function enhanceArticle(
   root: HTMLElement,
-  { onZoom }: { onZoom: (img: { src: string; alt: string }) => void },
+  { onZoom, permalink }: { onZoom: (img: { src: string; alt: string }) => void; permalink?: string },
 ): () => void {
   const cleanups: Array<() => void> = [];
   const on = (el: Element, type: string, fn: EventListener) => {
@@ -89,7 +91,7 @@ export function enhanceArticle(
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       e.preventDefault();
       const id = decodeURIComponent(a.hash.slice(1));
-      const url = `${location.origin}${location.pathname}#${id}`;
+      const url = `${location.origin}${permalink ?? location.pathname}#${id}`;
       void copyText(url).then((ok) => {
         if (!ok) return;
         a.classList.add("is-copied");
