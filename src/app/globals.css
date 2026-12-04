@@ -291,6 +291,14 @@
      a measure tuned in a browser to 66 to 76 characters per line. Hairlines
      and one accent; no italics (KoHo ships no italic file).
      ------------------------------------------------------------------ */
+  .article {
+    /* The prose measure in pixels: 55ch of KoHo at 18px (its zero is 595
+       units of 1000). Rules, the byline and notes line up on it. */
+    --col-measure: 589px;
+  }
+  .article .prose {
+    --measure: var(--col-measure);
+  }
   .article-shell {
     max-width: calc(1088px + 2 * var(--gutter));
     margin-inline: auto;
@@ -374,7 +382,7 @@
   }
   .article-dek {
     margin-top: 20px;
-    max-width: 36em;
+    max-width: var(--col-measure);
     font-size: 20px;
     line-height: 30px;
     color: rgb(var(--text) / 0.8);
@@ -389,6 +397,7 @@
 
   /* Byline row */
   .byline {
+    max-width: var(--col-measure);
     margin-top: 32px;
     padding-block: 12px;
     border-block: 1px solid rgb(var(--divider));
@@ -493,6 +502,7 @@
     color: rgb(var(--text) / 0.85);
   }
   .facts-inline {
+    max-width: var(--col-measure);
     margin-top: 24px;
   }
   .facts-inline .fact {
@@ -735,6 +745,7 @@
 
   /* Colophon */
   .colophon {
+    max-width: var(--col-measure);
     margin-top: 80px;
     padding-top: 24px;
     padding-bottom: 72px;
@@ -845,6 +856,7 @@
     margin-top: 72px;
   }
   .article-body.is-long .prose > .hd-2 {
+    max-width: var(--measure);
     margin-top: 64px;
     padding-top: 24px;
     border-top: 1px solid rgb(var(--divider));
@@ -1110,7 +1122,7 @@
   }
   .prose figcaption {
     margin-top: 10px;
-    max-width: 540px;
+    max-width: 100%;
     font-size: 14px;
     line-height: 20px;
     color: rgb(var(--text) / 0.6);
@@ -1474,7 +1486,7 @@
   }
   .prose .chart-data-caption {
     margin-top: 10px;
-    max-width: 540px;
+    max-width: 100%;
     font-size: 14px;
     line-height: 20px;
     color: rgb(var(--text) / 0.6);
