@@ -18,6 +18,12 @@ const jump = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
 /** Figures listed before the rest fold behind "All figures". */
 export const FIGURES_SHOWN = 6;
 
+// With JavaScript off the toggle could never open the rest: list them all
+// and drop the toggle.
+const NO_SCRIPT = [".rail-figures li[hidden]{display:list-item!important}", ".rail-more{display:none!important}"].join(
+  "",
+);
+
 /**
  * The left rail of a long piece: a numbered index of its H2s with the one
  * being read marked, then any facts (a case study's stack and links), then
@@ -40,7 +46,6 @@ export function RailIndex({
   const active = useScrollSpy(sections.map((s) => s.id));
   const nav = useRef<HTMLElement>(null);
   const [allFigures, setAllFigures] = useState(false);
-  const shownFigures = allFigures ? figures : figures.slice(0, FIGURES_SHOWN);
 
   // A rail taller than the window follows the reader: keep the active row
   // in view inside it.
@@ -88,9 +93,13 @@ export function RailIndex({
       {figures.length >= 2 && (
         <>
           <p className="rail-head rail-head-figures">Figures</p>
+          {figures.length > FIGURES_SHOWN && (
+            <noscript dangerouslySetInnerHTML={{ __html: `<style>${NO_SCRIPT}</style>` }} />
+          )}
+          {/* Every figure is in the markup; the folded ones are only hidden. */}
           <ol id="rail-figures" className="rail-list rail-figures">
-            {shownFigures.map((f) => (
-              <li key={f.id}>
+            {figures.map((f, i) => (
+              <li key={f.id} hidden={!allFigures && i >= FIGURES_SHOWN}>
                 <a href={`#${f.id}`} onClick={jump(f.id)} className="rail-row rail-fig">
                   <span className="rail-num">{f.label}</span>
                   <span className="rail-title">{plainCaption(f.title)}</span>

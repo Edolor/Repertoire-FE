@@ -1,3 +1,4 @@
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { FIGURES_SHOWN, RailIndex } from "./RailIndex";
@@ -78,7 +79,7 @@ describe("RailIndex", () => {
       title: `Figure number ${k + 1}`,
     }));
     render(<RailIndex sections={sections} figures={many} />);
-    const figs = () => document.querySelectorAll("#rail-figures li").length;
+    const figs = () => document.querySelectorAll("#rail-figures li:not([hidden])").length;
     expect(figs()).toBe(FIGURES_SHOWN);
     const more = screen.getByRole("button", { name: `All figures (${many.length})` });
     expect(more).toHaveAttribute("aria-expanded", "false");
@@ -86,6 +87,19 @@ describe("RailIndex", () => {
     fireEvent.click(more);
     expect(figs()).toBe(many.length);
     expect(screen.getByRole("button", { name: "Fewer figures" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("ships every figure and a no-script rule that shows them all in place of the toggle", () => {
+    const many = Array.from({ length: FIGURES_SHOWN + 2 }, (_, k) => ({
+      id: `fig-${k + 1}`,
+      label: `Fig ${k + 1}`,
+      title: `Figure number ${k + 1}`,
+    }));
+    const html = renderToString(<RailIndex sections={sections} figures={many} />);
+    for (const f of many) expect(html).toContain(`href="#${f.id}"`);
+    const noscript = /<noscript>(.*?)<\/noscript>/s.exec(html)?.[1] ?? "";
+    expect(noscript).toMatch(/\.rail-figures li\[hidden\]\s*\{[^}]*display:\s*list-item\s*!important/);
+    expect(noscript).toMatch(/\.rail-more\s*\{[^}]*display:\s*none\s*!important/);
   });
 
   it("has no toggle when every figure fits", () => {
