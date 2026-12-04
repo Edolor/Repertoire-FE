@@ -1208,6 +1208,10 @@
   }
   .prose .mnote-float {
     display: none;
+    /* Sits inside the paragraph's markup: copying the paragraph would paste
+       its number and text mid-sentence. Still read on screen and aloud. */
+    -webkit-user-select: none;
+    user-select: none;
   }
   .prose .mnote-inline {
     display: block;
