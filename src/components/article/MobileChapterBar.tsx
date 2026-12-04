@@ -7,6 +7,14 @@ import { cn } from "@/lib/cn";
 import { useScrollSpy } from "./useScrollSpy";
 import { pad2, scrollToId } from "./scroll";
 
+// With JavaScript off the button can do nothing, so the bar stops sticking
+// and the section list is set out in full under it.
+const NO_SCRIPT = [
+  ".chapter-bar{position:static!important}",
+  ".chapter-bar-button{display:none!important}",
+  ".chapter-sheet[hidden]{display:block!important;position:static!important;max-height:none!important}",
+].join("");
+
 /**
  * Below 1280px a long piece gets a slim bar under the site header: the
  * section being read, and a button that drops the full index down as a
@@ -63,6 +71,7 @@ export function MobileChapterBar({ sections }: { sections: Section[] }) {
 
   return (
     <div ref={root} className="chapter-bar">
+      <noscript dangerouslySetInnerHTML={{ __html: `<style>${NO_SCRIPT}</style>` }} />
       <button
         ref={button}
         type="button"

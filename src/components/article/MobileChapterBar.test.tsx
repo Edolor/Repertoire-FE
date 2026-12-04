@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { MobileChapterBar } from "./MobileChapterBar";
 import { stage } from "./spy-test-utils";
 
@@ -126,5 +127,15 @@ describe("MobileChapterBar", () => {
     }
     expect(into).not.toHaveBeenCalled();
     expect(sheet()).toBeVisible();
+  });
+
+  it("ships a no-script rule that sets the list out in place of the button", () => {
+    const html = renderToString(<MobileChapterBar sections={sections} />);
+    const css = /<noscript><style>(.*?)<\/style><\/noscript>/s.exec(html)?.[1] ?? "";
+    expect(css).toMatch(/\.chapter-bar\s*\{[^}]*position:\s*static\s*!important/);
+    expect(css).toMatch(/\.chapter-bar-button\s*\{[^}]*display:\s*none\s*!important/);
+    expect(css).toMatch(/\.chapter-sheet\[hidden\]\s*\{[^}]*display:\s*block\s*!important/);
+    // Every section is in the server markup as a plain link.
+    expect(html).toContain('href="#limits"');
   });
 });
