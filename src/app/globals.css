@@ -1777,6 +1777,8 @@
     .chart-svg .c-value,
     .chart-svg .c-group,
     .chart-svg .c-axis,
+    /* Outranks the light theme's dimmed axis rule further down. */
+    :root:not(.dark) .chart-svg .c-axis,
     .chart-svg .is-hl text,
     .flow-svg text,
     .flow-svg .f-name,
@@ -2193,8 +2195,17 @@ html.os-mode body::before {
 
 /* Printing a piece: charts drawn in full (a chart below the fold waits for
    a scroll that never comes), one copy of each margin note, and none of the
-   reading controls. */
+   reading controls. A flagship cover prints as it reads without JavaScript:
+   the card, then the clip whole below it, never one over the other. */
 @media print {
+  .cover-intro {
+    display: block !important;
+    min-height: 0 !important;
+  }
+  .cover-intro-media {
+    position: relative !important;
+    clip-path: none !important;
+  }
   .chart.will-draw .c-bar,
   .chart.will-draw .c-whisker {
     transform: none !important;
