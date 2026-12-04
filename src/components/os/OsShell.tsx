@@ -292,6 +292,13 @@ export function OsShell() {
       const tgt = anchor.getAttribute("target");
       if (tgt && tgt !== "_self") return;
       if (!href.startsWith("/") && !href.startsWith("#")) return;
+      // A link to a place inside the article in a reader window (a heading
+      // #, a note or a reference) is the article's own; it scrolls there.
+      const body = anchor.closest(".prose");
+      if (href.startsWith("#") && body) {
+        const id = decodeURIComponent(href.slice(1));
+        if (Array.from(body.querySelectorAll("[id]")).some((el) => el.id === id)) return;
+      }
 
       const post = POST_BY_PERMALINK.get(href);
       if (post) {
