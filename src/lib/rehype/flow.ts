@@ -40,8 +40,19 @@ export function stopsOf(list: Element): FlowStop[] {
     });
 }
 
+// Flow text is 13px (.flow-svg text in globals.css), in the drawing's own
+// units; 7 units is a generous average advance for one character of the
+// sans face at that size. The limits below come from these and the layout.
+const CHAR = 7;
+const WRAP = 13;
+const ACROSS_W = 704;
+const MARGIN = 56;
+const STACK_W = 350;
+const NAME_X = 30;
+const LABEL_X = 190;
+
 /** One line, or two split at the space that keeps the longer line shortest. */
-export function wrap(s: string, max = 13): string[] {
+export function wrap(s: string, max = WRAP): string[] {
   if (s.length <= max || !s.includes(" ")) return [s];
   let best: string[] = [s];
   let worst = Infinity;
@@ -90,11 +101,10 @@ function svg(id: string, variant: "across" | "stacked", w: number, h: number, d:
 
 /** Points left to right on one line, names above, labels below. */
 export function renderAcross(id: string, d: Directive, stops: FlowStop[]): Element {
-  const W = 704;
-  const margin = 56;
+  const W = ACROSS_W;
   const axis = 58;
-  const step = stops.length > 1 ? (W - 2 * margin) / (stops.length - 1) : 0;
-  const xs = stops.map((_, i) => Math.round(margin + i * step));
+  const step = stops.length > 1 ? (W - 2 * MARGIN) / (stops.length - 1) : 0;
+  const xs = stops.map((_, i) => Math.round(MARGIN + i * step));
   const body: Element[] = [
     el("line", { className: ["f-line"], x1: xs[0], x2: xs[xs.length - 1], y1: axis, y2: axis }),
   ];
@@ -114,7 +124,7 @@ export function renderAcross(id: string, d: Directive, stops: FlowStop[]): Eleme
 
 /** The same points down the left edge for phones, labels beside them. */
 export function renderStacked(id: string, d: Directive, stops: FlowStop[]): Element {
-  const W = 350;
+  const W = STACK_W;
   const top = 20;
   const pitch = 52;
   const ys = stops.map((_, i) => top + i * pitch);
@@ -123,11 +133,50 @@ export function renderStacked(id: string, d: Directive, stops: FlowStop[]): Elem
   ];
   stops.forEach((s, i) => {
     const y = ys[i];
-    body.push(el("text", { className: ["f-name"], x: 30, y, dy: "0.35em" }, [text(s.name)]));
-    if (s.label) body.push(el("text", { className: ["f-label"], x: 190, y, dy: "0.35em" }, [text(s.label)]));
+    body.push(el("text", { className: ["f-name"], x: NAME_X, y, dy: "0.35em" }, [text(s.name)]));
+    if (s.label) body.push(el("text", { className: ["f-label"], x: LABEL_X, y, dy: "0.35em" }, [text(s.label)]));
     body.push(el("circle", { className: ["f-node"], cx: 12, cy: y, r: 4 }));
   });
   return svg(id, "stacked", W, ys[ys.length - 1] + top, d, stops, body);
+}
+
+/**
+ * Throws when the text would run into its neighbour: past the name column or
+ * the drawing's edge when stacked, or into the next point across.
+ */
+export function assertFits(d: Directive, stops: FlowStop[]) {
+  const span = ACROSS_W - 2 * MARGIN;
+  const most = Math.floor(span / (WRAP * CHAR)) + 1;
+  if (stops.length > most) {
+    throw new Error(
+      `Flow "${d.title}" has ${stops.length} points; the across drawing fits at most ${most} ` +
+        `(${span} units of line, ${WRAP}-character lines at ${CHAR} units a character).`,
+    );
+  }
+  const nameMax = Math.floor((LABEL_X - NAME_X) / CHAR);
+  const labelMax = Math.floor((STACK_W - LABEL_X) / CHAR);
+  // Across, a line is centred on its point: it must clear the next point's
+  // text and the drawing's edge.
+  const step = span / (stops.length - 1);
+  const lineMax = Math.floor(Math.min(step, 2 * MARGIN) / CHAR);
+  for (const s of stops) {
+    if (s.name.length > nameMax) {
+      throw new Error(
+        `Flow "${d.title}": the name "${s.name}" is ${s.name.length} characters; the stacked drawing fits ${nameMax}.`,
+      );
+    }
+    if (s.label && s.label.length > labelMax) {
+      throw new Error(
+        `Flow "${d.title}": the label "${s.label}" is ${s.label.length} characters; the stacked drawing fits ${labelMax}.`,
+      );
+    }
+    const long = [...wrap(s.name), ...(s.label ? wrap(s.label) : [])].find((l) => l.length > lineMax);
+    if (long) {
+      throw new Error(
+        `Flow "${d.title}": the line "${long}" is ${long.length} characters; with ${stops.length} points across, a line fits ${lineMax}.`,
+      );
+    }
+  }
 }
 
 export function rehypeFlow() {
@@ -142,6 +191,7 @@ export function rehypeFlow() {
       if (!next || !d) continue;
       const stops = stopsOf(list);
       if (stops.length < 2) throw new Error(`Flow "${d.title}" needs at least two points.`);
+      assertFits(d, stops);
       count += 1;
       const id = `flow-${count}`;
       const caption: ElementContent[] = [el("b", {}, [text(d.caption ? `${d.title}.` : d.title)])];

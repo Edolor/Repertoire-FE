@@ -83,6 +83,25 @@ describe("rehypeFlow", () => {
     expect(dom(run(html, rehypeFlow)).querySelector("figure")).toBeNull();
   });
 
+  it("fails the build when a flow's text would run into its neighbour", () => {
+    const flow = (items: string[]) => () =>
+      run(`<ul>${items.map((t) => `<li>${t}</li>`).join("")}</ul><p>{flow title="F"}</p>`, rehypeFlow);
+    const points = (n: number) => Array.from({ length: n }, (_, i) => `P${i}`);
+    expect(flow(points(7))).not.toThrow();
+    expect(flow(points(8))).toThrow(/"F" has 8 points; the across drawing fits at most 7 \(592 units of line/);
+    // 160 units between the name and label columns, and to the edge: 22 characters.
+    const words = (n: number) => "aaaa ".repeat(5).slice(0, n);
+    expect(flow([words(22), "B"])).not.toThrow();
+    expect(flow([words(23), "B"])).toThrow(/name "[a ]{23}" is 23 characters; the stacked drawing fits 22/);
+    expect(flow([`A: ${words(22)}`, "B"])).not.toThrow();
+    expect(flow([`A: ${words(23)}`, "B"])).toThrow(/label "[a ]{23}" is 23 characters; the stacked drawing fits 22/);
+    // Across, the first point sits 56 units in, so a line centred on it fits 16.
+    expect(flow(["C".repeat(17), "B"])).toThrow(/line "C{17}" is 17 characters; with 2 points across, a line fits 16/);
+    // Seven points are 98.7 units apart: an unbroken 15-character name runs into the next.
+    expect(flow([...points(6), "C".repeat(14)])).not.toThrow();
+    expect(flow([...points(6), "C".repeat(15)])).toThrow(/line "C{15}" is 15 characters; with 7 points across, a line fits 14/);
+  });
+
   it("fails the build on a flow with one point", () => {
     expect(() => run('<ul><li>Only</li></ul><p>{flow title="X"}</p>', rehypeFlow)).toThrow(/at least two/);
   });
