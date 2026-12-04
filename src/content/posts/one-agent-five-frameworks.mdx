@@ -33,7 +33,7 @@ Earlier work compared frameworks on public benchmarks<sup><a href="#ref-3">3</a>
 
 <figure>
   <img src="/blog/one-agent-five-frameworks/fig-study-design.webp" alt="Everything but the framework was held fixed: the model, the prompt, nine MCP tools and 55 messages. The five frameworks were the only thing that varied. Each was scored on accuracy, emergencies caught, what reached the model, and cost and time." />
-  <figcaption><b>The inputs I supplied were the same for all five frameworks.</b> Follow the arrows from the fixed inputs, through the five frameworks, to the four outcomes.<br />Source: study design, Inlet repository<sup><a href="#ref-1">1</a></sup>.</figcaption>
+  <figcaption><b>The inputs I supplied were the same for all five frameworks.</b> Follow the arrows from the fixed inputs, through the five frameworks, to the four outcomes.<br />Source: study design, Inlet repository<sup><a href="#ref-1">1</a></sup>. Logos come from each project's own repository; I found no official mark for Microsoft Agent Framework.</figcaption>
 </figure>
 
 ## Everything but the framework was held fixed
@@ -51,9 +51,15 @@ Two of the nine tools, booking an appointment and replying to the patient, act a
 
 The model was gpt-6-luna, called through OpenAI's Chat Completions API, its standard chat endpoint. Reasoning effort, the setting that lets the model think before it answers, was set to `none`. No temperature or seed was set, so the provider's defaults applied.
 
-An adapter is the code I wrote to connect one framework to the shared tools and prompt. Each adapter follows its framework's documented setup, with four choices of mine<sup><a href="#ref-1">1</a></sup>. LangGraph and Agent Framework are each set to use the Chat Completions API, which their defaults would not. Agent Framework passes tool errors through. CrewAI uses its `MCPServerAdapter` route. Its recommended MCP route removed the empty arguments a ticket needs, and passed 1 of 7 messages in a short pilot run. I chose the other route after seeing that pilot. The study therefore shows what each framework does once its tool connection works, not what every recommended path does.
+An adapter is the code I wrote to connect one framework to the shared tools and prompt. Each adapter follows its framework's documented setup, with four choices of mine<sup><a href="#ref-1">1</a></sup>.
 
-A ticket counts as fully correct when every scored field matches the answer key: category, urgency, queue, clinic, patient, language, missing details and duplicate link. A missed emergency fails the message outright. All 15 runs (five frameworks, three runs each) took place on November 16, 2026. Together they cost $0.35<sup><a href="#ref-1">1</a></sup>. Cost here is computed from OpenAI's reported token counts at one price table; it is not an invoice.
+LangGraph and Agent Framework are each set to use the Chat Completions API, which their defaults would not. Agent Framework passes tool errors through.
+
+CrewAI uses its `MCPServerAdapter` route. Its recommended MCP route removed the empty arguments a ticket needs, and passed 1 of 7 messages in a short pilot run. I chose the other route after seeing that pilot. The study therefore shows what each framework does once its tool connection works, not what every recommended path does.
+
+A ticket counts as fully correct when every scored field matches the answer key: category, urgency, queue, clinic, patient, language, missing details and duplicate link. A missed emergency fails the message outright.
+
+All 15 runs (five frameworks, three runs each) took place on November 16, 2026. Together they cost $0.35<sup><a href="#ref-1">1</a></sup>. Cost here is computed from OpenAI's reported token counts at one price table; it is not an invoice.
 
 <figure>
   <img src="/blog/one-agent-five-frameworks/fig-prompt-steps.webp" alt="Read the message; work out who it is about; if a patient matches, look for an open ticket; file exactly one ticket; reply with the ticket number." />
@@ -251,7 +257,9 @@ CrewAI's requests show one likely reason for its slower runs: before each reques
 
 > [!CAVEAT] Limitation
 >
-> This study tested one short task with one model, at one version of each framework, on one day. Google ADK reached OpenAI through LiteLLM, so its cost result may differ on other model routes. Each message took an agent four to five tool calls. The model ran without reasoning, with the provider's default sampling. Each framework ran in a minimal, single-agent setup through MCP tools and OpenAI's Chat Completions API; CrewAI, for example, ran as a crew of one agent and one task<sup><a href="#ref-1">1</a></sup>. There was no baseline without any framework. I wrote the adapters, the prompt, the 55 messages and the answer key, and no one else checked the key. The prompt sets a numbered procedure, and a looser prompt was not tested. No message needed its photo.
+> This study tested one short task with one model, at one version of each framework, on one day. Google ADK reached OpenAI through LiteLLM, so its cost result may differ on other model routes. Each message took an agent four to five tool calls. The model ran without reasoning, with the provider's default sampling. Each framework ran in a minimal, single-agent setup through MCP tools and OpenAI's Chat Completions API; CrewAI, for example, ran as a crew of one agent and one task<sup><a href="#ref-1">1</a></sup>.
+>
+> There was no baseline without any framework. I wrote the adapters, the prompt, the 55 messages and the answer key, and no one else checked the key. The prompt sets a numbered procedure, and a looser prompt was not tested. No message needed its photo.
 
 A preprint from Oracle's Agent Spec team reports larger framework differences under other conditions<sup><a href="#ref-3">3</a></sup>. Its runtimes include WayFlow, Oracle's own. On τ²-Bench retail tasks, pass<sup>1</sup> scores (the share of tasks passed on one try) differed by 9.2 points between runtimes with GPT-4.1 mini and by 11.0 points with GPT-4.1. The team writes that these differences "stem from variations in prompt-handling strategies across frameworks"<sup><a href="#ref-3">3</a></sup>. On BIRD-SQL (1,534 dev questions; one ReAct agent on GPT-4.1, run in all four runtimes), whose tasks need short trajectories, execution accuracy differed by 0.6 points (Table 4)<sup><a href="#ref-3">3</a></sup>. The preprint reports no accuracy intervals.
 
@@ -296,5 +304,3 @@ The line counts measure my adapters, not the frameworks.
 <li id="ref-11">K. Hines, G. Lopez, M. Hall, F. Zarfati, Y. Zunger, E. Kıcıman. Defending Against Indirect Prompt Injection Attacks With Spotlighting. <i>Proceedings of CAMLIS 2024, CEUR Workshop Proceedings vol. 3920, pp. 48 to 62</i>, 2024. <a href="https://ceur-ws.org/Vol-3920/paper03.pdf">ceur-ws.org/Vol-3920/paper03.pdf</a></li>
 <li id="ref-12">S. Kapoor, B. Stroebl, Z. S. Siegel, N. Nadgir, A. Narayanan. AI Agents That Matter. <i>Transactions on Machine Learning Research</i>, 2025. Cited from the authors' arXiv v1. <a href="https://doi.org/10.48550/arXiv.2407.01502">doi:10.48550/arXiv.2407.01502</a> · <a href="https://openreview.net/forum?id=Zy4uFzMviZ">openreview.net/forum?id=Zy4uFzMviZ</a></li>
 </ol>
-
-Logos come from each project's own repository; I could not find an official mark for Microsoft Agent Framework.
