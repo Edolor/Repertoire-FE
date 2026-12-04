@@ -35,6 +35,25 @@ const nextConfig = {
       { protocol: "https", hostname: "drive.google.com", pathname: "/**" },
     ],
   },
+  // Case studies taken down. Older resumes and shared links still point at
+  // them, so they land on the work index instead of a 404.
+  async redirects() {
+    const retired = [
+      "attack-surface-scanner",
+      "company-website-php",
+      "grant-campaign-orchestrator",
+      "healthcare-claims-backend",
+      "grantradar",
+      "lender-partner-oracle",
+      "school-management-platform",
+      "voice-intake-agent",
+    ];
+    return retired.map((slug) => ({
+      source: `/work/${slug}`,
+      destination: "/work",
+      permanent: false,
+    }));
+  },
   async headers() {
     // Dev mode (React Refresh / HMR) evaluates modules via eval(), which
     // requires 'unsafe-eval'. Kept out of the production CSP.
