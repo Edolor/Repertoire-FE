@@ -43,8 +43,8 @@ describe("contactSchema", () => {
     }
   });
 
-  it("rejects a name longer than 120 chars", () => {
-    const r = contactSchema.safeParse({ ...valid, name: "x".repeat(121) });
+  it("rejects a name longer than the API's 100 chars", () => {
+    const r = contactSchema.safeParse({ ...valid, name: "x".repeat(101) });
     expect(r.success).toBe(false);
   });
 

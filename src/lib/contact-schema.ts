@@ -2,7 +2,8 @@ import { z } from "zod";
 
 // Shared client + server validation shape.
 export const contactSchema = z.object({
-  name: z.string().min(2, "Tell me who you are").max(120),
+  // 100 matches the API, which also refuses links in a name.
+  name: z.string().min(2, "Tell me who you are").max(100, "Just your name, please"),
   email: z.string().email("That email looks off"),
   // One-line problem statement. Kept short on purpose.
   message: z

@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm } from "react-hook-form";
+import { isAxiosError } from "axios";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Script from "next/script";
 import { contactSchema, type ContactInput } from "@/lib/contact-schema";
@@ -17,17 +18,30 @@ export function ContactForm() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<ContactInput>({ resolver: zodResolver(contactSchema) });
 
   const onSubmit = (data: ContactInput) => {
     if (data.company_website) return; // honeypot tripped, drop silently
-    mutation.mutate({
-      name: data.name,
-      email: data.email,
-      message: data.message,
-    });
+    mutation.mutate(
+      { name: data.name, email: data.email, message: data.message },
+      {
+        onError: (err) => {
+          // The API answers a bad field with {field: ["reason"]}. Show it
+          // under that field instead of a generic failure.
+          if (!isAxiosError(err) || err.response?.status !== 400) return;
+          const body = err.response.data as Partial<Record<"name" | "email" | "message", string[]>>;
+          for (const field of ["name", "email", "message"] as const) {
+            const reason = body?.[field]?.[0];
+            if (reason) setError(field, { message: reason });
+          }
+        },
+      },
+    );
   };
+
+  const status = isAxiosError(mutation.error) ? mutation.error.response?.status : undefined;
 
   if (mutation.isSuccess) {
     return (
@@ -153,10 +167,15 @@ export function ContactForm() {
         />
       </div>
 
-      {mutation.isError && (
-        <p className="mt-4 border border-accent/40 bg-accent/5 px-3 py-2 font-mono text-xs text-accent">
-          Could not send (the API may be rate-limited at 10/day/IP). Email me
-          directly:{" "}
+      {mutation.isError && status !== 400 && (
+        <p
+          role="alert"
+          className="mt-4 border border-accent/40 bg-accent/5 px-3 py-2 font-mono text-xs text-accent"
+        >
+          {status === 429
+            ? "That's the limit for today from this connection."
+            : "The message didn't go through."}{" "}
+          Email me directly:{" "}
           <a className="underline" href={`mailto:${PERSON.email}`}>
             {PERSON.email}
           </a>
