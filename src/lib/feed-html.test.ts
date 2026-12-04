@@ -42,6 +42,23 @@ describe("feedHtml", () => {
     expect(out.querySelector("table.chart-source td")!.textContent).toBe("A");
   });
 
+  it("turns links to places in the article into their text, which a reader cannot follow", () => {
+    const html = feedHtml(
+      '<p>See <a href="#fig-2">Fig. 2</a>, <a href="#table-1"><b>Table 1</b></a> and <a href="#setup">Setup</a>' +
+        '<sup class="note-ref"><a href="#note-3" id="note-ref-3">3</a></sup>.</p>' +
+        '<p><a href="/writing/other">Other post</a> and <a href="https://example.com/#x">a page</a>.</p>',
+    );
+    const doc = dom(html);
+    expect(doc.querySelectorAll('a[href^="#"]')).toHaveLength(0);
+    expect(doc.querySelector("p")!.textContent).toBe("See Fig. 2, Table 1 and Setup3.");
+    expect(doc.querySelector("p b")!.textContent).toBe("Table 1");
+    expect(doc.querySelector("sup.note-ref")!.innerHTML).toBe("3");
+    expect([...doc.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
+      "/writing/other",
+      "https://example.com/#x",
+    ]);
+  });
+
   it("leaves other markup as written", () => {
     expect(feedHtml("<p>Plain <em>text</em>.</p>")).toBe("<p>Plain <em>text</em>.</p>");
   });
@@ -53,7 +70,7 @@ describe("feed.json", () => {
     const feed = await GET().json();
     expect(feed.items.length).toBeGreaterThan(0);
     for (const item of feed.items) {
-      expect(item.content_html).not.toMatch(/mnote-float|code-copy|hd-anchor|<details/);
+      expect(item.content_html).not.toMatch(/mnote-float|code-copy|hd-anchor|<details|href="#/);
     }
   });
 
