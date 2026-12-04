@@ -12,6 +12,7 @@ import {
   rehypeFlow,
   rehypeHeadings,
   rehypeMarginNotes,
+  rehypeStrayDirectives,
   rehypeTables,
   rehypeTakeaways,
 } from "./src/lib/rehype";
@@ -203,6 +204,7 @@ export default defineConfig({
       rehypeCharts,
       rehypeTables,
       rehypeFlow,
+      rehypeStrayDirectives,
       rehypeFigures,
       [rehypeHighlight, { ignoreMissing: true, detect: false }],
       rehypeCodeFigures,
