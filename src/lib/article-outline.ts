@@ -56,7 +56,7 @@ export function figureList(html: string, max = 6): FigureRef[] {
         kind: a["data-figure"] as FigureRef["kind"],
       },
     }));
-  return [...all]
+  return all
     .sort((x, y) => PRIORITY[x.ref.kind] - PRIORITY[y.ref.kind] || x.order - y.order)
     .slice(0, max)
     .sort((x, y) => x.order - y.order)

@@ -1,7 +1,7 @@
 /**
  * Each code block becomes a figure with a header: a file icon and the
  * filename from the fence meta (```ts title="middleware.ts"), or the language
- * name, on the left; a Copy button on the right (wired up in ArticleBody, and
+ * name, on the left; a Copy button on the right (wired up in enhanceArticle, and
  * hidden until it is). A `lines` flag adds a line-number gutter. Raw HTML
  * <pre> blocks can name themselves with data-title.
  */

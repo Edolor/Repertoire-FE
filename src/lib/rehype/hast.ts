@@ -5,18 +5,13 @@
 import type { Element, ElementContent, Parent, Properties, Root, RootContent, Text } from "hast";
 import { toString } from "hast-util-to-string";
 
-export type { Element, ElementContent, Parent, Root, RootContent, Text };
+export type { Element };
 
 /** Loose attribute bag: hast's typed Properties has no room for data-* or SVG numbers. */
 export type Props = Record<string, string | number | boolean | string[] | null | undefined>;
 
 export function el(tagName: string, properties: Props = {}, children: ElementContent[] = []): Element {
   return { type: "element", tagName, properties: properties as Properties, children };
-}
-
-/** Merges attributes into a node's properties. */
-export function setProps(node: Element, props: Props) {
-  node.properties = { ...node.properties, ...(props as Properties) };
 }
 
 export const text = (value: string): Text => ({ type: "text", value });
@@ -48,7 +43,8 @@ export const hasClass = (node: Element, name: string) => classes(node).includes(
 export const elementChildren = (parent: Parent) =>
   parent.children.filter((c): c is Element => c.type === "element");
 
-const isBlank = (n: RootContent) => n.type === "text" && !n.value.trim();
+/** A whitespace-only text node. */
+export const isBlank = (n: RootContent) => n.type === "text" && !n.value.trim();
 
 /** The next sibling that is not whitespace, with its index. */
 export function nextSibling(parent: Parent, index: number): { node: RootContent; index: number } | null {

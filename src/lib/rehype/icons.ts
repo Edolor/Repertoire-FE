@@ -3,12 +3,10 @@
  * from lucide-react's per-icon modules, so the build and the React components
  * draw the same glyphs.
  */
-import * as arrowRight from "lucide-react/icons/arrow-right";
 import * as check from "lucide-react/icons/check";
 import * as copy from "lucide-react/icons/copy";
 import * as fileCode from "lucide-react/icons/file-code";
 import * as info from "lucide-react/icons/info";
-import * as link from "lucide-react/icons/link";
 import * as triangleAlert from "lucide-react/icons/triangle-exclamation-point";
 import { el, type Element } from "./hast";
 
@@ -16,12 +14,10 @@ type IconNode = [string, Record<string, string>][];
 type IconModule = { __iconData: { name: string; node: IconNode } };
 
 const ICONS = {
-  "arrow-right": arrowRight,
   check,
   copy,
   "file-code": fileCode,
   info,
-  link,
   "triangle-alert": triangleAlert,
 } as const;
 

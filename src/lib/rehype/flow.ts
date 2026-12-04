@@ -13,7 +13,7 @@
  * column and one stacked for phones; CSS picks between them, so colours come
  * from the theme and nothing runs in the browser.
  */
-import type { Root, RootContent } from "hast";
+import type { ElementContent, Root } from "hast";
 import { el, elementChildren, isEl, nextSibling, paragraphText, text, textOf, type Element } from "./hast";
 
 export type FlowStop = { name: string; label?: string };
@@ -144,11 +144,11 @@ export function rehypeFlow() {
       if (stops.length < 2) throw new Error(`Flow "${d.title}" needs at least two points.`);
       count += 1;
       const id = `flow-${count}`;
-      const caption: RootContent[] = [el("b", {}, [text(d.caption ? `${d.title}.` : d.title)])];
+      const caption: ElementContent[] = [el("b", {}, [text(d.caption ? `${d.title}.` : d.title)])];
       if (d.caption) caption.push(text(` ${d.caption}`));
       const figure = el("figure", { className: ["flow"] }, [
         el("div", { className: ["flow-art"] }, [renderAcross(id, d, stops), renderStacked(id, d, stops)]),
-        el("figcaption", {}, caption as Element[]),
+        el("figcaption", {}, caption),
       ]);
       tree.children.splice(i, next.index - i + 1, figure);
     }

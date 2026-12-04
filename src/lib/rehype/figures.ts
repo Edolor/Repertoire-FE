@@ -5,9 +5,7 @@
  * an id the rail's Figures list can link to.
  */
 import type { Root } from "hast";
-import { el, elementChildren, hasClass, isEl, text, textOf, type Element } from "./hast";
-
-const isBlank = (n: { type: string; value?: string }) => n.type === "text" && !String(n.value).trim();
+import { el, elementChildren, hasClass, isBlank, isEl, text, textOf, type Element } from "./hast";
 
 function imageParagraph(node: unknown): Element | null {
   if (!isEl(node, "p")) return null;

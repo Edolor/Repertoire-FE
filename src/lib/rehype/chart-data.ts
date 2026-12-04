@@ -27,8 +27,6 @@ export type Directive = {
 
 export type Cell = {
   value: number;
-  /** The number as written in the cell, with an attached $ or %. */
-  literal: string;
   min?: number;
   max?: number;
   minLiteral?: string;
@@ -82,7 +80,6 @@ export function parseCell(raw: string, unit?: string): Cell {
     if (lo.length === 1 && hi.length === 1 && main) {
       return {
         value: main.value,
-        literal: main.literal,
         min: lo[0].value,
         max: hi[0].value,
         minLiteral: lo[0].literal,
@@ -96,19 +93,17 @@ export function parseCell(raw: string, unit?: string): Cell {
   const pct = found.find((f) => f.pct);
   const fraction = /(\d[\d,]*)\s*(?:of|\/)\s*(\d[\d,]*)/.exec(s);
   if (fraction && pct) {
-    return { value: pct.value, literal: pct.literal, display: pct.literal };
+    return { value: pct.value, display: pct.literal };
   }
   if (fraction) {
-    const lit = fraction[0];
     return {
       value: toNumber(fraction[1]),
-      literal: lit,
       outOf: toNumber(fraction[2]),
-      display: lit,
+      display: fraction[0],
     };
   }
   const first = found[0];
-  return { value: first.value, literal: first.literal, display: withUnit(first.literal, unit) };
+  return { value: first.value, display: withUnit(first.literal, unit) };
 }
 
 /** Every string a chart shows or describes, for the literal check. */

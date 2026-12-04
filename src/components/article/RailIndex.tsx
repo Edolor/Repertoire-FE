@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { FigureRef, Section } from "@/lib/article-outline";
 import { cn } from "@/lib/cn";
+import type { Fact } from "./FactsRail";
+import { plainCaption } from "./InlineCode";
 import { useScrollSpy } from "./useScrollSpy";
 import { pad2, scrollToId } from "./scroll";
 
@@ -30,7 +32,7 @@ export function RailIndex({
 }: {
   sections: Section[];
   figures?: FigureRef[];
-  facts?: { label: string; value: ReactNode }[];
+  facts?: Fact[];
   dateLabel?: string;
   date?: string;
 }) {
@@ -87,7 +89,7 @@ export function RailIndex({
               <li key={f.id}>
                 <a href={`#${f.id}`} onClick={jump(f.id)} className="rail-row rail-fig">
                   <span className="rail-num">{f.label}</span>
-                  <span className="rail-title">{f.title.replace(/`/g, "")}</span>
+                  <span className="rail-title">{plainCaption(f.title)}</span>
                 </a>
               </li>
             ))}

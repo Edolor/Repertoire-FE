@@ -104,13 +104,11 @@ export function enhanceArticle(
   // A table wider than its column fades at the edge it can still scroll to.
   const wraps = root.querySelectorAll<HTMLElement>(".table-wrap");
   if (wraps.length) {
-    const mark = () =>
-      wraps.forEach((w) => {
-        const more = w.scrollWidth - w.clientWidth - w.scrollLeft > 2;
-        w.classList.toggle("can-scroll-right", more);
-      });
+    const markOne = (w: HTMLElement) =>
+      w.classList.toggle("can-scroll-right", w.scrollWidth - w.clientWidth - w.scrollLeft > 2);
+    const mark = () => wraps.forEach(markOne);
     mark();
-    wraps.forEach((w) => on(w, "scroll", mark));
+    wraps.forEach((w) => on(w, "scroll", () => markOne(w)));
     on(window as unknown as Element, "resize", mark);
   }
 

@@ -4,15 +4,15 @@ import { useEffect, useState } from "react";
 import { getLenis, wakeLenis } from "@/lib/lenis";
 import { cn } from "@/lib/cn";
 
+/** Pixels scrolled before the button shows. */
+export const SHOW_AFTER = 600;
+
 /**
  * Back-to-top control. Appears after 600px of scrolling, glides to top via
  * Lenis when available, else native smooth scroll; instant under reduced-motion.
  * Rendered last in the layout so it is the last tab stop, and out of the tab
  * order while hidden.
  */
-/** Pixels scrolled before the button shows. */
-export const SHOW_AFTER = 600;
-
 export function ScrollToTop() {
   const [show, setShow] = useState(false);
 

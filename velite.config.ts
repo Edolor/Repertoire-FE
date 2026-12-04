@@ -169,9 +169,10 @@ function introGaps(w: {
     const word = NUMBER_WORDS[Number(n)];
     return Boolean(word) && new RegExp(`\\b${word}\\b`).test(said);
   };
-  return w.intro.stats.flatMap(({ value }) =>
-    (value.match(/\d+(?:[.,]\d+)*/g) ?? []).filter((n) => !stated(n)).map(() => value),
-  ).filter((v, i, a) => a.indexOf(v) === i);
+  const unstated = w.intro.stats
+    .map((s) => s.value)
+    .filter((value) => (value.match(/\d+(?:[.,]\d+)*/g) ?? []).some((n) => !stated(n)));
+  return Array.from(new Set(unstated));
 }
 
 export default defineConfig({

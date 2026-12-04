@@ -6,7 +6,7 @@
  * screen reader meets the note once. The footnotes section is removed.
  */
 import type { ElementContent, Root, RootContent } from "hast";
-import { el, isEl, text, textOf, walk, type Element } from "./hast";
+import { el, isBlank, isEl, text, textOf, walk, type Element } from "./hast";
 
 export const MAX_NOTE_WORDS = 40;
 
@@ -21,7 +21,7 @@ function noteContent(li: Element): ElementContent[] {
     if (isEl(c, "p")) {
       if (out.length) out.push(text(" "));
       out.push(...strip(c.children));
-    } else if (!(c.type === "text" && !c.value.trim())) {
+    } else if (!isBlank(c)) {
       out.push(...strip([c as ElementContent]));
     }
   });

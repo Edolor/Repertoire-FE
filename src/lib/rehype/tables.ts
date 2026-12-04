@@ -6,7 +6,7 @@
  * the "Data" disclosure.
  */
 import type { Root } from "hast";
-import { addClass, el, elementChildren, isEl, nextSibling, paragraphText, text, walk, type Element } from "./hast";
+import { addClass, el, elementChildren, hasClass, isEl, nextSibling, paragraphText, text, walk, type Element } from "./hast";
 import { shortTitle } from "./figures";
 
 const CAPTION = /^Table:\s*/;
@@ -43,7 +43,7 @@ export function rehypeTables() {
     let n = 0;
     for (let i = 0; i < tree.children.length; i++) {
       const node = tree.children[i];
-      const charted = isEl(node, "details") && (node.properties?.className as string[] | undefined)?.includes("chart-data");
+      const charted = isEl(node, "details") && hasClass(node, "chart-data");
       if (!isEl(node, "table") && !charted) continue;
       const table = charted ? elementChildren(node as Element).find((c) => c.tagName === "table")! : (node as Element);
       markNumeric(table);

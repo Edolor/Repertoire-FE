@@ -1,20 +1,18 @@
 /**
  * Every H2 and H3 gets a stable id and a "#" link beside it that copies the
- * section's URL (the click is wired up in ArticleBody). The pair sits in a
+ * section's URL (the click is wired up in enhanceArticle). The pair sits in a
  * wrapper, so the link never becomes part of the heading's name.
  */
 import type { Root } from "hast";
-import { el, isEl, slugify, text, textOf } from "./hast";
+import { el, isEl, slugify, text, textOf, walk } from "./hast";
 
 export function rehypeHeadings() {
   return (tree: Root) => {
     const used = new Set<string>();
     // Ids already in the body (references, figures) must not be reused.
-    const collect = (n: Root | Root["children"][number]) => {
-      if (n.type === "element" && typeof n.properties?.id === "string") used.add(n.properties.id);
-      if ("children" in n) n.children.forEach((c) => collect(c as Root["children"][number]));
-    };
-    collect(tree);
+    walk(tree, (n) => {
+      if (typeof n.properties?.id === "string") used.add(n.properties.id);
+    });
 
     tree.children.forEach((node, i) => {
       if (!isEl(node, "h2", "h3")) return;

@@ -114,7 +114,6 @@ export function renderChart(spec: ChartSpec, variant: Variant): Element {
     }
   }
   const plotBottom = n(y + PAD);
-  // The only axis mark: where zero is, so a reader knows bars start there.
   const H = plotBottom + 18;
   const base = `${spec.id}-${variant}`;
 
@@ -132,6 +131,7 @@ export function renderChart(spec: ChartSpec, variant: Variant): Element {
     [
       el("title", { id: `${base}-title` }, [text(spec.title)]),
       el("desc", { id: `${base}-desc` }, [text(describe(spec))]),
+      // The only axis mark: where zero is, so a reader knows bars start there.
       ...(narrow ? [] : [el("line", { className: ["c-zero"], x1: x0, x2: x0, y1: 0, y2: plotBottom })]),
       el("text", { className: ["c-axis"], x: x0, y: H - 3, textAnchor: narrow ? "start" : "middle" }, [text("0")]),
       ...marks,
