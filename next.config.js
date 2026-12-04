@@ -51,6 +51,7 @@ const nextConfig = {
       "mcp-security",
       "per-bag-suspicion-bagging",
       "face-recognition-poisoning",
+      "llm-financial-auditing",
     ];
     return [
       ...retired.map((slug) => ({
