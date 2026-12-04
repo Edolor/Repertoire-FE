@@ -45,7 +45,7 @@ export const FAQ = [
   },
   {
     q: "Has he shipped LLM features to clients?",
-    a: "Yes. As a forward-deployed AI engineer he replaced a third-party document-parsing vendor with an LLM extraction pipeline (schema-constrained outputs, deterministic decoding, async queue workers) guarded by a grounding validator that rejects fields it cannot trace to the source. He also built a realtime voice intake agent and a propose-then-approve order assistant. Client names stay private.",
+    a: "Yes. As a forward-deployed AI engineer he ships LLM features clients use every day: an assistant that drafts an order with the client and changes nothing until a person approves, a voice agent that interviews a hiring manager and fills in the order as they talk, and AI that reads every resume into structured fields. Client names stay private.",
   },
   {
     q: "What does his research cover?",
@@ -92,7 +92,7 @@ export const PILLARS = [
     id: "deployed",
     name: "Forward-deployed product",
     tagline: "LLM features clients actually use.",
-    body: "With enterprise clients I turn requirements into shipped LLM features behind feature flags: an extraction pipeline with schema-constrained outputs and a grounding validator that replaced a parsing vendor, a realtime voice intake agent, and approval-gated assistants. Before AI I spent four years on production software: C#/.NET healthcare claims at Cavista, Laravel and Django at Azul.",
+    body: "With enterprise clients I turn requirements into LLM features they use every day: assistants that propose changes and wait for a person to approve them, a voice agent that fills in a form by conversation, and AI that reads documents into structured records. Before AI I spent four years on production software: C#/.NET healthcare claims at Cavista, Laravel and Django at Azul.",
     stack: ["FastAPI", "Next.js", "Postgres", "Docker", "AWS", "GitHub Actions"],
   },
 ];
@@ -191,7 +191,7 @@ export const EXPERIENCE = [
     role: "Forward Deployed AI Engineer (Contract)",
     org: "Farpoint Technologies",
     period: "May 2026 to present",
-    note: "Technical counterpart to an enterprise client: LLM extraction with schema-constrained outputs and a grounding validator that replaced a parsing vendor, a realtime voice intake agent, and approval-gated assistants shipped behind feature flags.",
+    note: "Technical counterpart to an enterprise client: an assistant that drafts orders with the client, a voice agent that takes a job order by conversation, and AI that reads every resume into structured fields, each shipped behind a feature flag.",
   },
   {
     role: "Agentic AI Systems Engineer (Contract)",
