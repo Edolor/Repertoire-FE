@@ -80,6 +80,23 @@ const nextConfig = {
       .filter(Boolean)
       .join(" ");
 
+    const csp = (frameAncestors) =>
+      [
+        "default-src 'self'",
+        scriptSrc,
+        // pdf.js (react-pdf resume viewer) runs in a same-origin Web
+        // Worker copied into /public; blob: covers its bootstrap path.
+        "worker-src 'self' blob:",
+        "style-src 'self' 'unsafe-inline'",
+        "font-src 'self'",
+        "img-src 'self' data: blob: https://drive.google.com",
+        connectSrc,
+        frameSrc,
+        frameAncestors,
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join("; ");
+
     return [
       {
         // /day-out is a private invitation shared by link. Header-level
@@ -112,22 +129,24 @@ const nextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: [
-              "default-src 'self'",
-              scriptSrc,
-              // pdf.js (react-pdf resume viewer) runs in a same-origin Web
-              // Worker copied into /public; blob: covers its bootstrap path.
-              "worker-src 'self' blob:",
-              "style-src 'self' 'unsafe-inline'",
-              "font-src 'self'",
-              "img-src 'self' data: blob: https://drive.google.com",
-              connectSrc,
-              frameSrc,
-              "frame-ancestors 'none'",
-              "base-uri 'self'",
-              "form-action 'self'",
-            ].join("; "),
+            value: csp("frame-ancestors 'none'"),
           },
+        ],
+      },
+      {
+        // Demo pages under /live/ are shown inside the case studies, so this
+        // site (and only this site) may frame them. Later rules win, so these
+        // replace the DENY above. The iframe is sandboxed, which gives the
+        // page an opaque origin; its font requests are CORS requests and
+        // need the allow-origin header to load.
+        source: "/live/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          {
+            key: "Content-Security-Policy",
+            value: csp("frame-ancestors 'self'"),
+          },
+          { key: "Access-Control-Allow-Origin", value: "*" },
         ],
       },
     ];

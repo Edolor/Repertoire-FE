@@ -4,6 +4,8 @@ import Link from "next/link";
 import { work } from "#content";
 import { Badge } from "@/components/ui/Badge";
 import { WorkMedia } from "@/components/work/WorkMedia";
+import { InlineMedia } from "@/components/work/InlineMedia";
+import { splitAtMarkers } from "@/lib/inline-media";
 import { KIND_LABEL } from "@/components/work/WorkGrid";
 import { JsonLd } from "@/components/JsonLd";
 import { graph, articleNode, breadcrumbNode } from "@/lib/seo";
@@ -136,7 +138,12 @@ export default async function WorkPage({
       {w.cover && (
         <figure className="mt-10 sm:-mx-16">
           <div className="overflow-hidden border border-divider bg-bg">
-            <WorkMedia item={w.cover} eager className="h-auto object-contain" />
+            <WorkMedia
+              item={w.cover}
+              eager
+              live
+              className="h-auto object-contain"
+            />
           </div>
           {w.cover.caption && (
             <figcaption className="mt-2 text-sm text-text/60">
@@ -146,10 +153,19 @@ export default async function WorkPage({
         </figure>
       )}
 
-      <div
-        className="prose mt-10"
-        dangerouslySetInnerHTML={{ __html: w.body }}
-      />
+      <div className="mt-10">
+        {splitAtMarkers(w.body).map((part, i) =>
+          part.type === "html" ? (
+            <div
+              key={i}
+              className="prose"
+              dangerouslySetInnerHTML={{ __html: part.html }}
+            />
+          ) : (
+            <InlineMedia key={i} media={w.inline[part.key]} />
+          ),
+        )}
+      </div>
 
       {w.gallery.length > 0 && (
         <section aria-labelledby="gallery" className="mt-12 sm:-mx-16">
@@ -175,7 +191,6 @@ export default async function WorkPage({
           </div>
         </section>
       )}
-
 
       <div className="mt-10 border-t border-divider pt-6">
         <Link

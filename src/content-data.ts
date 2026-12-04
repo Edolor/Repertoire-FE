@@ -40,6 +40,7 @@ export type Work = {
   featured: boolean;
   cover?: WorkMediaItem;
   gallery: WorkMediaItem[];
+  inline: Record<string, InlineMedia>;
   links: { github?: string; live?: string; paper?: string; article?: string };
   body: string;
   permalink: string;
@@ -51,6 +52,12 @@ export type WorkMediaItem = {
   caption?: string;
   poster?: string;
   fit?: "cover" | "contain";
+  aspect?: string;
+};
+
+export type InlineMedia = {
+  items: WorkMediaItem[];
+  caption?: string;
 };
 
 export const posts = postsJson as Post[];

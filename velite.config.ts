@@ -1,5 +1,6 @@
 import { defineConfig, defineCollection, s } from "velite";
 import rehypeHighlight from "rehype-highlight";
+import { markerKeys } from "./src/lib/inline-media";
 
 // Build-time, Zod-validated content. No remote/runtime MDX: every post and
 // case study is compiled and type-checked at build, then imported as data.
@@ -35,15 +36,40 @@ const posts = defineCollection({
     .transform((d) => ({ ...d, permalink: `/writing/${d.slug}` })),
 });
 
-const media = s.object({
-  src: s.string().regex(/^\/media\/work\/[a-z0-9-]+\/[\w.-]+\.(webp|png|jpg|avif|svg|webm|mp4)$/),
-  alt: s.string().min(8).max(240),
+// A case-study file: an image or a muted loop under public/media/work/<slug>/,
+// or a live page under public/live/<slug>/ that runs in a sandboxed iframe.
+const MEDIA_FILE =
+  /^\/media\/work\/[a-z0-9-]+\/[\w.-]+\.(webp|png|jpg|avif|svg|webm|mp4)$/;
+const LIVE_PAGE = /^\/live\/[a-z0-9-]+\/(?:[\w.-]+\/)*[\w.-]+\.html$/;
+
+const media = s
+  .object({
+    src: s
+      .string()
+      .refine((v) => MEDIA_FILE.test(v) || LIVE_PAGE.test(v), {
+        message: "src must be a file in /media/work/<slug>/ or a page in /live/<slug>/",
+      }),
+    alt: s.string().min(8).max(240),
+    caption: s.string().max(240).optional(),
+    // Still frame shown before a video or live page loads, and in place of it
+    // under prefers-reduced-motion. Required for live pages.
+    poster: s.string().regex(MEDIA_FILE).optional(),
+    // "contain" shows the whole frame (charts, portrait figures); default crops.
+    fit: s.enum(["cover", "contain"]).optional(),
+    // Frame shape as "w/h", e.g. "16/10". Live pages need one, since an
+    // iframe has no size of its own.
+    aspect: s.string().regex(/^\d+\/\d+$/).optional(),
+  })
+  .refine((m) => !LIVE_PAGE.test(m.src) || (m.poster && m.aspect), {
+    message: "a live page needs a poster and an aspect",
+  });
+
+// Media placed in the middle of a case study. The body marks the spot with a
+// paragraph of its own: [[media:key]]. One item renders as a figure, several
+// as a slow carousel with a caption per step.
+const inlineMedia = s.object({
+  items: s.array(media).min(1),
   caption: s.string().max(240).optional(),
-  // Still frame shown before a video loads, and in place of it under
-  // prefers-reduced-motion.
-  poster: s.string().optional(),
-  // "contain" shows the whole frame (charts, portrait figures); default crops.
-  fit: s.enum(["cover", "contain"]).optional(),
 });
 
 const work = defineCollection({
@@ -72,6 +98,7 @@ const work = defineCollection({
       // public/media/work/<slug>/. A .webm/.mp4 src renders as a muted loop.
       cover: media.optional(),
       gallery: s.array(media).default([]),
+      inline: s.record(s.string().regex(/^[a-z0-9-]+$/), inlineMedia).default({}),
       links: s
         .object({
           github: s.string().url().optional(),
@@ -103,7 +130,19 @@ export default defineConfig({
     gfm: true,
     rehypePlugins: [[rehypeHighlight, { ignoreMissing: true, detect: false }]],
   },
-  prepare: ({ posts }) => {
+  prepare: ({ posts, work }) => {
+    // Every [[media:key]] marker needs an entry, and every entry a marker.
+    for (const w of work) {
+      const used = markerKeys(w.body);
+      const declared = Object.keys(w.inline);
+      const missing = used.filter((k) => !declared.includes(k));
+      const unused = declared.filter((k) => !used.includes(k));
+      if (missing.length || unused.length) {
+        throw new Error(
+          `${w.slug}: inline media mismatch (no entry for: ${missing.join(", ") || "none"}; no marker for: ${unused.join(", ") || "none"})`,
+        );
+      }
+    }
     const tags = new Set(posts.flatMap((p) => p.tags));
     if (tags.size > 25) {
       throw new Error(

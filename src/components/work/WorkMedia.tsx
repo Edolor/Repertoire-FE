@@ -2,6 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
+import { isLivePage, isVideo } from "@/lib/inline-media";
+import { prefersReducedMotion } from "@/lib/media";
+import { LiveFrame } from "./LiveFrame";
 
 export type WorkMediaItem = {
   src: string;
@@ -9,30 +12,45 @@ export type WorkMediaItem = {
   caption?: string;
   poster?: string;
   fit?: "cover" | "contain";
+  aspect?: string;
 };
 
-const isVideo = (src: string) => /\.(webm|mp4)$/.test(src);
-
 /**
- * One image or muted video loop. Videos start only when on screen and never
- * under prefers-reduced-motion, where the poster stands in for them.
+ * One image, muted video loop or live page. Videos start only when on screen
+ * and never under prefers-reduced-motion, where the poster stands in for them.
+ * Live pages run only where `live` is set (the case-study page itself); cards
+ * and other small spots get the poster.
  */
 export function WorkMedia({
   item,
   className,
   eager = false,
+  live = false,
+  active = true,
+  loop = true,
+  onEnded,
 }: {
   item: WorkMediaItem;
   className?: string;
   eager?: boolean;
+  live?: boolean;
+  /** False while the item sits behind another carousel slide. */
+  active?: boolean;
+  loop?: boolean;
+  onEnded?: (video: HTMLVideoElement) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const video = isVideo(item.src);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!active) {
+      // Start from the top next time this slide comes round.
+      el.pause();
+      if (el.currentTime > 0) el.currentTime = 0;
+      return;
+    }
+    if (prefersReducedMotion()) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) el.play().catch(() => {});
@@ -42,26 +60,44 @@ export function WorkMedia({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [active]);
 
   const frame = cn(
     "block h-full w-full",
     item.fit === "contain" ? "object-contain" : "object-cover object-top",
     className,
   );
+  const shape = item.aspect ? { aspectRatio: item.aspect } : undefined;
 
-  if (video) {
+  if (isLivePage(item.src)) {
+    if (live) return <LiveFrame item={item} active={active} />;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        className={frame}
+        style={shape}
+        src={item.poster}
+        alt={item.alt}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+      />
+    );
+  }
+
+  if (isVideo(item.src)) {
     return (
       <video
         ref={ref}
         className={frame}
+        style={shape}
         src={item.src}
         poster={item.poster}
         muted
-        loop
+        loop={loop}
         playsInline
         preload="none"
         aria-label={item.alt}
+        onEnded={onEnded ? (e) => onEnded(e.currentTarget) : undefined}
       />
     );
   }
@@ -71,6 +107,7 @@ export function WorkMedia({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       className={frame}
+      style={shape}
       src={item.src}
       alt={item.alt}
       loading={eager ? "eager" : "lazy"}
