@@ -150,16 +150,39 @@ describe("CoverIntro", () => {
     pause.mockClear();
 
     fireEvent.click(screen.getByRole("button", { name: "Replay intro" }));
-    expect(card(container)).toHaveAttribute("data-phase", "card");
-    expect(pause).toHaveBeenCalled();
+    // The clip wipes back down still running, so it never jumps to its
+    // first frame while it can be seen.
+    const media = container.querySelector<HTMLElement>(".cover-intro-media")!;
+    expect(media.style.clipPath).toBe("inset(100% 0 0 0)");
+    expect(media.style.transition).toContain(`${CLOSE_MS}ms`);
+    expect(pause).not.toHaveBeenCalled();
     // Same button, so keyboard focus stays put.
     expect(screen.getByRole("button", { name: "Skip intro" })).toBeInTheDocument();
 
-    tick(CLOSE_MS + HOLD_MS - 100);
+    tick(CLOSE_MS);
+    expect(card(container)).toHaveAttribute("data-phase", "card");
+    expect(pause).toHaveBeenCalled();
+
+    tick(HOLD_MS - 100);
     expect(card(container)).toHaveAttribute("data-phase", "card");
     tick(100);
     tick(REVEAL_MS);
     expect(card(container)).toHaveAttribute("data-phase", "open");
+  });
+
+  it("goes back to the running clip when Skip is pressed while Replay closes", () => {
+    const { container } = render(<CoverIntro item={clip} intro={intro} />);
+    tick(HOLD_MS);
+    tick(REVEAL_MS);
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    fireEvent.click(screen.getByRole("button", { name: "Replay intro" }));
+    tick(CLOSE_MS - 100);
+    pause.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Skip intro" }));
+    expect(card(container)).toHaveAttribute("data-phase", "open");
+    tick(CLOSE_MS);
+    expect(card(container)).toHaveAttribute("data-phase", "open");
+    expect(pause).not.toHaveBeenCalled();
   });
 
   it("uses the plain hold again once the Replay hold has been spent", () => {

@@ -40,7 +40,9 @@ function figureSize(longest: number, cols: number) {
   return `clamp(1.15rem, ${cqw.toFixed(2)}cqw, 3rem)`;
 }
 
-type Phase = "card" | "opening" | "open";
+// "closing" is the wipe back down after Replay: the clip keeps running until
+// it is covered, so it never jumps to its first frame in view.
+type Phase = "card" | "opening" | "open" | "closing";
 
 /**
  * A flagship cover that opens on its numbers. The card fills the cover's
@@ -67,7 +69,6 @@ export function CoverIntro({
   // Read after mount so the server and first client render match. Layout for
   // reduced motion comes from motion-reduce classes, so nothing jumps.
   const [reduced, setReduced] = useState(false);
-  const holdFor = useRef(HOLD_MS);
 
   useEffect(() => setReduced(prefersReducedMotion()), []);
 
@@ -88,19 +89,18 @@ export function CoverIntro({
       const t = setTimeout(() => setPhase("open"), REVEAL_MS);
       return () => clearTimeout(t);
     }
-    // Scrolling away mid-hold starts the hold over next time. The longer
-    // hold after Replay covers its close once only.
-    if (phase === "card" && inView) {
-      const t = setTimeout(() => {
-        holdFor.current = HOLD_MS;
-        setPhase("opening");
-      }, holdFor.current);
+    if (phase === "closing") {
+      const t = setTimeout(() => setPhase("card"), CLOSE_MS);
       return () => clearTimeout(t);
     }
-    if (!inView) holdFor.current = HOLD_MS;
+    // Scrolling away mid-hold starts the hold over next time.
+    if (phase === "card" && inView) {
+      const t = setTimeout(() => setPhase("opening"), HOLD_MS);
+      return () => clearTimeout(t);
+    }
   }, [phase, inView, reduced]);
 
-  const shown = phase === "card";
+  const shown = phase === "card" || phase === "closing";
   const longest = Math.max(...intro.stats.map((s) => s.value.length));
   // Four stats in one row leave the card mostly empty above them, so four
   // are set as two rows of two, which fills the frame at a larger size.
@@ -161,7 +161,7 @@ export function CoverIntro({
             eager
             live
             expandable
-            active={reduced || phase === "open"}
+            active={reduced || phase === "open" || phase === "closing"}
             className="h-auto object-contain md:h-full md:w-full"
           />
         </div>
@@ -171,15 +171,11 @@ export function CoverIntro({
         <button
           type="button"
           onClick={() => {
-            // Skip only ever moves forward: mid-wipe it finishes the wipe.
-            if (shown) {
-              setPhase("opening");
-            } else if (phase === "opening") {
-              setPhase("open");
-            } else {
-              holdFor.current = HOLD_MS + CLOSE_MS;
-              setPhase("card");
-            }
+            // Skip only ever moves forward: mid-wipe, either way, it goes
+            // straight to the running clip.
+            if (phase === "card") setPhase("opening");
+            else if (phase === "open") setPhase("closing");
+            else setPhase("open");
           }}
           className="cover-intro-toggle font-mono text-xs text-text/70 hover:text-text motion-reduce:hidden"
         >
