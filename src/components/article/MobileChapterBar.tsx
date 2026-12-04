@@ -85,6 +85,8 @@ export function MobileChapterBar({ sections }: { sections: Section[] }) {
                 aria-current={s.id === active ? "location" : undefined}
                 className={cn("rail-row", s.id === active && "is-active")}
                 onClick={(e) => {
+                  // As on the rail: a modified click opens the link as the browser would.
+                  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   e.preventDefault();
                   setOpen(false);
                   scrollToId(s.id);

@@ -114,4 +114,17 @@ describe("MobileChapterBar", () => {
     expect(toggle()).toHaveAttribute("aria-expanded", "false");
     expect(sheet()).not.toBeVisible();
   });
+
+  it("leaves a modified click on a row to the browser, for a new tab or window", () => {
+    const into = vi.fn();
+    document.getElementById("limits")!.scrollIntoView = into;
+    render(<MobileChapterBar sections={sections} />);
+    fireEvent.click(toggle());
+    const row = screen.getByRole("link", { name: /Where it stops/ });
+    for (const mod of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }]) {
+      expect(fireEvent.click(row, mod)).toBe(true);
+    }
+    expect(into).not.toHaveBeenCalled();
+    expect(sheet()).toBeVisible();
+  });
 });
