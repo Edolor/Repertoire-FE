@@ -87,18 +87,21 @@ describe("rehypeMarginNotes", () => {
     const inside = (open: string, close: string) =>
       gfm("The note.").replace(/<p>(Text with a note.*?)<\/p>/s, `${open}$1${close}`);
     expect(() => run(inside("<h2>", "</h2>"), rehypeMarginNotes)).toThrow(
-      /Footnote reference 1 is in a heading \("Text with a note1\."\)\. Cite notes only from a paragraph or a list item\./,
+      /Footnote reference 1 is in a heading \("Text with a note\."\)\. Cite notes only from a paragraph or a list item\./,
     );
     expect(() =>
       run(inside("<table><tbody><tr><td>", "</td></tr></tbody></table>"), rehypeMarginNotes),
-    ).toThrow(/Footnote reference 1 is in a table/);
+    ).toThrow(/Footnote reference 1 is in a table cell \("Text with a note\."\)/);
     expect(() => run(inside("<blockquote><p>", "</p></blockquote>"), rehypeMarginNotes)).toThrow(
       /Footnote reference 1 is in a quote/,
     );
     // A callout has already become an aside by the time notes run.
     expect(() =>
-      run(inside('<aside class="callout"><div class="callout-body"><p>', "</p></div></aside>"), rehypeMarginNotes),
-    ).toThrow(/Footnote reference 1 is in a quote/);
+      run(
+        inside('<aside class="callout"><p class="callout-label">Note</p><div class="callout-body"><p>', "</p></div></aside>"),
+        rehypeMarginNotes,
+      ),
+    ).toThrow(/Footnote reference 1 is in a callout \("Text with a note\."\)/);
     // A list item inside a quote is still a quote.
     expect(() => run(inside("<blockquote><ul><li>", "</li></ul></blockquote>"), rehypeMarginNotes)).toThrow(
       /is in a quote/,

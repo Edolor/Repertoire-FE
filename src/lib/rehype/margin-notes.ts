@@ -31,15 +31,26 @@ function noteContent(li: Element): ElementContent[] {
   return out;
 }
 
-/** The block a reference may not sit in, if any of its ancestors is one. */
-function placeOf(ancestors: (Root | Element)[]): string | null {
-  for (const a of ancestors) {
+/** The nearest block a reference may not sit in, and that block's label. */
+function placeOf(ancestors: (Root | Element)[]): [string, Element] | null {
+  for (const a of [...ancestors].reverse()) {
     if (a.type !== "element") continue;
-    if (/^h[1-6]$/.test(a.tagName)) return "a heading";
-    if (a.tagName === "td" || a.tagName === "th" || a.tagName === "table") return "a table";
-    if (a.tagName === "blockquote" || a.tagName === "aside") return "a quote";
+    if (/^h[1-6]$/.test(a.tagName)) return ["a heading", a];
+    if (a.tagName === "td" || a.tagName === "th") return ["a table cell", a];
+    if (a.tagName === "blockquote") return ["a quote", a];
+    if (a.tagName === "aside") {
+      const body = a.children.find((c): c is Element => isEl(c) && String(c.properties?.className ?? "").includes("callout-body"));
+      return ["a callout", body ?? a];
+    }
   }
   return null;
+}
+
+/** Text of a block without its reference numbers, to name it in an error. */
+function plain(node: ElementContent): string {
+  if (node.type === "text") return node.value;
+  if (node.type !== "element" || node.tagName === "sup") return "";
+  return node.children.map(plain).join("");
 }
 
 export function rehypeMarginNotes() {
@@ -85,9 +96,9 @@ export function rehypeMarginNotes() {
       // against the quote rather than the measure.
       const place = placeOf(ancestors);
       if (place) {
-        const where = textOf(block).replace(/\s+/g, " ").trim().slice(0, 40);
+        const where = plain(place[1]).replace(/\s+/g, " ").trim().slice(0, 40);
         throw new Error(
-          `Footnote reference ${num} is in ${place} ("${where}"). Cite notes only from a paragraph or a list item.`,
+          `Footnote reference ${num} is in ${place[0]} ("${where}"). Cite notes only from a paragraph or a list item.`,
         );
       }
 
