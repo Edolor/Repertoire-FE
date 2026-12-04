@@ -54,6 +54,9 @@ export function SmoothScroll() {
 
     // Make in-page anchor clicks use Lenis so deep links glide, not jump.
     const onClick = (e: MouseEvent) => {
+      // A modified or non-primary click is the reader asking for a new tab
+      // or window: leave it to the browser.
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as HTMLElement)?.closest?.('a[href*="#"]') as
         | HTMLAnchorElement
         | null;
