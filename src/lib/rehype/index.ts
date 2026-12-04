@@ -10,5 +10,5 @@ export { rehypeMarginNotes } from "./margin-notes";
 export { rehypeCharts } from "./charts";
 export { rehypeTables } from "./tables";
 export { rehypeFigures } from "./figures";
-export { rehypeCodeFigures } from "./code";
+export { rehypeCodeFigures, rehypeInlineCode } from "./code";
 export { rehypeHeadings } from "./headings";

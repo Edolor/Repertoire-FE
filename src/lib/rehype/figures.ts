@@ -20,7 +20,7 @@ function imageParagraph(node: unknown): Element | null {
 export function shortTitle(caption: Element): string {
   const lead = caption.children.find((c): c is Element => isEl(c, "b", "strong"));
   let t = lead ? textOf(lead) : textOf(caption).split(/(?<=[.!?])\s/)[0];
-  t = t.replace(/[.:]\s*$/, "");
+  t = t.replace(/`/g, "").replace(/[.:]\s*$/, "");
   return t.length > 64 ? `${t.slice(0, 61).replace(/\s+\S*$/, "")}…` : t;
 }
 
@@ -31,8 +31,25 @@ function captionChildren(title: string) {
   );
 }
 
+/** Backtick spans written into a raw HTML caption become `code`. */
+function codeInCaption(caption: Element) {
+  caption.children = caption.children.flatMap((c) =>
+    c.type === "text" && /`[^`]+`/.test(c.value) ? captionChildren(c.value) : [c],
+  );
+  elementChildren(caption).forEach((c) => {
+    if (c.tagName !== "code") codeInCaption(c);
+  });
+}
+
 export function rehypeFigures() {
   return (tree: Root) => {
+    tree.children.forEach((node) => {
+      if (!isEl(node, "figure")) return;
+      elementChildren(node)
+        .filter((c) => c.tagName === "figcaption")
+        .forEach(codeInCaption);
+    });
+
     tree.children.forEach((node, i) => {
       const img = imageParagraph(node);
       if (!img) return;

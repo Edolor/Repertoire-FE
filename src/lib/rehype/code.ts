@@ -6,7 +6,7 @@
  * <pre> blocks can name themselves with data-title.
  */
 import type { Root } from "hast";
-import { addClass, el, isEl, text, walk, type Element } from "./hast";
+import { addClass, el, hasClass, isEl, text, walk, type Element } from "./hast";
 import { icon } from "./icons";
 
 const LANGUAGES: Record<string, string> = {
@@ -101,6 +101,41 @@ export function rehypeCodeFigures() {
       const i = parent.children.indexOf(node);
       parent.children[i] = figure;
       return "skip";
+    });
+  };
+}
+
+/** Inline code this short never breaks inside, nor away from its punctuation. */
+const SHORT = 24;
+
+/**
+ * Keeps a short inline `code` span on one line with the brackets and
+ * punctuation touching it, so "(`ready()`)" never wraps as "(`ready()`" and
+ * a lone ")" on the next line.
+ */
+export function rehypeInlineCode() {
+  return (tree: Root) => {
+    walk(tree, (node) => {
+      if (node.tagName === "pre" || hasClass(node, "nowrap")) return "skip";
+      for (let i = 0; i < node.children.length; i++) {
+        const code = node.children[i];
+        if (!isEl(code, "code")) continue;
+        const len = code.children.reduce((n, c) => n + (c.type === "text" ? c.value.length : 0), 0);
+        if (len === 0 || len > SHORT) continue;
+        const before = node.children[i - 1];
+        const after = node.children[i + 1];
+        const lead = before?.type === "text" ? /[(["'“]+$/.exec(before.value)?.[0] ?? "" : "";
+        const tail = after?.type === "text" ? /^[)\]"'”.,;:!?]+/.exec(after.value)?.[0] ?? "" : "";
+        if (!lead && !tail) continue;
+        const group = el("span", { className: ["nowrap"] }, [
+          ...(lead ? [text(lead)] : []),
+          code,
+          ...(tail ? [text(tail)] : []),
+        ]);
+        if (lead && before?.type === "text") before.value = before.value.slice(0, -lead.length);
+        if (tail && after?.type === "text") after.value = after.value.slice(tail.length);
+        node.children[i] = group;
+      }
     });
   };
 }

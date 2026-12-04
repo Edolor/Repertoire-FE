@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseMeta, rehypeCodeFigures } from "./code";
+import { parseMeta, rehypeCodeFigures, rehypeInlineCode } from "./code";
 import { dom, run } from "./test-utils";
 
 // rehype-parse drops unknown properties, so the fence meta is set the way
@@ -60,5 +60,22 @@ describe("rehypeCodeFigures", () => {
     const lined = dom(run(html, withMeta("lines"), rehypeCodeFigures));
     expect(lined.querySelector(".code-gutter")!.textContent).toBe("1\n2\n3");
     expect(lined.querySelector(".code-gutter")!.getAttribute("aria-hidden")).toBe("true");
+  });
+});
+
+describe("rehypeInlineCode", () => {
+  it("keeps short code with the punctuation that touches it", () => {
+    const out = dom(run("<p>Run (<code>npm i</code>), then go.</p>", rehypeInlineCode));
+    const span = out.querySelector("span.nowrap")!;
+    expect(span.textContent).toBe("(npm i),");
+    expect(span.querySelector("code")!.textContent).toBe("npm i");
+    expect(out.querySelector("p")!.textContent).toBe("Run (npm i), then go.");
+  });
+
+  it("leaves code with spaces around it, long code and code blocks alone", () => {
+    const long = "a".repeat(30);
+    const html = `<p>Use <code>x</code> here and <code>${long}</code>.</p><pre><code>y</code>.</pre>`;
+    const out = dom(run(html, rehypeInlineCode));
+    expect(out.querySelectorAll("span.nowrap")).toHaveLength(0);
   });
 });

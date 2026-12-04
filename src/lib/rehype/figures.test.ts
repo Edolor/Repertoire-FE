@@ -19,6 +19,13 @@ describe("rehypeFigures", () => {
     expect(cap.textContent).toBe("Output of create-next-app here");
   });
 
+  it("renders backtick spans in a raw HTML figure caption as code", () => {
+    const html = "<figure><ol></ol><figcaption><b>Steps.</b> Calls `get_message` first.</figcaption></figure>";
+    const cap = dom(run(html, rehypeFigures)).querySelector("figcaption")!;
+    expect(cap.querySelector("code")!.textContent).toBe("get_message");
+    expect(cap.textContent).toBe("Steps. Calls get_message first.");
+  });
+
   it("wraps an uncaptioned image too, so zoom applies", () => {
     const out = dom(run('<p><img src="/a.webp" alt="x"></p>', rehypeFigures));
     expect(out.querySelector("figure img")).not.toBeNull();

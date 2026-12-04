@@ -1,6 +1,7 @@
 import type { InlineMedia as InlineMediaData } from "@/content-data";
 import { MediaCarousel } from "./MediaCarousel";
 import { WorkMedia } from "./WorkMedia";
+import { InlineCode, plainCaption } from "@/components/article/InlineCode";
 
 // On phones the media runs edge to edge (the article has 20px gutters there),
 // so the clips are as large as the screen allows. From 1280px it breaks out
@@ -19,8 +20,8 @@ export function InlineMedia({ media }: { media: InlineMediaData }) {
           <WorkMedia item={m} live expandable className="h-auto" />
         </div>
         {(m.caption ?? caption) && (
-          <figcaption className="mt-2 text-sm text-text/60 max-md:px-5">
-            {m.caption ?? caption}
+          <figcaption className="mt-2 text-sm text-text/70 max-md:px-5">
+            <InlineCode text={(m.caption ?? caption)!} />
           </figcaption>
         )}
       </figure>
@@ -29,10 +30,10 @@ export function InlineMedia({ media }: { media: InlineMediaData }) {
 
   return (
     <figure className={BLEED}>
-      <MediaCarousel items={items} label={caption ?? items[0].alt} />
+      <MediaCarousel items={items} label={plainCaption(caption ?? items[0].alt)} />
       {caption && (
-        <figcaption className="mt-2 border-t border-divider pt-2 text-sm text-text/55 max-md:mx-5">
-          {caption}
+        <figcaption className="mt-2 border-t border-divider pt-2 text-sm text-text/70 max-md:mx-5">
+          <InlineCode text={caption} />
         </figcaption>
       )}
     </figure>

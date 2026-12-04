@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { isVideo } from "@/lib/inline-media";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { WorkMedia, type WorkMediaItem } from "./WorkMedia";
+import { InlineCode, plainCaption } from "@/components/article/InlineCode";
 
 /** How long a still or live slide stays up before the next one. */
 export const SLIDE_MS = 5500;
@@ -136,7 +137,7 @@ export function MediaCarousel({
           <span className="mr-2 font-mono text-xs text-text/50">
             {index + 1}/{n}
           </span>
-          {current.caption ?? current.alt}
+          <InlineCode text={current.caption ?? current.alt} />
         </p>
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
           <button
@@ -151,7 +152,7 @@ export function MediaCarousel({
             <button
               key={m.src}
               type="button"
-              aria-label={`Step ${i + 1}: ${m.caption ?? m.alt}`}
+              aria-label={`Step ${i + 1}: ${plainCaption(m.caption ?? m.alt)}`}
               aria-current={i === index ? "step" : undefined}
               onClick={() => go(i)}
               className={cn(
