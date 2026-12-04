@@ -10,7 +10,7 @@
     "prebuild": "npm run copy-pdf-worker && npm run content",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint src",
     "smoke": "playwright test",
     "test": "vitest run",
     "test:watch": "vitest",
