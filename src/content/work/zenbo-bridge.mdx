@@ -13,6 +13,10 @@ year: 2026
 role: "Sole engineer"
 stack: ["Java", "Android 6", "ASUS Zenbo SDK", "NanoHTTPD", "Python", "Bash"]
 featured: false
+cover:
+  src: /media/work/zenbo-bridge/stress-test.webp
+  alt: "Terminal output from the end of a stress run against the robot: messages shown, confirmation screens timing out, bad input rejected with 400, service health checks, then 43 passed, 0 failed"
+  caption: "The last part of a silent stress run against the robot over Wi-Fi."
 ---
 
 The original Zenbo runs Android 6.0.1 and has no remote interface of its own. I wrote a small app for the robot that serves an HTTP API on port 8080. It speaks, switches between 27 built-in faces, turns the head, takes photos, listens for a spoken answer, and shows an editable confirmation box on its screen.

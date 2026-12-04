@@ -13,6 +13,10 @@ year: 2026
 role: "Sole engineer"
 stack: ["Django", "PostgreSQL", "pgvector", "gemini-embedding-001", "gemini-2.5-flash-lite", "Server-sent events", "Next.js"]
 featured: false
+cover:
+  src: /media/work/site-assistant/injection-refusal.webp
+  alt: "Terminal session against the assistant's endpoint: an injection attempt gets a refusal, and the stored messages show the refusal reason and an email address replaced by REDACTED_EMAIL"
+  caption: "Run locally with the offline test model: the injection attempt is refused and logged with its reason, and the email address is redacted before it is stored."
 ---
 
 The assistant only knows what my portfolio says. It is built and tested but not deployed yet. An ingest command reads the sitemap, splits each page into 1,500-character chunks with a 200-character overlap, and hashes every chunk so unchanged text is never embedded twice. Embeddings come from gemini-embedding-001. Its native width is 3,072, so I request 768 dimensions through Matryoshka output dimensionality, which keeps the pgvector HNSW index under its 2,000-dimension limit. Retrieval takes the 4 nearest chunks by cosine distance, and an admin switch can pull any chunk out of reach.
