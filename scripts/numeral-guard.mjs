@@ -13,8 +13,11 @@
 // numbers are skipped.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+// fileURLToPath, not URL.pathname: that keeps spaces as %20 and Windows
+// drives as /C:/.
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const CONTENT = join(ROOT, "src/content");
 const DEFAULT_SNAPSHOT = join(ROOT, ".numeral-snapshot.json");
 const TOKEN = /\d+(?:[.,]\d+)*/g;
