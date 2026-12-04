@@ -36,5 +36,17 @@ export function byId(root: ParentNode, id: string): HTMLElement | null {
   return root.querySelector<HTMLElement>(`[id="${CSS.escape(id)}"]`);
 }
 
+/**
+ * A URL fragment as the id it names. A stray "%" (a hand-typed "#100%")
+ * is not valid percent-encoding and would throw, so it stays as typed.
+ */
+export function decodeHash(hash: string): string {
+  try {
+    return decodeURIComponent(hash);
+  } catch {
+    return hash;
+  }
+}
+
 /** Two-digit index numeral: 1 -> "01". */
 export const pad2 = (n: number) => String(n).padStart(2, "0");

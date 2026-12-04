@@ -19,6 +19,7 @@ import { OS_APPS, APP_BY_ID, type AppId, type OsApp } from "./osApps";
 import { publishedPosts, publishedWork, formatDate } from "@/lib/content";
 import { markersAsStills } from "@/lib/inline-media";
 import { ArticleBody } from "@/components/interactive/ArticleBody";
+import { decodeHash } from "@/components/article/scroll";
 
 // In OS mode the document site is hidden behind the shell, so a normal
 // <Link> to a detail page would navigate "underneath" the desktop and appear
@@ -298,7 +299,7 @@ export function OsShell() {
       // #, a note or a reference) is the article's own; it scrolls there.
       const body = anchor.closest(".prose");
       if (href.startsWith("#") && body) {
-        const id = decodeURIComponent(href.slice(1));
+        const id = decodeHash(href.slice(1));
         if (Array.from(body.querySelectorAll("[id]")).some((el) => el.id === id)) return;
       }
 

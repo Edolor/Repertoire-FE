@@ -251,6 +251,32 @@ describe("enhanceArticle", () => {
     history.replaceState(null, "", "#");
   });
 
+  it("survives a hash that is not valid percent-encoding, and still cleans up", () => {
+    // A hand-typed /writing/<slug>#100% would make decodeURIComponent throw.
+    history.replaceState(null, "", "#100%");
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    const onZoom = vi.fn();
+    const root = mount(
+      '<figure><img src="/a.webp" alt="A"></figure>' +
+        '<div class="hd"><h2 id="100%">Full</h2><a class="hd-anchor" href="#100%">#</a></div>' +
+        '<p><a href="#100%">back up</a></p>',
+    );
+    const h2 = root.querySelector<HTMLElement>("h2")!;
+    h2.scrollIntoView = vi.fn();
+    try {
+      let cleanup = () => {};
+      expect(() => (cleanup = enhanceArticle(root, { onZoom }))).not.toThrow();
+      root.querySelector(".hd-anchor")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      expect(h2.scrollIntoView).toHaveBeenCalledOnce();
+      expect(root.querySelector("p a")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))).toBe(false);
+      cleanup();
+      root.querySelector("img")!.click();
+      expect(onZoom).not.toHaveBeenCalled();
+    } finally {
+      history.replaceState(null, "", "#");
+    }
+  });
+
   it("leaves a link to something outside the article to the browser", () => {
     const root = mount('<p><a href="#contact">Contact</a></p>');
     enhanceArticle(root, { onZoom: () => {} });

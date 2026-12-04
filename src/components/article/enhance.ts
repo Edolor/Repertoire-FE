@@ -1,5 +1,5 @@
 import { prefersReducedMotion } from "@/lib/media";
-import { byId, scrollToId } from "./scroll";
+import { byId, decodeHash, scrollToId } from "./scroll";
 
 /**
  * Copy text to the clipboard, returning whether it worked. Prefers the async
@@ -136,7 +136,7 @@ export function enhanceArticle(
       const ev = e as MouseEvent;
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       e.preventDefault();
-      const id = decodeURIComponent(a.hash.slice(1));
+      const id = decodeHash(a.hash.slice(1));
       const url = `${location.origin}${permalink ?? location.pathname}#${id}`;
       void copyText(url).then((ok) => {
         announce(ok ? "Link copied" : "Could not copy the link");
@@ -156,7 +156,7 @@ export function enhanceArticle(
     on(a, "click", (e) => {
       const ev = e as MouseEvent;
       if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-      const id = decodeURIComponent(a.hash.slice(1));
+      const id = decodeHash(a.hash.slice(1));
       const target = /^note-\d+$/.test(id) ? shownNote(root, id) : byId(root, id);
       if (!target) return;
       e.preventDefault();
@@ -166,7 +166,7 @@ export function enhanceArticle(
 
   // A #note-N deep link on a wide screen points at the hidden inline copy,
   // which the browser cannot scroll to; bring the float copy up instead.
-  const hash = decodeURIComponent(location.hash.slice(1));
+  const hash = decodeHash(location.hash.slice(1));
   if (/^note-\d+$/.test(hash)) {
     const note = shownNote(root, hash);
     if (note && note.id !== hash) note.scrollIntoView({ block: "start" });

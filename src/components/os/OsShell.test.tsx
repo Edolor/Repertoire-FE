@@ -23,7 +23,8 @@ vi.mock("#content", () => ({
       body:
         '<div class="hd hd-2"><h2 id="results">Results</h2><a class="hd-anchor" href="#results">#</a></div>' +
         '<p>Text<sup class="note-ref"><a href="#note-1" id="note-ref-1">1</a></sup>.</p>' +
-        '<aside class="mnote mnote-inline" id="note-1">1 The note.</aside>',
+        '<aside class="mnote mnote-inline" id="note-1">1 The note.</aside>' +
+        '<p><a href="#100%">A stray percent</a></p>',
     },
   ],
   work: [],
@@ -52,6 +53,21 @@ describe("OsShell reader window", () => {
     }
     expect(disable).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it("lets a link whose hash is not valid percent-encoding through without throwing", () => {
+    const errors: unknown[] = [];
+    const onError = (e: ErrorEvent) => {
+      errors.push(e.error);
+      e.preventDefault();
+    };
+    window.addEventListener("error", onError);
+    render(<OsShell />);
+    fireEvent.click(screen.getByRole("link", { name: /A post/ }));
+    const reader = screen.getByRole("dialog", { name: "A post" });
+    fireEvent.click(within(reader).getByRole("link", { name: "A stray percent" }));
+    window.removeEventListener("error", onError);
+    expect(errors).toEqual([]);
   });
 
   it("shows a post's dek above its body, since the body no longer starts with it", () => {
