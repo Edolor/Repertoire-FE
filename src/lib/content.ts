@@ -17,4 +17,7 @@ export const formatDate = (iso: string) =>
     year: "numeric",
     month: "long",
     day: "numeric",
+    // Dates are calendar days ("2026-12-03"); read them as such, not as
+    // midnight UTC shifted into the build machine's time zone.
+    timeZone: "UTC",
   });
