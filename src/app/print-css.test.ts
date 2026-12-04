@@ -34,7 +34,7 @@ describe("print styles", () => {
   });
 
   it("leave out the reading controls", () => {
-    for (const s of [".article-rail", ".chapter-bar", ".code-copy", ".hd-anchor", ".back-to-top"]) {
+    for (const s of [".article-rail", ".chapter-bar", ".code-copy", ".hd-anchor", ".back-to-top", ".cover-intro-toggle"]) {
       expect(ruleFor(s), s).toMatch(/display:\s*none\s*!important/);
     }
   });

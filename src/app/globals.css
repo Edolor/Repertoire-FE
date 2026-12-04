@@ -2211,6 +2211,7 @@ html.os-mode body::before {
   .code-copy,
   .hd-anchor,
   .back-to-top,
+  .cover-intro-toggle,
   .prose .mnote-float {
     display: none !important;
   }
