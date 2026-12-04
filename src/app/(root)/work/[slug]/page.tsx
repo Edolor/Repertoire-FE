@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { work } from "#content";
-import { Badge } from "@/components/ui/Badge";
+import { publishedWork } from "@/lib/content";
+import { figureList, sections } from "@/lib/article-outline";
+import { ArticleFrame, Eyebrow, TitleBlock } from "@/components/article/ArticleFrame";
+import { ArticleEnhancer } from "@/components/article/ArticleEnhancer";
+import { Byline, type BylineField } from "@/components/article/Byline";
+import { FactLinks, FactsRail, type Fact } from "@/components/article/FactsRail";
+import { RailIndex } from "@/components/article/RailIndex";
+import { MobileChapterBar } from "@/components/article/MobileChapterBar";
+import { Colophon } from "@/components/article/Colophon";
 import { WorkMedia } from "@/components/work/WorkMedia";
 import { CoverIntro } from "@/components/work/CoverIntro";
 import { GalleryViewer } from "@/components/work/GalleryViewer";
@@ -17,7 +24,7 @@ import { graph, articleNode, breadcrumbNode } from "@/lib/seo";
 // from the CDN instead of spinning up an on-demand render.
 export const dynamicParams = false;
 
-const COVER_FRAME = "overflow-hidden border-y border-divider bg-bg sm:border";
+const COVER_FRAME = "overflow-hidden border-y border-divider bg-bg md:border";
 
 export function generateStaticParams() {
   return work.filter((w) => !w.draft).map((w) => ({ slug: w.slug }));
@@ -62,7 +69,9 @@ export default async function WorkPage({
       ["Code", w.links.github],
       ["Live", w.links.live],
     ] satisfies [string, string | undefined][]
-  ).filter((l): l is [string, string] => Boolean(l[1]));
+  )
+    .filter((l): l is [string, string] => Boolean(l[1]))
+    .map(([label, href]) => ({ label, href }));
 
   const ld = graph(
     articleNode({
@@ -80,127 +89,86 @@ export default async function WorkPage({
     ]),
   );
 
+  const toc = sections(w.body);
+  const long = toc.length >= 3;
+  const figs = figureList(w.body);
+  const i = publishedWork.findIndex((x) => x.slug === w.slug);
+  const next = publishedWork.length > 1 ? publishedWork[(i + 1) % publishedWork.length] : undefined;
+
+  const stack = w.stack.length > 0 ? w.stack.join(", ") : null;
+  const facts: Fact[] = [
+    ...(w.role ? [{ label: "Role", value: w.role }] : []),
+    { label: "Year", value: String(w.year) },
+    ...(stack ? [{ label: "Stack", value: stack }] : []),
+    ...(links.length ? [{ label: "Links", value: <FactLinks links={links} /> }] : []),
+  ];
+  // Long pieces carry the facts in the byline; short ones in the rail (or,
+  // below 1280px, a small table under the byline). Once per page either way.
+  const bylineFields: BylineField[] = long
+    ? [
+        { label: "Year", value: String(w.year) },
+        ...(w.role ? [{ label: "Role", value: w.role }] : []),
+        ...(stack ? [{ label: "Stack", value: stack, wide: true }] : []),
+        ...(links.length ? [{ label: "Links", value: <FactLinks links={links} />, wide: true }] : []),
+      ]
+    : [];
+
+  const cover = w.cover && (
+    // The project's own clip leads the page, rising into place like the home
+    // hero (still under reduced motion). Flagships open on their numbers first.
+    <figure className="hero-rise work-cover flow-root">
+      {w.intro ? (
+        <CoverIntro item={w.cover} intro={w.intro} frameClassName={COVER_FRAME} />
+      ) : (
+        <div className={COVER_FRAME}>
+          <WorkMedia item={w.cover} eager live expandable className="h-auto object-contain" />
+        </div>
+      )}
+      {w.cover.caption && <figcaption className="work-cover-caption">{w.cover.caption}</figcaption>}
+    </figure>
+  );
+
   return (
-    <article className="mx-auto w-full max-w-3xl px-5 pb-8 pt-6 sm:px-8 sm:pb-12 sm:pt-10">
+    <>
       <JsonLd data={ld} />
-      <Link
-        href="/work"
-        className="font-mono text-xs text-text/55 hover:text-text"
-      >
-        &lt; all work
-      </Link>
-      {w.cover && (
-        // The project's own clip leads the page: wider than the text column
-        // and rising into place like the home hero (still under reduced motion).
-        // Flagships with an intro open on their numbers first.
-        <figure className="hero-rise mt-6 -mx-5 flow-root sm:-mx-8 min-[900px]:-mx-16 lg:-mx-32 xl:-mx-48">
-          {w.intro ? (
-            <CoverIntro item={w.cover} intro={w.intro} frameClassName={COVER_FRAME} />
-          ) : (
-            <div className={COVER_FRAME}>
-              <WorkMedia
-                item={w.cover}
-                eager
-                live
-                expandable
-                className="h-auto object-contain"
-              />
-            </div>
-          )}
-          {w.cover.caption && (
-            <figcaption className="mt-2 px-5 text-sm text-text/60 sm:px-0">
-              {w.cover.caption}
-            </figcaption>
-          )}
-        </figure>
-      )}
-
-      <p className="mt-8 font-mono text-[11px] uppercase tracking-widest text-text/55">
-        {KIND_LABEL[w.kind]} · {w.client} · {w.year}
-      </p>
-      <h1 className="mt-2 text-balance text-3xl font-bold leading-tight sm:text-4xl">
-        {w.title}
-      </h1>
-      <p className="mt-3 text-pretty text-lg text-text/70">{w.summary}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {w.tags.map((t) => (
-          <Badge key={t}>{t}</Badge>
-        ))}
-      </div>
-      <p className="mt-6 border-l-2 border-accent pl-4 text-text/85">
-        {w.outcome}
-      </p>
-
-      <dl className="mt-8 grid gap-x-8 gap-y-4 border-y border-divider py-5 font-mono text-xs sm:grid-cols-3">
-        {w.role && (
-          <div>
-            <dt className="uppercase tracking-widest text-text/50">Role</dt>
-            <dd className="mt-1 text-text/85">{w.role}</dd>
-          </div>
-        )}
-        {w.stack.length > 0 && (
-          <div className="sm:col-span-2">
-            <dt className="uppercase tracking-widest text-text/50">Stack</dt>
-            <dd className="mt-1 text-text/85">{w.stack.join(" · ")}</dd>
-          </div>
-        )}
-        {links.length > 0 && (
-          <div className="sm:col-span-3">
-            <dt className="uppercase tracking-widest text-text/50">Links</dt>
-            <dd className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
-              {links.map(([label, href]) => (
-                <a
-                  key={label}
-                  href={href}
-                  {...(href.startsWith("/")
-                    ? {}
-                    : { target: "_blank", rel: "noopener noreferrer" })}
-                  className="text-link hover:underline"
-                >
-                  {label} &gt;
-                </a>
-              ))}
-            </dd>
-          </div>
-        )}
-      </dl>
-
-      <div className="mt-10">
-        {splitAtMarkers(w.body).map((part, i) =>
-          part.type === "html" ? (
-            <div
-              key={i}
-              className="prose"
-              dangerouslySetInnerHTML={{ __html: part.html }}
-            />
-          ) : (
-            <InlineMedia key={i} media={w.inline[part.key]} />
-          ),
-        )}
-      </div>
-
-      {w.gallery.length > 0 && (
-        <section aria-labelledby="gallery" className="mt-12 -mx-5 sm:-mx-8 min-[900px]:-mx-16 lg:-mx-32 xl:-mx-48">
-          <h2
-            id="gallery"
-            className="px-5 font-mono text-xs uppercase tracking-[0.15em] text-text/60 sm:px-0"
+      <ArticleFrame
+        long={long}
+        cover={cover}
+        head={
+          <TitleBlock
+            eyebrow={<Eyebrow href="/work" parts={[KIND_LABEL[w.kind], w.client, String(w.year)]} />}
+            title={w.title}
+            dek={w.outcome}
+            byline={<Byline fields={bylineFields} />}
           >
-            Screens
-          </h2>
-          <div className="mt-4">
-            <GalleryViewer items={w.gallery} />
-          </div>
-        </section>
-      )}
+            {!long && <FactsRail facts={facts} variant="inline" />}
+          </TitleBlock>
+        }
+        bar={long ? <MobileChapterBar sections={toc} /> : undefined}
+        rail={long ? <RailIndex sections={toc} figures={figs} /> : <FactsRail facts={facts} variant="rail" />}
+        end={<Colophon next={next && { title: next.title, href: next.permalink }} />}
+      >
+        <ArticleEnhancer>
+          {splitAtMarkers(w.body).map((part, k) =>
+            part.type === "html" ? (
+              <div key={k} className="prose article-prose" dangerouslySetInnerHTML={{ __html: part.html }} />
+            ) : (
+              <InlineMedia key={k} media={w.inline[part.key]} />
+            ),
+          )}
+        </ArticleEnhancer>
 
-      <div className="mt-10 border-t border-divider pt-6">
-        <Link
-          href="/#contact"
-          className="font-mono text-sm text-link hover:underline"
-        >
-          &gt; talk to me about work like this
-        </Link>
-      </div>
-    </article>
+        {w.gallery.length > 0 && (
+          <section aria-labelledby="gallery" className="work-gallery fig-wide max-md:-mx-5">
+            <h2 id="gallery" className="work-gallery-head max-md:px-5">
+              Screens
+            </h2>
+            <div className="mt-4">
+              <GalleryViewer items={w.gallery} />
+            </div>
+          </section>
+        )}
+      </ArticleFrame>
+    </>
   );
 }

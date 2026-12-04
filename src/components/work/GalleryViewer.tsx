@@ -48,7 +48,7 @@ export function GalleryViewer({
       onKeyDown={onKeyDown}
     >
       <div className="relative">
-        <div className="grid overflow-hidden border-y border-divider bg-bg sm:border">
+        <div className="grid overflow-hidden border-y border-divider bg-bg md:border">
           {items.map((m, i) => {
             const on = i === index;
             return (
@@ -98,7 +98,7 @@ export function GalleryViewer({
 
       <p
         aria-live="polite"
-        className="mt-3 px-5 text-sm text-text/70 sm:px-0"
+        className="mt-3 text-sm text-text/70 max-md:px-5"
       >
         {n > 1 && (
           <span className="mr-2 font-mono text-xs text-text/50">
@@ -109,7 +109,7 @@ export function GalleryViewer({
       </p>
 
       {n > 1 && (
-        <div className="mt-3 flex gap-2 overflow-x-auto px-5 pb-1 sm:px-0">
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 max-md:px-5">
           {items.map((m, i) => {
             const thumb = thumbOf(m);
             return (

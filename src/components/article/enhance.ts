@@ -1,0 +1,125 @@
+import { prefersReducedMotion } from "@/lib/media";
+import { scrollToId } from "./scroll";
+
+/**
+ * Copy text to the clipboard, returning whether it worked. Prefers the async
+ * Clipboard API but falls back to the legacy execCommand path, which works in
+ * a user-gesture handler even when the async API is blocked (lost focus,
+ * missing permission, insecure context).
+ */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    /* fall through to the legacy path */
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+const RESET_MS = 1800;
+
+/**
+ * Wires up compiled article HTML (src/lib/rehype), all additive so the piece
+ * reads the same if this never runs:
+ *  - figure images open in a zoom view and load lazily
+ *  - each code header's Copy button appears and copies its block
+ *  - each heading's "#" copies the section's link and goes there
+ *  - charts below the fold draw in once when they come into view
+ * Returns a cleanup function.
+ */
+export function enhanceArticle(
+  root: HTMLElement,
+  { onZoom }: { onZoom: (img: { src: string; alt: string }) => void },
+): () => void {
+  const cleanups: Array<() => void> = [];
+  const on = (el: Element, type: string, fn: EventListener) => {
+    el.addEventListener(type, fn);
+    cleanups.push(() => el.removeEventListener(type, fn));
+  };
+
+  root.querySelectorAll<HTMLImageElement>(".prose figure:not(.chart) img").forEach((img) => {
+    img.classList.add("zoomable");
+    img.loading = "lazy";
+    img.decoding = "async";
+    on(img, "click", () => onZoom({ src: img.currentSrc || img.src, alt: img.alt }));
+  });
+
+  root.querySelectorAll<HTMLElement>(".code-figure").forEach((fig) => {
+    const btn = fig.querySelector<HTMLButtonElement>(".code-copy");
+    const code = fig.querySelector("pre code") as HTMLElement | null;
+    if (!btn || !code) return;
+    const label = btn.querySelector(".code-copy-label");
+    let timer = 0;
+    const set = (text: string, cls?: string) => {
+      btn.classList.remove("is-copied", "is-error");
+      if (cls) btn.classList.add(cls);
+      if (label) label.textContent = text;
+    };
+    btn.hidden = false;
+    on(btn, "click", async () => {
+      const ok = await copyText(code.innerText);
+      window.clearTimeout(timer);
+      set(ok ? "Copied" : "Failed", ok ? "is-copied" : "is-error");
+      timer = window.setTimeout(() => set("Copy"), RESET_MS);
+    });
+    cleanups.push(() => window.clearTimeout(timer));
+  });
+
+  root.querySelectorAll<HTMLAnchorElement>(".hd-anchor").forEach((a) => {
+    let timer = 0;
+    on(a, "click", (e) => {
+      const ev = e as MouseEvent;
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      e.preventDefault();
+      const id = decodeURIComponent(a.hash.slice(1));
+      const url = `${location.origin}${location.pathname}#${id}`;
+      void copyText(url).then((ok) => {
+        if (!ok) return;
+        a.classList.add("is-copied");
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => a.classList.remove("is-copied"), RESET_MS);
+      });
+      scrollToId(id);
+    });
+    cleanups.push(() => window.clearTimeout(timer));
+  });
+
+  const charts = root.querySelectorAll<HTMLElement>("figure.chart");
+  if (charts.length && !prefersReducedMotion() && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-drawn");
+          io.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.35 },
+    );
+    charts.forEach((chart) => {
+      // A chart already on screen stays as it is; only ones below the fold wait.
+      if (chart.getBoundingClientRect().top < window.innerHeight) return;
+      chart.classList.add("will-draw");
+      io.observe(chart);
+    });
+    cleanups.push(() => io.disconnect());
+  }
+
+  return () => cleanups.forEach((fn) => fn());
+}

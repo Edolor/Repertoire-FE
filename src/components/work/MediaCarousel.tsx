@@ -97,7 +97,7 @@ export function MediaCarousel({
       }}
       onKeyDown={onKeyDown}
     >
-      <div className="grid overflow-hidden border-y border-divider bg-bg sm:border">
+      <div className="grid overflow-hidden border-y border-divider bg-bg md:border">
         {items.map((m, i) => {
           const on = i === index;
           return (
@@ -127,7 +127,7 @@ export function MediaCarousel({
         })}
       </div>
 
-      <div className="mt-3 flex flex-col gap-3 px-5 sm:flex-row sm:items-start sm:justify-between sm:px-0">
+      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between max-md:px-5">
         <p
           id={`${id}-caption`}
           aria-live={held ? "polite" : "off"}

@@ -106,6 +106,10 @@ export function ScrollProgress() {
     };
   }, [pathname]);
 
+  // Articles carry their own place-keeping (the rail and chapter bar), so the
+  // ruler stays off there.
+  if (/^\/(writing|work)\/[^/]+$/.test(pathname)) return null;
+
   return (
     <div aria-hidden className="fixed inset-x-0 top-0 z-50 h-[2px]">
       <div

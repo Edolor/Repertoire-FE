@@ -54,6 +54,8 @@ export function SmoothScroll() {
 
     // Make in-page anchor clicks use Lenis so deep links glide, not jump.
     const onClick = (e: MouseEvent) => {
+      // Article links (rail, chapter bar, heading anchors) scroll themselves.
+      if (e.defaultPrevented) return;
       const a = (e.target as HTMLElement)?.closest?.('a[href*="#"]') as
         | HTMLAnchorElement
         | null;

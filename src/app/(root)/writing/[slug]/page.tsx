@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { posts } from "#content";
-import { formatDate } from "@/lib/content";
+import { formatDate, publishedPosts } from "@/lib/content";
+import { figureList, sections } from "@/lib/article-outline";
 import { JsonLd } from "@/components/JsonLd";
 import { ArticleBody } from "@/components/interactive/ArticleBody";
+import { ArticleFrame, Eyebrow, TitleBlock } from "@/components/article/ArticleFrame";
+import { Byline } from "@/components/article/Byline";
+import { RailIndex } from "@/components/article/RailIndex";
+import { MobileChapterBar } from "@/components/article/MobileChapterBar";
+import { Colophon } from "@/components/article/Colophon";
 import { graph, articleNode, breadcrumbNode } from "@/lib/seo";
 
 // The content catalog is fully known at build time, so the param space is
@@ -45,6 +50,13 @@ export async function generateMetadata({
   };
 }
 
+/** "agentic-ai" -> "Agentic AI" for the eyebrow. */
+const tagLabel = (t: string) =>
+  t
+    .split("-")
+    .map((w) => (["ai", "mcp", "llm", "ml", "jwt", "api"].includes(w) ? w.toUpperCase() : w))
+    .join(" ");
+
 export default async function PostPage({
   params,
 }: {
@@ -72,42 +84,63 @@ export default async function PostPage({
     ]),
   );
 
+  const toc = sections(p.body);
+  const long = toc.length >= 3;
+  const figs = figureList(p.body);
+  const i = publishedPosts.findIndex((x) => x.slug === p.slug);
+  const next = publishedPosts.length > 1 ? publishedPosts[(i + 1) % publishedPosts.length] : undefined;
+  const year = new Date(p.date).getUTCFullYear();
+
   return (
-    <article className="mx-auto w-full max-w-3xl px-5 pb-8 pt-6 sm:px-8 sm:pb-12 sm:pt-10">
+    <>
       <JsonLd data={ld} />
-      <Link
-        href="/writing"
-        className="font-mono text-xs text-text/55 hover:text-text"
+      <ArticleFrame
+        long={long}
+        head={
+          <TitleBlock
+            eyebrow={
+              <Eyebrow
+                href="/writing"
+                parts={["Writing", ...(p.tags[0] ? [tagLabel(p.tags[0])] : []), String(year)]}
+              />
+            }
+            title={p.title}
+            dek={p.dek}
+            byline={
+              <Byline
+                fields={[
+                  { label: "Published", value: <time dateTime={p.date}>{formatDate(p.date)}</time> },
+                  ...(p.updated
+                    ? [{ label: "Updated", value: <time dateTime={p.updated}>{formatDate(p.updated)}</time> }]
+                    : []),
+                  { label: "Read", value: `${p.metadata.readingTime} min` },
+                ]}
+              />
+            }
+          >
+            {p.cover && (
+              <figure className="article-cover-figure fig-wide">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.cover} alt="" decoding="async" />
+              </figure>
+            )}
+          </TitleBlock>
+        }
+        bar={long ? <MobileChapterBar sections={toc} /> : undefined}
+        rail={
+          long ? (
+            <RailIndex
+              sections={toc}
+              figures={figs}
+              dateLabel={p.updated ? "Updated" : "Published"}
+              date={formatDate(p.updated ?? p.date)}
+            />
+          ) : undefined
+        }
+        end={<Colophon next={next && { title: next.title, href: next.permalink }} />}
       >
-        &lt; writing
-      </Link>
-      <h1 className="mt-6 text-balance text-3xl font-bold leading-tight sm:text-4xl">
-        {p.title}
-      </h1>
-      <p className="mt-3 font-mono text-xs text-text/50">
-        {formatDate(p.date)} · {p.metadata.readingTime} min read ·{" "}
-        {p.tags.map((t) => `#${t}`).join(" ")}
-      </p>
-      {p.cover && (
-        <div className="mt-8 overflow-hidden border border-divider bg-surface">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={p.cover}
-            alt=""
-            decoding="async"
-            className="w-full"
-          />
-        </div>
-      )}
-      <ArticleBody html={p.body} />
-      <div className="mt-10 border-t border-divider pt-6">
-        <Link
-          href="/#contact"
-          className="font-mono text-sm text-link hover:underline"
-        >
-          &gt; reach out
-        </Link>
-      </div>
-    </article>
+        <ArticleBody html={p.body} className="article-prose" />
+      </ArticleFrame>
+    </>
   );
 }

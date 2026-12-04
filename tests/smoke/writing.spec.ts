@@ -46,7 +46,7 @@ test("a cloned post renders local images, copy buttons, and lightbox", async ({
   const copy = page.locator("button.code-copy").first();
   await expect(copy).toBeVisible();
   await copy.click();
-  await expect(copy).toContainText("copied");
+  await expect(copy).toContainText("Copied");
   await expect(copy).toHaveClass(/is-copied/);
 
   // Build-time syntax highlighting: code is tokenized (hljs) and the brand

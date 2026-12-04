@@ -63,29 +63,28 @@ afterEach(() => {
 });
 
 describe("InlineMedia layout", () => {
-  it("runs edge to edge on phones and keeps the wider sm layout", () => {
-    // The article has px-5 below sm, so -mx-5 is a full bleed.
-    expect(BLEED.split(" ")).toEqual(
-      expect.arrayContaining(["-mx-5", "sm:-mx-8", "min-[900px]:-mx-16"]),
-    );
+  it("runs edge to edge on phones and breaks out wide on large screens", () => {
+    // The article has 20px gutters below md, so -mx-5 is a full bleed there;
+    // fig-wide is the article grid's 896px breakout from 1280px.
+    expect(BLEED.split(" ")).toEqual(expect.arrayContaining(["max-md:-mx-5", "fig-wide"]));
     const { container } = render(
       <InlineMedia media={{ items: [clip], caption: "One clip" }} />,
     );
     const figure = container.querySelector("figure")!;
     expect(figure.className).toBe(BLEED);
-    // No side borders against the screen edge on phones; full frame from sm.
+    // No side borders against the screen edge on phones; full frame from md.
     const frame = video().closest("div.overflow-hidden")!;
     expect(frame.className).toMatch(/\bborder-y\b/);
-    expect(frame.className).toMatch(/\bsm:border\b/);
+    expect(frame.className).toMatch(/\bmd:border\b/);
     // The caption keeps its inset so text never touches the edge.
-    expect(screen.getByText("One clip").className).toMatch(/\bpx-5\b.*\bsm:px-0\b/);
+    expect(screen.getByText("One clip").className).toMatch(/(^| )max-md:px-5( |$)/);
   });
 
   it("insets the carousel caption and controls on phones", () => {
     render(<InlineMedia media={{ items: clips, caption: "Two clips" }} />);
     const controls = screen.getByRole("button", { name: "Next step" })
       .parentElement!.parentElement!;
-    expect(controls.className).toMatch(/\bpx-5\b.*\bsm:px-0\b/);
+    expect(controls.className).toMatch(/(^| )max-md:px-5( |$)/);
   });
 });
 

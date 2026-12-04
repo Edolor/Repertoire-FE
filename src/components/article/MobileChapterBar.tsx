@@ -1,0 +1,81 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import type { Section } from "@/lib/article-outline";
+import { cn } from "@/lib/cn";
+import { useScrollSpy } from "./useScrollSpy";
+import { pad2, scrollToId } from "./scroll";
+
+/**
+ * Below 1280px a long piece gets a slim bar under the site header: the
+ * section being read, and a button that drops the full index down as a
+ * sheet. Escape, a click outside or choosing a section closes it.
+ */
+export function MobileChapterBar({ sections }: { sections: Section[] }) {
+  const active = useScrollSpy(sections.map((s) => s.id));
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const sheetId = useId();
+  const index = sections.findIndex((s) => s.id === active);
+  const current = index >= 0 ? sections[index] : null;
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={root} className="chapter-bar">
+      <button
+        ref={button}
+        type="button"
+        className={cn("chapter-bar-button", current && "has-current")}
+        aria-expanded={open}
+        aria-controls={sheetId}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="chapter-bar-num">{current ? pad2(index + 1) : "00"}</span>
+        <span className="chapter-bar-title">{current ? current.title : "On this page"}</span>
+        <ChevronDown aria-hidden className={cn("chapter-bar-chevron", open && "is-open")} size={16} strokeWidth={1.5} />
+        <span className="sr-only">{open ? "Close the section list" : "Open the section list"}</span>
+      </button>
+      <nav id={sheetId} aria-label="On this page" className="chapter-sheet" hidden={!open} data-lenis-prevent>
+        <ol>
+          {sections.map((s, i) => (
+            <li key={s.id}>
+              <a
+                href={`#${s.id}`}
+                aria-current={s.id === active ? "location" : undefined}
+                className={cn("rail-row", s.id === active && "is-active")}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setOpen(false);
+                  scrollToId(s.id);
+                }}
+              >
+                <span className="rail-num">{pad2(i + 1)}</span>
+                <span className="rail-title">{s.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </div>
+  );
+}
