@@ -47,6 +47,10 @@ const nextConfig = {
       "lender-partner-oracle",
       "school-management-platform",
       "voice-intake-agent",
+      "canvas-grader",
+      "mcp-security",
+      "per-bag-suspicion-bagging",
+      "face-recognition-poisoning",
     ];
     return [
       ...retired.map((slug) => ({
