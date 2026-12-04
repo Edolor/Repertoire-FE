@@ -98,7 +98,12 @@ export function enhanceArticle(
     window.setTimeout(() => (at.textContent = message), 50);
   };
 
-  root.querySelectorAll<HTMLImageElement>(".prose figure:not(.chart) img").forEach((img) => {
+  // Filtered with closest() rather than a ".prose figure" selector, which
+  // some engines (jsdom's) do not match when root is the .prose itself.
+  const zoomable = Array.from(root.querySelectorAll<HTMLImageElement>("figure:not(.chart) img")).filter((img) =>
+    img.closest(".prose"),
+  );
+  zoomable.forEach((img) => {
     img.classList.add("zoomable");
     img.loading = "lazy";
     img.decoding = "async";
