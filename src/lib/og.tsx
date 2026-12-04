@@ -56,6 +56,8 @@ export function identityImage(opts: {
           fontFamily: "monospace",
         }}
       >
+        {/* Satori renders this card to a PNG; next/image doesn't run here. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           alt=""
           src={headshotDataUri()}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { playTick } from "@/lib/sound";
 
 // A simulated agent that drives the page: plan → act (scroll) → observe, with a
@@ -22,16 +22,17 @@ export function SelfDrivingTour() {
   const running = useRef(false);
   const timers = useRef<number[]>([]);
 
-  const clearAll = () => {
+  // Stable across renders: they only touch refs and state setters.
+  const clearAll = useCallback(() => {
     timers.current.forEach((t) => clearTimeout(t));
     timers.current = [];
-  };
-  const stop = () => {
+  }, []);
+  const stop = useCallback(() => {
     running.current = false;
     clearAll();
     setActive(false);
     setIdx(0);
-  };
+  }, [clearAll]);
 
   useEffect(() => {
     const start = () => {
@@ -60,7 +61,7 @@ export function SelfDrivingTour() {
       window.removeEventListener("start-tour", start);
       clearAll();
     };
-  }, []);
+  }, [clearAll, stop]);
 
   if (!active) return null;
   return (

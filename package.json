@@ -21,19 +21,19 @@
     "@radix-ui/react-dialog": "1.1.15",
     "@radix-ui/react-tabs": "1.1.13",
     "@tanstack/react-query": "5.95.2",
-    "axios": "1.16.1",
+    "axios": "1.22.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
     "lenis": "^1.3.23",
-    "next": "15.5.18",
+    "next": "15.5.29",
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "react-hook-form": "7.76.0",
     "react-pdf": "9.2.1",
     "tailwind-merge": "3.6.0",
     "velite": "0.3.1",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.60.0",
@@ -47,13 +47,14 @@
     "eslint": "8.57.1",
     "eslint-config-next": "15.5.13",
     "jsdom": "^29.1.1",
-    "postcss": "8.5.14",
+    "postcss": "8.5.23",
     "rehype-highlight": "^7.0.2",
     "tailwindcss": "3.3.3",
     "typescript": "5.2.2",
     "vitest": "^2.1.9"
   },
   "overrides": {
-    "postcss": "8.5.14"
+    "postcss": "$postcss",
+    "sharp": "^0.35.6"
   }
 }
