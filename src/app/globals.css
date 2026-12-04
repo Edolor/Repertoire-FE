@@ -1615,6 +1615,17 @@
     }
   }
 
+  /* Dark theme: screenshots step down from full white; diagrams drawn on
+     white flip to dark paper with their hues kept. */
+  html.dark .article figure img {
+    filter: brightness(0.85);
+  }
+  html.dark .article figure img.diagram,
+  html.dark .article .prose figure img[src*="/fig-"],
+  html.dark .article .prose figure img[src$="/bench.webp"] {
+    filter: invert(0.9) hue-rotate(180deg);
+  }
+
   /* Build-time syntax-highlighting theme (rehype-highlight / highlight.js
      tokens) mapped to the brand palette, so it reads in both light and dark via
      the CSS variables. Reusable: applies anywhere a `.hljs` block renders
