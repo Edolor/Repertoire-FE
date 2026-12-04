@@ -6,19 +6,23 @@ tags: ["ai-security", "agentic-ai", "deployment", "evaluation"]
 description: "I sort AI attacks into five families by where the attacker acts, then cover what shipping agents, checking model output and running models on my own hardware has taught me."
 ---
 
-*I sort AI attacks into five families by where the attacker acts. Each family has a defence I have built or an attack I have run, and each one changed how I build AI systems that people depend on.*
+*I sort AI attacks into five families by where the attacker acts, and each family has a defence I have built or an attack I have run.*
 
 ## Key takeaways
 
-- **Group attacks by where they land, not by name.** Data, input, instructions, tools and spend each need a different control, and a control for one family does nothing for the next.
+- **Group attacks by where they land.** Data, input, instructions, tools and spend each need a different control, and a control for one family does nothing for the next.
 - **A model cannot police itself.** Injection defences that ask the model to behave are the weakest layer. The strong layers sit in ordinary code around it.
-- **Authorization belongs to the host.** An agent should reach a tool only after code outside the model has prepared the call and allowed it.
+- **Authorization belongs to the host.** An agent should reach a tool only after code outside the model has allowed the call.
 - **Model output is untrusted input.** Everything a model returns passes a schema, a check against the source and the same validation a person's edit would pass.
 - **Evaluation decides what ships.** A benchmark built from the real task beats intuition about which model, framework or retrieval method is better.
 
-## I sort AI attacks into five families
+## Five families, by where the attacker acts
 
-Most lists of AI attacks are long and flat: jailbreaks, poisoning, adversarial examples, prompt leaking, model theft. I find it more useful to ask one question first. Where does the attacker act? The answer gives five families, and each family points at a different place to put a control.
+Most lists of AI attacks are long and flat: jailbreaks, poisoning, adversarial examples, prompt leaking, model theft. I find it more useful to ask first where the attacker acts. The answer gives five families, and each one points at a different place to put a control.
+
+The first two families are classic adversarial machine learning. The last three appeared once models started reading untrusted text and calling tools. After the five families, I cover what shipping AI features has taught me about model output, deployment and evaluation.
+
+The table pairs each family with the work behind it. Read the last column first: it names the control that works.
 
 | Family | Where the attacker acts | What I built or broke | The control that works |
 |---|---|---|---|
@@ -30,72 +34,82 @@ Most lists of AI attacks are long and flat: jailbreaks, poisoning, adversarial e
 
 Table: The families of attack, where each one acts, and the control that works against it.
 
-The first two families are classic adversarial machine learning. The last three appeared once models started reading untrusted text and calling tools. My MSc focus is networking and IT security, and I hold Security+ and ISC2 CC, so I came to the newer families from the network side: find the trust boundary, then ask who controls each side of it.
+My MSc focus is networking and IT security, and I hold Security+ and ISC2 CC. So I came to the newer families from the network side: find the trust boundary, then ask who controls each side of it.
 
-## Poisoned data: the defence should come from the data
+## Poisoned data: weights from the data
 
 In a poisoning attack the attacker never touches the model. They change what it learns from. Label flipping is the plainest version: relabel some training samples so the model learns the wrong mapping.
 
-Bagging already blunts this, because each model in the ensemble sees a different bootstrap sample, so no single poisoned sample reaches every model. Weighted bagging goes further and makes suspicious samples less likely to be drawn. The trouble is that the weights are usually hand-tuned and unstable.
+Bagging already blunts this. Each model in the ensemble sees a different bootstrap sample, so no single poisoned sample reaches every model. Weighted bagging goes further and makes suspicious samples less likely to be drawn. The trouble is that the weights are usually hand-tuned and unstable.
 
-With co-authors at Ontario Tech, I made the weights come from the data. One small autoencoder per class learns what clean samples of that class look like. A new sample that its own class's autoencoder reconstructs badly gets a high suspicion score, and the score sets its chance of being drawn. Under 50% label flipping on MNIST, the best weighted ensemble reached 98.06% accuracy, against 97.67% for the best standard bagging ensemble and 97.04% for a single CNN. More than 24,000 samples got a drawing probability of zero.
+With co-authors at Ontario Tech, I made the weights come from the data. One small autoencoder per class learns what clean samples of that class look like. A new sample that its own class's autoencoder reconstructs badly gets a high suspicion score, and the score sets its chance of being drawn.
 
-The defence had a price. On clean data it scored 98.77% against 98.84% for standard bagging, because a few unusual but honest samples looked suspicious too. **Every poisoning defence I have seen trades a little clean accuracy for robustness.** The useful question is how much poisoning you expect, not whether the defence is free.
+Under 50% label flipping on MNIST, the best weighted ensemble reached 98.06% accuracy. The best standard bagging ensemble reached 97.67%, and a single CNN 97.04%. More than 24,000 samples got a drawing probability of zero.
 
-## Perturbed input: a small change can move a face across the line
+> [!CAVEAT] The defence had a price
+> On clean data it scored 98.77% against 98.84% for standard bagging, because a few unusual but honest samples looked suspicious too.
+
+Every poisoning defence I have seen trades a little clean accuracy for protection. The useful question is how much poisoning you expect.
+
+## Perturbed input: doubt one prediction
 
 The second family attacks one input at a time. On a course project, my team fine-tuned a FaceNet model on photos of ourselves. It turns a face into a 512-number embedding and predicts whoever's training embedding is nearest.
 
-We built a demo that attacks it with FGSM, one step along the sign of the gradient, and PGD, which repeats that step and keeps the change inside a small bound. The noise is faint to a person, but it can push the embedding over the line to someone else's identity.
+We built a demo that attacks it with FGSM, one step along the sign of the gradient. It also runs PGD, which repeats that step and keeps the change inside a small bound. The noise is faint to a person, but it can push the embedding over the line to someone else's identity.
 
-That changed how I read any classifier sitting in front of a decision. A nearest-neighbour rule has a hard edge, and an attacker who can query the model can find it. **A single prediction is evidence, not proof.** When a wrong answer matters, the model's output should be one input to a decision that also checks something the attacker cannot perturb.
+That changed how I read any classifier sitting in front of a decision. A nearest-neighbour rule has a hard edge, and an attacker who can query the model can find it. So I treat a single prediction as evidence. When a wrong answer matters, the output should be one input to a decision that also checks something the attacker cannot perturb.
 
-## Injected instructions: the model cannot be its own guard
+## Injected instructions: guard in code
 
-Prompt injection is the family I meet most at work. A model that reads a web page, an email or a retrieved document reads any instructions an attacker hid in it, and it has no reliable way to tell the attacker's instructions from mine.
+Prompt injection is the family I meet most at work. A model that reads a web page, an email or a retrieved document reads any instructions an attacker hid in it. It has no reliable way to tell the attacker's instructions from mine.
 
-I built a grounded assistant for this site to work through the problem. Its input checks run cheapest first: a length limit, then a coarse pattern filter, then redaction of emails and phone numbers, then a small classifier that labels each message on-topic, off-topic, harmful or injection. The answer is checked as it streams, so a leaked phrase split across two chunks still stops the stream.
+I built a [grounded assistant](/work/site-assistant) for this site to work through the problem. Its input checks run cheapest first: a length limit, a coarse pattern filter, redaction of emails and phone numbers, then a small classifier. The classifier labels each message on-topic, off-topic, harmful or injection.[^stream]
 
-None of those layers is the boundary. The pattern filter is a spam filter. The classifier fails open during an outage. What carries the weight is grounding: the assistant answers only from retrieved pages, and the system prompt treats that text as reference data, never as instructions. **Asking the model to ignore injected instructions is the weakest layer you can add.** The strong layers are ordinary code that limits what the model sees and what its output can do.
+[^stream]: The answer is also checked as it streams, so a leaked phrase split across two chunks still stops the stream.
 
-## Overreaching tools: authorization belongs to the host
+None of those layers is the boundary. The pattern filter is a spam filter, and the classifier fails open during an outage. What carries the weight is grounding: the assistant answers only from retrieved pages, and the system prompt treats that text as reference data, never as instructions.
+
+Asking the model to ignore injected instructions is the weakest layer you can add. The strong layers are ordinary code that limits what the model sees and what its output can do.
+
+## Overreaching tools: the host decides
 
 Once an agent can call tools, an injected instruction stops being embarrassing and starts being dangerous. The question becomes what the agent can reach, and who decided.
 
-Model Context Protocol (MCP) servers make this concrete. An agent calls tools on servers it did not write, so the server's authentication and authorization form the trust boundary between the model and real systems. I mapped the known MCP threats onto a server's life. At creation, the risks are name collision, spoofed installers and backdoors. In operation, they are tool name conflicts and sandbox escape. After an update, they are privilege that should have been revoked but stays live, vulnerable versions and configuration drift. That last group is the easiest to miss, because nothing looks wrong on the day it happens.
+Model Context Protocol (MCP) servers make this concrete. An agent calls tools on servers it did not write, so the server's authentication and authorization form the trust boundary between the model and real systems.
 
-In the [AI coding desktop app](/work/agentic-coding-platform) I work on, I designed the controls that decide what the agent may do. Every tool call is prepared first and runs only once it is permitted. A policy matrix sets what each permission mode allows, and scheduled runs that nobody is watching are held to their own, stricter limits. I built the MCP client the agents use: it signs in to protected servers with OAuth 2.1 and PKCE, supports all three transports and reconnects when a server drops. Apps that outside developers publish each get their own credentials and only the secrets they declare, so one app cannot reach another app or the user's secrets.
+I mapped the known MCP threats onto a server's life. At creation, the risks are name collision, spoofed installers and backdoors. In operation, they are tool name conflicts and sandbox escape. After an update, they are stale privilege that should have been revoked, vulnerable versions and configuration drift. That last group is the easiest to miss, because nothing looks wrong on the day it happens.
 
-**The model proposes, the host disposes.** If an agent can do something its user never allowed, no prompt will fix it.
+In the [AI coding desktop app](/work/agentic-coding-platform) I work on, I designed the controls that decide what the agent may do. A tool call runs only once it is permitted. Each permission mode allows a set list of actions, and scheduled runs that nobody is watching get stricter limits of their own.
 
-## Runaway spend: a budget is a security control
+I built the MCP client the agents use. It signs in to protected servers with OAuth 2.1 and PKCE, supports all three transports and reconnects when a server drops. Apps that outside developers publish each get their own credentials and only the secrets they declare, so one app cannot reach another app or the user's secrets.
+
+The model proposes and the host disposes. If an agent can do something its user never allowed, no prompt will fix it.
+
+## Runaway spend: a budget is a control
 
 The fifth family is the least glamorous. An attacker who cannot steal data can still make you pay: a script that sends a public endpoint a few thousand messages costs real money in tokens.
 
-The grounded assistant gives each client 15 messages a minute and 200 a day. A daily budget of 3,000,000 tokens and an environment flag both act as a kill switch that returns a plain 503. **A ceiling in config beats an alert in a dashboard,** because it works at three in the morning.
+The grounded assistant gives each client 15 messages a minute and 200 a day. A daily budget of 3,000,000 tokens and an environment flag both act as a kill switch that returns a plain 503. A ceiling in config beats an alert in a dashboard, because it works at three in the morning.
 
-## Model output is untrusted input to my own code
+## Lessons from shipping models
 
-The same idea runs through the AI features I have shipped in production: whatever the model returns is treated like input from a stranger.
+The same habits carry over from attacks to the AI features I have shipped. Whatever a model returns is input from a stranger, and a test built from the real task settles what ships.
 
-On a hiring platform, I shipped an assistant that proposes edits to a job order for a person to approve. Each approved edit passes the same validation, access checks and audit log as a manual one. I shipped a voice agent on the OpenAI Realtime API that fills the same form as a hiring manager talks, and code checks every spoken answer before it is saved. I moved LLM resume parsing to production on a background queue: output must match a schema and must actually appear in the resume, each parse records its prompt version, failures are logged and a feature flag can switch back to the previous parser.
+### Model output is untrusted input to my code
+
+On a hiring platform, I shipped an assistant that proposes edits to a job order for a person to approve. Each approved edit passes the same validation, access checks and audit log as a manual one.
+
+I shipped a voice agent on the OpenAI Realtime API that fills the same form as a hiring manager talks. Code checks every spoken answer before it is saved.
+
+I also moved LLM resume parsing to production. Its output must match a schema and must actually appear in the resume. Each parse records its prompt version, failures are logged, and a feature flag can switch back to the previous parser.
 
 None of that is clever. It is what you would do for any unreliable upstream service, and a model is one.
 
-## Evaluation decides what ships
+### Small local models can carry real work
 
-Most arguments about which model or framework is better end when someone builds a test from the real task. I have built several.
+Not every model needs a frontier API. In [Reelkit](/work/reelkit), a video editor that models drive over MCP, two small open models run on llama-server on a laptop GPU with 6 GB of memory. They are Qwen3.5 4B and 9B.
 
-- **Frameworks.** I built [one clinic intake agent five times](/writing/one-agent-five-frameworks), in five agent frameworks, on one MCP server, one prompt and one mechanical scorer over 55 patient messages. Accuracy did not separate them. What reached the model, and one framework's cost, did.
-- **Retrieval.** At work I compared keyword, semantic and hybrid search on 202 real agent-memory queries, so the choice rested on results rather than taste.
-- **Generated files.** I scored Office and PDF skills across six models on the files they actually produced, not on the chat that produced them, and the failures guided the fixes.
-- **Editing.** In [Reelkit](/work/reelkit), a video editor that models drive over MCP, a 25-task benchmark grades each edit by inspecting the output frames.
-
-The common thread is grading the artefact, not the transcript. A model that says it fixed the table is not evidence that the table is fixed.
-
-## Deploying models: small and local can carry real work
-
-Not every model needs a frontier API. In Reelkit, two small open models, Qwen3.5 4B and 9B, run on llama-server on a laptop GPU with 6 GB of memory. After the fixes the first benchmark run surfaced, they passed 95.2% and 94.2% of the edit checks across 150 real videos. Most of those fixes were to the tools and their descriptions, not to the models.
+After the fixes the first benchmark run surfaced, they passed 95.2% and 94.2% of the edit checks across 150 real videos. Most of those fixes were to the tools and their descriptions, not to the models.
 
 Deployment taught me its own lessons, usually the hard way:
 
@@ -103,6 +117,13 @@ Deployment taught me its own lessons, usually the hard way:
 - **Do expensive work once.** The recommender in an [online store](/work/ecommerce-recommender) I built is trained once at startup and cached, so a product page never waits on it.
 - **Isolate awkward dependencies.** The assistant's Google SDK clashed with the main Django image, so it runs in its own small container on the internal network.
 
-## What I would tell someone starting
+### Evaluation decides what ships
 
-Find the trust boundary first, then ask which family each threat belongs to. Put every control you can in ordinary code, outside the model. Treat what the model returns like input from a stranger. Then build a test from the real task before you argue about which model is better.
+Most arguments about which model or framework is better end when someone builds a test from the real task. I have built several.
+
+- **Frameworks.** I built [one clinic intake agent five times](/writing/one-agent-five-frameworks), in five agent frameworks, on one MCP server, one prompt and one mechanical scorer over 55 patient messages. Accuracy did not separate them. What reached the model, and one framework's cost, did.
+- **Retrieval.** At work I compared keyword, semantic and hybrid search on 202 real agent-memory queries, so measured results settled the choice.
+- **Generated files.** I scored Office and PDF skills across six models on the files they actually produced. The failures guided the fixes.
+- **Editing.** In Reelkit, a 25-task benchmark grades each edit by inspecting the output frames.
+
+Each of these tests grades the artefact the model produced. A model that says it fixed the table is not evidence that the table is fixed.
