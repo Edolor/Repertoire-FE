@@ -87,6 +87,13 @@ describe("MobileChapterBar", () => {
     expect(screen.getByRole("link", { name: /What changed/ })).toHaveFocus();
   });
 
+  it("moves focus into the sheet without scrolling the page", () => {
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    render(<MobileChapterBar sections={sections} />);
+    fireEvent.click(toggle());
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
   it("closes when the window widens to the rail's width while open", () => {
     const listeners: Array<() => void> = [];
     const wide = { matches: false };

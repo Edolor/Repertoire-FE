@@ -52,7 +52,13 @@ export function MobileChapterBar({ sections }: { sections: Section[] }) {
   useEffect(() => {
     if (!open) return;
     const nav = sheet.current;
-    (nav?.querySelector<HTMLElement>("a[aria-current]") ?? nav?.querySelector<HTMLElement>("a"))?.focus();
+    const link = nav?.querySelector<HTMLElement>("a[aria-current]") ?? nav?.querySelector<HTMLElement>("a");
+    if (!nav || !link) return;
+    // Scroll the sheet, never the page: a page scroll here would also leave
+    // the smooth scroller a step behind for the jump that follows.
+    link.focus({ preventScroll: true });
+    const [box, row] = [nav.getBoundingClientRect(), link.getBoundingClientRect()];
+    if (row.top < box.top || row.bottom > box.bottom) nav.scrollTop += row.top - box.top - (box.height - row.height) / 2;
   }, [open]);
 
   return (
