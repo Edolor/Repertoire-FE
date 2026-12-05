@@ -10,8 +10,8 @@ export const SHOW_AFTER = 600;
 /**
  * Back-to-top control. Appears after 600px of scrolling, glides to top via
  * Lenis when available, else native smooth scroll; instant under reduced-motion.
- * Stacks 12px above the agent shell launcher on the same right edge, drops to
- * the corner where there is no launcher, and steps aside while the shell
+ * Stacks 12px above the assistant launcher on the same right edge, drops to
+ * the corner where there is no launcher, and steps aside while the assistant
  * panel is open (globals.css). Not shown on phones, which keep at most one
  * floating control.
  * Rendered last in the layout so it is the last tab stop, and out of the tab

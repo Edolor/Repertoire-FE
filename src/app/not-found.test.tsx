@@ -5,10 +5,10 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/work/reelkt",
   useRouter: () => ({ push: () => {}, prefetch: () => {} }),
 }));
-// The orb is WebGL and the dock opens a live shell; neither has anything to
+// The orb is WebGL and the dock talks to the live assistant; neither has anything to
 // say about the 404 and jsdom can run neither.
 vi.mock("@/components/interactive/RoomOrb", () => ({ RoomOrb: () => null }));
-vi.mock("@/components/interactive/AgentShellDock", () => ({ AgentShellDock: () => null }));
+vi.mock("@/components/interactive/AssistantDock", () => ({ AssistantDock: () => null }));
 // Lenis measures the page with ResizeObserver, which jsdom lacks.
 vi.mock("@/components/primitives/SmoothScroll", () => ({ SmoothScroll: () => null }));
 

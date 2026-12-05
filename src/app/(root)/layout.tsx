@@ -14,7 +14,7 @@ import { CommandPalette } from "@/components/command/CommandPalette";
 import OsModeProvider from "@/components/os/OsModeContext";
 import { OsGate } from "@/components/os/OsGate";
 import { SkipLink } from "@/components/primitives/SkipLink";
-import { AgentShellDock } from "@/components/interactive/AgentShellDock";
+import { AssistantDock } from "@/components/interactive/AssistantDock";
 import { RoomOrb } from "@/components/interactive/RoomOrb";
 
 export default function RootGroupLayout({
@@ -41,7 +41,7 @@ export default function RootGroupLayout({
           </main>
           <Footer />
           <ScrollToTop />
-          <AgentShellDock />
+          <AssistantDock />
           <RoomOrb />
         </OsGate>
       </OsModeProvider>

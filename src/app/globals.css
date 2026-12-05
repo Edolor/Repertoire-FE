@@ -2308,18 +2308,18 @@ html.os-mode body {
 html.os-mode #main,
 html.os-mode header,
 html.os-mode footer,
-html.os-mode .agent-dock {
+html.os-mode .assistant-dock {
   display: none !important;
 }
-/* Back-to-top sits above the agent shell launcher; with no launcher on the
+/* Back-to-top sits above the assistant launcher; with no launcher on the
    page it takes the corner, and it gets out of the way of the open panel. */
-html:not([data-shell-dock]) .back-to-top {
+html:not([data-assistant-dock]) .back-to-top {
   bottom: max(1.25rem, env(safe-area-inset-bottom));
 }
-html[data-shell-open] .section-rail {
+html[data-assistant-open] .section-rail {
   display: none;
 }
-html[data-shell-open] .back-to-top {
+html[data-assistant-open] .back-to-top {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
