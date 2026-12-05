@@ -82,6 +82,8 @@ export function cleanSources(raw: unknown): Source[] {
     if (!item || typeof item !== "object") continue;
     const { title, url } = item as { title?: unknown; url?: unknown };
     if (typeof title !== "string" || !title.trim() || typeof url !== "string") continue;
+    // Page titles carry the site name ("Inlet | Aghoghomena Akasukpe"); the panel already says whose site it is.
+    const label = title.replace(/\s*\|\s*Aghoghomena Akasukpe\s*$/i, "").trim() || title.trim();
     let parsed: URL;
     try {
       parsed = new URL(url);
@@ -92,9 +94,9 @@ export function cleanSources(raw: unknown): Source[] {
     let source: Source;
     if (SITE_HOSTS.has(parsed.hostname)) {
       const href = `${parsed.pathname}${parsed.search}${parsed.hash}`;
-      source = { title: title.trim(), href, internal: true };
+      source = { title: label, href, internal: true };
     } else if (parsed.hostname === ROOM_HOST) {
-      source = { title: title.trim(), href: parsed.href, internal: false };
+      source = { title: label, href: parsed.href, internal: false };
     } else {
       continue;
     }

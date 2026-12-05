@@ -563,22 +563,27 @@ function TurnView({
         {turn.answer && <AssistantAnswer text={turn.answer} />}
 
         {turn.status === "done" && turn.sources.length > 0 && (
-          <ul className="mt-3 space-y-1 text-sm text-text/70">
-            {turn.sources.map((s) => (
-              <li key={s.href}>
-                From:{" "}
-                {s.internal ? (
-                  <Link href={s.href} onClick={onLink} className="link-underline text-link">
-                    {s.title}
-                  </Link>
-                ) : (
-                  <a href={s.href} onClick={onLink} className="link-underline text-link">
-                    {s.title}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
+          // Kept quiet: one line that opens into the pages, for readers who want to check.
+          <details className="assistant-sources mt-3 text-xs text-text/60">
+            <summary className="cursor-pointer select-none hover:text-text/80">
+              {turn.sources.length === 1 ? "1 source" : `${turn.sources.length} sources`}
+            </summary>
+            <ul className="mt-1.5 space-y-1 pl-3">
+              {turn.sources.map((s) => (
+                <li key={s.href}>
+                  {s.internal ? (
+                    <Link href={s.href} onClick={onLink} className="link-underline">
+                      {s.title}
+                    </Link>
+                  ) : (
+                    <a href={s.href} onClick={onLink} className="link-underline">
+                      {s.title}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
 
         {turn.status === "refused" && turn.refusal && (

@@ -161,7 +161,7 @@ describe("AssistantDock", () => {
 
     // The sources frame arrives in two pieces, with a stray site the client
     // must drop even though the server should never send it.
-    await server.push(frame({ conversationId: "conv-1" }) + 'data: {"sources": [{"title": "Inlet", "url": "https://www.aghoghomena.com/work/inlet"}, ');
+    await server.push(frame({ conversationId: "conv-1" }) + 'data: {"sources": [{"title": "Inlet | Aghoghomena Akasukpe", "url": "https://www.aghoghomena.com/work/inlet"}, ');
     await server.push(
       '{"title": "Reading room", "url": "https://room.aghoghomena.com/shelf"}, {"title": "Elsewhere", "url": "https://evil.example.com/work/inlet"}]}\n\n',
     );
@@ -181,6 +181,14 @@ describe("AssistantDock", () => {
     await server.push(frame({ done: true }));
     await server.close();
 
+    // Sources sit behind one quiet line, closed until the reader opens it.
+    const summary = await screen.findByText("2 sources");
+    const details = summary.closest("details")!;
+    expect(details).not.toHaveAttribute("open");
+    fireEvent.click(summary);
+    expect(details).toHaveAttribute("open");
+
+    // The site name is trimmed from page titles.
     const inlet = await screen.findByRole("link", { name: "Inlet" });
     expect(inlet).toHaveAttribute("href", "/work/inlet");
     expect(screen.getByRole("link", { name: "Reading room" })).toHaveAttribute(
