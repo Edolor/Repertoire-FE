@@ -1,5 +1,5 @@
 /**
- * Synchronous matchMedia predicates — the single place the "when do ambient
+ * Synchronous matchMedia predicates: the single place the "when do ambient
  * effects run" policy is stated, instead of re-typing the query strings (and
  * risking a silent typo) across Crosshair, Spotlight, SpecDots, Tilt, Magnetic
  * and Hero. Read once inside effects; SSR-safe (false when there's no window).

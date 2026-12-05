@@ -8,7 +8,7 @@ import { useOsMode } from "@/components/os/OsModeContext";
 /**
  * Inertial smooth scrolling via Lenis. Uses real scroll position (so motion's
  * useScroll, hash links, and the scroll-progress ruler all keep working).
- * Disabled under reduced-motion and in the desktop OS skin — and it now reacts
+ * Disabled under reduced-motion and in the desktop OS skin: and it now reacts
  * to OS mode toggling at runtime (re-running on `active`), so Lenis is fully
  * torn down when you switch into desktop mode. Otherwise Lenis keeps its
  * non-passive wheel listener alive and swallows gesture scroll inside OS
@@ -25,7 +25,7 @@ export function SmoothScroll() {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
-    // Parkable rAF: tick only while scrolling has momentum, then stop — so the
+    // Parkable rAF: tick only while scrolling has momentum, then stop: so the
     // page goes truly idle between interactions (no permanent 60Hz loop).
     let raf = 0;
     let idle = 0;
@@ -33,7 +33,7 @@ export function SmoothScroll() {
       lenis.raf(time);
       idle = Math.abs(lenis.velocity) < 0.05 ? idle + 1 : 0;
       if (idle > 24) {
-        raf = 0; // settled — park
+        raf = 0; // settled: park
         return;
       }
       raf = requestAnimationFrame(loop);
@@ -73,7 +73,8 @@ export function SmoothScroll() {
       if (!el) return;
       e.preventDefault();
       wake();
-      lenis.scrollTo(el, { offset: -72 });
+      // Lenis adds the page scroll-padding, which already clears the header.
+      lenis.scrollTo(el);
       history.pushState(null, "", url.hash);
     };
     document.addEventListener("click", onClick);

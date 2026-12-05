@@ -34,7 +34,7 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       value={value}
-      className="-mb-px border-b-2 border-transparent px-3 py-2 text-text/60 transition-colors hover:text-text data-[state=active]:border-accent data-[state=active]:text-text"
+      className="-mb-px border-b-2 border-transparent px-3 py-2 text-text/70 transition-colors hover:text-text data-[state=active]:border-accent data-[state=active]:text-text"
     >
       {children}
     </TabsPrimitive.Trigger>

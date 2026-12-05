@@ -134,7 +134,7 @@ export function MediaCarousel({
           aria-live={held ? "polite" : "off"}
           className="text-sm text-text/70 sm:pr-4"
         >
-          <span className="mr-2 font-mono text-xs text-text/50">
+          <span className="mr-2 font-mono text-xs text-text/70">
             {index + 1}/{n}
           </span>
           <InlineCode text={current.caption ?? current.alt} />
@@ -159,7 +159,7 @@ export function MediaCarousel({
                 control,
                 i === index
                   ? "border-text/60 text-text"
-                  : "border-divider text-text/55",
+                  : "border-divider text-text/70",
               )}
             >
               {i + 1}

@@ -1,14 +1,17 @@
 import { test, expect } from "@playwright/test";
 import { trackPageErrors, assertNoErrors } from "./helpers";
 
-// The hero terminal is client-only and routes into sections. A build never
-// evaluates it; only a real browser does.
-test("hero terminal runs a canned command and routes into a section", async ({
+// The docked agent shell is client-only and routes into sections. A build
+// never evaluates it; only a real browser does.
+test("agent shell runs a canned command and routes into a section", async ({
   page,
 }, testInfo) => {
   const errors = trackPageErrors(page);
   await page.goto("/");
 
+  await page
+    .getByRole("button", { name: "Open agent shell" })
+    .click({ timeout: 30_000 });
   const input = page.getByLabel("Terminal command input");
   await expect(input).toBeVisible({ timeout: 30_000 });
   await input.fill("ls work/");
@@ -63,22 +66,6 @@ test("home About teaser links to the full /about page", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: /Aghoghomena Akasukpe/i }),
   ).toBeVisible({ timeout: 30_000 });
-
-  assertNoErrors(errors, testInfo);
-});
-
-// The "watch an agent work" explorable: stepping must not crash.
-test("agent explorable steps without runtime errors", async ({
-  page,
-}, testInfo) => {
-  const errors = trackPageErrors(page);
-  await page.goto("/#agent-demo");
-
-  const next = page.getByRole("button", { name: "next →" });
-  await expect(next).toBeVisible({ timeout: 30_000 });
-  await next.click();
-  await next.click();
-  await expect(page.getByText("now:")).toBeVisible();
 
   assertNoErrors(errors, testInfo);
 });

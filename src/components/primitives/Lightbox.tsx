@@ -65,7 +65,7 @@ export function Lightbox({
         type="button"
         onClick={onClose}
         aria-label="Close preview"
-        className="absolute right-4 top-4 font-mono text-xs uppercase tracking-[0.15em] text-text/60 hover:text-accent"
+        className="hit absolute right-2 top-2 inline-flex items-center px-2 py-2 font-mono text-xs uppercase tracking-[0.1em] text-text/70 transition-colors duration-150 hover:text-link max-sm:min-h-[2.75rem]"
       >
         [esc] close
       </button>

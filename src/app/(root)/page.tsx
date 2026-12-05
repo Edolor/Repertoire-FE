@@ -1,12 +1,12 @@
 import { Hero } from "@/components/sections/Hero";
 import { WorkWithMe } from "@/components/sections/WorkWithMe";
+import { StatementBand } from "@/components/sections/StatementBand";
 import { AboutTeaser } from "@/components/sections/AboutTeaser";
 import { SelectedWork } from "@/components/sections/SelectedWork";
-import { AgentDemo } from "@/components/sections/AgentDemo";
 import { WritingTeaser } from "@/components/sections/WritingTeaser";
 import { FAQ } from "@/components/sections/FAQ";
 import { ContactSection } from "@/components/sections/ContactSection";
-import { DashedDivider } from "@/components/primitives/Section";
+import { FloatingCta } from "@/components/primitives/FloatingCta";
 import { JsonLd } from "@/components/JsonLd";
 import { graph, personNode, websiteNode, faqNode } from "@/lib/seo";
 
@@ -18,17 +18,13 @@ export default function HomePage() {
       <JsonLd data={homeLd} />
       <Hero />
       <WorkWithMe />
-      <DashedDivider className="mx-auto max-w-content" />
+      <StatementBand />
       <AboutTeaser />
-      <DashedDivider className="mx-auto max-w-content" />
       <SelectedWork />
-      <AgentDemo />
-      <DashedDivider className="mx-auto max-w-content" />
       <WritingTeaser />
-      <DashedDivider className="mx-auto max-w-content" />
       <FAQ />
-      <DashedDivider className="mx-auto max-w-content" />
       <ContactSection />
+      <FloatingCta />
     </>
   );
 }

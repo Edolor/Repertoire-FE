@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { AgentDemo } from "@/components/sections/AgentDemo";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { AboutDetails } from "@/components/sections/AboutDetails";
 import { WorkGrid } from "@/components/work/WorkGrid";
@@ -26,7 +25,6 @@ export type AppId =
   | "work"
   | "writing"
   | "research"
-  | "agent"
   | "shell"
   | "contact"
   | "readme"
@@ -60,7 +58,7 @@ function Pane({
 }) {
   return (
     <div className="p-5">
-      <p className="mb-4 font-mono text-xs uppercase tracking-[0.125em] text-text/60">
+      <p className="mb-4 font-mono text-xs uppercase tracking-[0.1em] text-text/60">
         <span className="mr-2 text-accent">&gt;</span>
         {heading}
       </p>
@@ -224,16 +222,7 @@ export const OS_APPS: OsApp[] = [
     hash: "#research",
     Body: ResearchApp,
   },
-  {
-    id: "agent",
-    file: "agent.run",
-    title: "agent.run",
-    kind: "window",
-    w: 720,
-    h: 520,
-    hash: "#agent-demo",
-    Body: AgentDemo,
-  },
+
   {
     id: "shell",
     file: "shell",

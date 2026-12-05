@@ -74,7 +74,7 @@ export const work = workJson as Work[];
 // Build-time drift guard. The hand-written `Post`/`Work` types above are kept
 // (documented, and they avoid the import-attributes parser issue in
 // `.velite/index.js`), but they must stay in lock-step with Velite's
-// schema-derived types — the real source of truth. If the velite.config schema
+// schema-derived types: the real source of truth. If the velite.config schema
 // changes shape, one of these assignments stops compiling, turning silent
 // drift into a build error.
 import type { Post as VPost, Work as VWork } from "../.velite";

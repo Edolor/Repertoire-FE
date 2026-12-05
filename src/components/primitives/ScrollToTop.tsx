@@ -10,6 +10,10 @@ export const SHOW_AFTER = 600;
 /**
  * Back-to-top control. Appears after 600px of scrolling, glides to top via
  * Lenis when available, else native smooth scroll; instant under reduced-motion.
+ * Stacks 12px above the agent shell launcher on the same right edge, drops to
+ * the corner where there is no launcher, and steps aside while the shell
+ * panel is open (globals.css). Not shown on phones, which keep at most one
+ * floating control.
  * Rendered last in the layout so it is the last tab stop, and out of the tab
  * order while hidden.
  */
@@ -61,7 +65,7 @@ export function ScrollToTop() {
       tabIndex={show ? undefined : -1}
       aria-hidden={show ? undefined : true}
       className={cn(
-        "back-to-top fixed bottom-3 end-3 z-40 flex h-8 w-8 items-center justify-center border border-divider bg-bg font-mono text-sm text-text/70 transition-[opacity,transform,color,border-color] duration-300 hover:border-text/50 hover:text-text",
+        "back-to-top fixed bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+3.5rem)] right-6 z-40 hidden h-11 w-11 items-center justify-center rounded-[2px] border border-text/20 bg-bg font-mono text-sm text-text/70 transition-[opacity,transform,color,border-color,visibility] duration-150 ease-[cubic-bezier(.4,0,.2,1)] hover:border-text/40 hover:text-text motion-reduce:transition-none sm:flex",
         show
           ? "translate-y-0 opacity-100"
           : "invisible pointer-events-none translate-y-2 opacity-0",

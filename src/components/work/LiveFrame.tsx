@@ -106,7 +106,7 @@ export function LiveFrame({
           href={item.src}
           target="_blank"
           rel="noopener"
-          className="absolute bottom-3 left-3 border border-divider bg-bg/90 px-3 py-1.5 font-mono text-xs text-link hover:border-text/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-link"
+          className="hit absolute bottom-3 left-3 border border-divider bg-bg/90 px-3 py-1.5 font-mono text-xs text-link hover:border-text/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-link"
         >
           Open the live page &gt;
         </a>

@@ -5,7 +5,7 @@ import portrait from "@/assets/img/mena.jpg";
 import { ABOUT_NARRATIVE, PERSON } from "@/content/site";
 import { fetchAbout } from "@/lib/queries";
 import type { AboutProps } from "@/types/About.types";
-import { Eyebrow } from "@/components/primitives/Eyebrow";
+import { PageHeader } from "@/components/primitives/PageHeader";
 import { AboutDetails } from "@/components/sections/AboutDetails";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { JsonLd } from "@/components/JsonLd";
@@ -17,7 +17,7 @@ import {
 } from "@/lib/seo";
 
 const ABOUT_DESCRIPTION =
-  "Aghoghomena Akasukpe, Agentic AI Engineer. Background, experience, education, and honours: agent infrastructure and forward-deployed LLM work at Farpoint, Software Engineer at Cavista, Best Graduating Student (First Class), MSc Computer Science at Ontario Tech, PST 2025, $35K Mitacs BSI award.";
+  "Aghoghomena Akasukpe, Senior AI Engineer. Background, experience, education, and honours: agent infrastructure and forward-deployed LLM work at Farpoint, Software Engineer at Cavista, Best Graduating Student (First Class), MSc Computer Science at Ontario Tech, PST 2025, $35K Mitacs BSI award.";
 
 export const metadata: Metadata = {
   title: "About",
@@ -56,47 +56,49 @@ export default async function AboutPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-8 sm:pb-24 sm:pt-10">
+    <div className="mx-auto w-full max-w-content px-gutter pb-12 pt-6 sm:pb-16 sm:pt-10">
       <JsonLd data={aboutLd} />
-      <Eyebrow>About</Eyebrow>
-      <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
-        <div className="shrink-0 border border-divider bg-surface p-1.5">
-          <Image
-            src={portrait}
-            alt="Aghoghomena Akasukpe"
-            width={160}
-            height={200}
-            priority
-            placeholder="blur"
-            sizes="160px"
-            className="aspect-[4/5] w-32 object-cover object-top sm:w-40"
-          />
+      {/* Phones: heading, portrait, story. Large screens: heading and story
+          on the 7 column track; the portrait fills the 5 column track and
+          stays in view beside the story. */}
+      <div className="grid gap-y-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-16">
+        <PageHeader
+          eyebrow="About"
+          title={PERSON.name}
+          intro={<p className="font-mono text-[13px] text-link">{PERSON.role}</p>}
+        />
+        <Image
+          src={portrait}
+          alt="Aghoghomena Akasukpe"
+          width={360}
+          height={450}
+          priority
+          placeholder="blur"
+          sizes="(min-width: 1024px) 360px, 160px"
+          className="aspect-[4/5] w-32 rounded-[2px] border border-divider object-cover object-top sm:w-40 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-full lg:max-w-[360px] lg:self-start lg:justify-self-start"
+        />
+        <div className="lg:col-start-1 lg:row-start-2">
+          <div className="max-w-[36rem] space-y-4 leading-[1.55] text-text/90">
+            {ABOUT_NARRATIVE.map((p) => (
+              <p key={p.slice(0, 24)}>{p}</p>
+            ))}
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[13px]">
+            <Link href="/work" className="hit link-underline text-link">
+              Selected work &gt;
+            </Link>
+            <Link href="/research" className="hit link-underline text-link">
+              Research &amp; publications &gt;
+            </Link>
+            <Link href="/writing" className="hit link-underline text-link">
+              Writing &gt;
+            </Link>
+          </div>
         </div>
-        <div>
-          <h1 className="text-3xl font-bold sm:text-4xl">{PERSON.name}</h1>
-          <p className="mt-1 font-mono text-sm text-accent">{PERSON.role}</p>
-        </div>
       </div>
 
-      <div className="mt-8 space-y-4 text-pretty text-text/75">
-        {ABOUT_NARRATIVE.map((p) => (
-          <p key={p.slice(0, 24)}>{p}</p>
-        ))}
-      </div>
-
-      <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-mono text-sm">
-        <Link href="/work" className="link-underline text-link">
-          Selected work &gt;
-        </Link>
-        <Link href="/research" className="link-underline text-link">
-          Research &amp; publications &gt;
-        </Link>
-        <Link href="/writing" className="link-underline text-link">
-          Writing &gt;
-        </Link>
-      </div>
-
-      <Testimonials className="mt-12" />
+      <Testimonials className="mt-10" />
 
       <AboutDetails initialData={initialAbout} />
     </div>

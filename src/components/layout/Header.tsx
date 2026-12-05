@@ -8,7 +8,16 @@ import { useTheme } from "@/context/ThemeContext/ThemeContext";
 import { useOsMode } from "@/components/os/OsModeContext";
 import { NAV, PERSON } from "@/content/site";
 import { Cursor } from "@/components/primitives/Cursor";
+import { RollText } from "@/components/primitives/RollText";
 import { cn } from "@/lib/cn";
+
+// The phone menu also lists Research, which the desktop bar leaves to the
+// footer. It goes before Contact.
+const MENU = [
+  ...NAV.filter((n) => n.href !== "/#contact"),
+  { href: "/research", label: "Research" },
+  ...NAV.filter((n) => n.href === "/#contact"),
+];
 
 export function openCommandPalette() {
   window.dispatchEvent(new CustomEvent("open-command-palette"));
@@ -67,6 +76,8 @@ export function Header() {
   const { theme, toggle } = useTheme();
   const { enable, desktop, mounted } = useOsMode();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [tucked, setTucked] = useState(false);
   const pathname = usePathname();
   // Active when on the destination page (covers nested routes like
   // /work/[slug] -> Work). Hash links (Contact) never light up.
@@ -83,13 +94,62 @@ export function Header() {
     };
   }, [menuOpen]);
 
+  // Tuck the bar away while reading down, bring it back on any scroll up.
+  // A small dead zone keeps trackpad jitter from flicking it.
+  useEffect(() => {
+    let last = window.scrollY;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (y < 96) {
+        setTucked(false);
+        last = y;
+        return;
+      }
+      if (Math.abs(y - last) < 6) return;
+      setTucked(y > last);
+      last = y;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const hidden = tucked && !menuOpen;
+
+  // Bordered header controls share one height, one type style and one hover:
+  // the border darkens and the label goes to full ink. Phones get 44px.
+  const ctl =
+    "inline-flex h-9 items-center justify-center rounded-[2px] border border-divider px-3 font-mono text-[12px] font-medium uppercase leading-none tracking-[0.08em] text-text/80 transition-colors duration-150 ease-[cubic-bezier(.4,0,.2,1)] hover:border-text/40 hover:text-text max-md:min-h-[2.75rem] max-md:min-w-[2.75rem] [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem]";
+
   return (
     <>
-    <header className="fixed inset-x-0 top-0 z-40 h-16 border-b border-divider bg-bg/90 backdrop-blur">
-      <div className="mx-auto flex h-full max-w-content items-center justify-between gap-4 px-5 sm:px-8">
+    <header
+      data-tucked={hidden || undefined}
+      className={cn(
+        "fixed inset-x-0 top-0 z-40 isolate h-14 transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)] focus-within:translate-y-0 motion-reduce:transition-none md:h-16",
+        hidden ? "-translate-y-full" : "translate-y-0",
+      )}
+    >
+      <div
+        aria-hidden
+        className={cn(
+          "header-veil pointer-events-none absolute inset-x-0 top-0 -z-10 bg-bg transition-opacity duration-300 motion-reduce:transition-none max-md:bottom-0 md:-bottom-5 md:bg-bg/85 md:backdrop-blur-md",
+          scrolled || menuOpen ? "opacity-100" : "opacity-0",
+        )}
+      />
+      <div className="mx-auto flex h-full max-w-content items-center justify-between gap-4 px-gutter md:grid md:grid-cols-[1fr_auto_1fr]">
         <Link
           href="/"
-          className="flex items-center gap-2 font-mono text-base font-bold"
+          className="-m-3 flex items-center gap-2 justify-self-start p-3 font-mono text-base font-bold"
           aria-label="Aghoghomena Akasukpe, home"
         >
           <span>
@@ -99,7 +159,7 @@ export function Header() {
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-1 font-mono text-sm md:flex"
+          className="hidden items-center gap-6 justify-self-center font-mono text-[13px] md:flex"
         >
           {NAV.map((n) => {
             const isActive = isNavActive(n.href);
@@ -109,23 +169,25 @@ export function Header() {
                 href={n.href}
                 aria-current={isActive ? "true" : undefined}
                 className={cn(
-                  "link-underline px-2 py-1 transition-colors hover:text-text",
-                  isActive ? "text-accent" : "text-text/70",
+                  "roll-host u-host -my-1.5 py-2.5 transition-colors duration-150 hover:text-text [@media(pointer:coarse)]:-my-3 [@media(pointer:coarse)]:py-3.5",
+                  isActive ? "text-link" : "text-text/75",
                 )}
               >
-                {n.label}
+                <span className="link-underline">
+                  <RollText>{n.label}</RollText>
+                </span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 justify-self-end">
           {mounted && desktop && (
             <button
               type="button"
               onClick={enable}
               aria-label="Switch to desktop mode"
-              className="hidden border border-divider px-3 py-2 font-mono text-xs text-text/70 hover:bg-surface hover:text-text lg:flex"
+              className={cn(ctl, "hidden lg:inline-flex")}
             >
               Desktop mode
             </button>
@@ -134,7 +196,7 @@ export function Header() {
             type="button"
             onClick={openCommandPalette}
             aria-label="Open command palette"
-            className="hidden items-center gap-2 border border-divider px-3 py-2 font-mono text-xs text-text/60 hover:text-text sm:flex"
+            className={cn(ctl, "hidden normal-case tracking-normal lg:[@media(hover:hover)]:inline-flex")}
           >
             <span aria-hidden>&#8984;K</span>
           </button>
@@ -142,22 +204,18 @@ export function Header() {
             href={PERSON.github}
             target="_blank"
             rel="noreferrer"
-            className="hidden px-3 py-2 font-mono text-sm text-text/70 hover:text-text sm:inline-flex"
+            className="u-host hidden h-9 items-center px-2 font-mono text-[13px] text-text/75 transition-colors duration-150 hover:text-text sm:inline-flex [@media(pointer:coarse)]:h-11"
           >
-            GitHub
+            <span className="link-underline">GitHub</span>
           </a>
-          <button
-            type="button"
-            onClick={open}
-            className="border border-divider min-h-10 px-3 py-2 font-mono text-sm hover:bg-surface"
-          >
+          <button type="button" onClick={open} className={ctl}>
             Resume
           </button>
           <button
             type="button"
             onClick={toggle}
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-            className="flex min-h-10 items-center justify-center border border-divider px-3 py-2 text-text/80 hover:bg-surface hover:text-text"
+            className={cn(ctl, "w-9 px-0 [@media(pointer:coarse)]:w-11")}
           >
             <ThemeIcon dark={theme === "dark"} />
           </button>
@@ -166,7 +224,7 @@ export function Header() {
             aria-label="Open menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
-            className="min-h-10 border border-divider px-3 py-2 font-mono text-sm md:hidden"
+            className={cn(ctl, "w-9 px-0 text-sm md:hidden [@media(pointer:coarse)]:w-11")}
           >
             {menuOpen ? "✕" : "≡"}
           </button>
@@ -175,8 +233,8 @@ export function Header() {
 
       {menuOpen && (
         <div className="border-b border-divider bg-bg md:hidden">
-          <nav aria-label="Mobile" className="flex flex-col p-4 font-mono">
-            {NAV.map((n) => {
+          <nav aria-label="Mobile" className="flex flex-col px-gutter pb-4 font-mono">
+            {MENU.map((n) => {
               const isActive = isNavActive(n.href);
               return (
                 <Link
@@ -185,13 +243,13 @@ export function Header() {
                   onClick={() => setMenuOpen(false)}
                   aria-current={isActive ? "true" : undefined}
                   className={cn(
-                    "border-b border-divider py-3 last:border-0",
-                    isActive ? "text-accent" : "text-text/80",
+                    "flex min-h-[2.75rem] items-center border-b border-divider py-2",
+                    isActive ? "text-link" : "text-text/80",
                   )}
                 >
-                  <span aria-hidden className="text-accent">
+                  <span aria-hidden className="mr-2 text-link">
                     &gt;
-                  </span>{" "}
+                  </span>
                   {n.label}
                 </Link>
               );
@@ -201,9 +259,10 @@ export function Header() {
               target="_blank"
               rel="noreferrer"
               onClick={() => setMenuOpen(false)}
-              className="border-b border-divider py-3 text-text/80 last:border-0"
+              className="flex min-h-[2.75rem] items-center py-2 text-text/80"
             >
-              <span className="text-accent">&gt;</span> GitHub
+              <span aria-hidden className="mr-2 text-link">&gt;</span>
+              GitHub
             </a>
           </nav>
         </div>
@@ -216,7 +275,7 @@ export function Header() {
         <div
           aria-hidden
           onClick={() => setMenuOpen(false)}
-          className="fixed inset-x-0 bottom-0 top-16 z-30 bg-black/50 backdrop-blur-sm md:hidden"
+          className="fixed inset-x-0 bottom-0 top-14 z-30 bg-black/50 backdrop-blur-sm md:hidden"
         />
       )}
     </>

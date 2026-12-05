@@ -5,14 +5,13 @@ import { playTick } from "@/lib/sound";
 
 // A simulated agent that drives the page: plan → act (scroll) → observe, with a
 // narrated caption. Triggered by the `start-tour` event (Konami code, command
-// palette, or the AgentDemo button). Reduced-motion jumps instead of gliding.
+// palette). Reduced-motion jumps instead of gliding.
 const STEPS = [
   { id: "hero", say: "plan: map the system, then walk it top to bottom" },
-  { id: "how-i-build", say: "act: scroll → how I build (the three pillars)" },
+  { id: "how-i-build", say: "act: scroll → capabilities (the three pillars)" },
   { id: "about", say: "observe: who's behind it" },
   { id: "selected-work", say: "act: selected work, NDA-sanitized" },
-  { id: "agent-demo", say: "observe: the agent loop I structure" },
-  { id: "writing", say: "act: notes on building systems" },
+  { id: "writing", say: "act: notes on building AI agents" },
   { id: "contact", say: "reflect: that's the tour. here's how to reach me" },
 ];
 

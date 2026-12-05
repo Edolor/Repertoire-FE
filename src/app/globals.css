@@ -18,7 +18,11 @@
     --link: 184 58 0; /* #B83A00, 5.0:1 on paper */
     --accent-3: 220 147 0; /* #DC9300 tertiary */
     --accent-fg: 255 255 255; /* text on accent blocks */
+    /* Primary button fill. #F54E00 under white text only reaches 3.5:1, so
+       filled buttons use this deeper orange (4.98:1). Marks keep --accent. */
+    --accent-strong: 201 64 0; /* #C94000 */
     --selection: 245 78 0;
+    --focus: var(--link);
   }
 
   .dark {
@@ -31,7 +35,9 @@
     --link: 245 78 0; /* #F54E00, 5.2:1 on #151515 */
     --accent-3: 241 168 44; /* #F1A82C */
     --accent-fg: 255 255 255;
+    --accent-strong: 201 64 0;
     --selection: 245 78 0;
+    --focus: var(--link);
   }
 
   * {
@@ -42,7 +48,15 @@
     /* KoHo has no italic file: never let the browser slant it. */
     font-synthesis: none;
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem; /* fixed header offset for deep links */
+    /* Deep links land 16px under the fixed header (56px, 64px from md). */
+    scroll-padding-top: 4.5rem;
+    /* Keyboard focus scrolled into view stops clear of the floating pill. */
+    scroll-padding-bottom: 5rem;
+  }
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-top: 5rem;
+    }
   }
 
   body {
@@ -58,12 +72,36 @@
     color: rgb(var(--accent-fg));
   }
 
-  /* Visible, consistent focus ring for every interactive element. */
+  /* Visible, consistent focus ring for every interactive element. The ring
+     colour is a token so dark bands and filled buttons can swap it. */
   :focus-visible {
-    outline: 2px solid rgb(var(--link));
+    outline: 2px solid rgb(var(--focus));
     outline-offset: 2px;
     border-radius: 2px;
   }
+  footer {
+    --focus: var(--bg);
+  }
+  .dark footer {
+    --focus: var(--text);
+  }
+
+  /* Tailwind 3.3 has no text-wrap utilities, so headings and running text
+     get them here. */
+  h1,
+  h2,
+  h3,
+  h4,
+  .t-item {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  blockquote,
+  figcaption {
+    text-wrap: pretty;
+  }
+
 
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -143,45 +181,107 @@
      no-JS). The `js` class is set pre-paint by the layout script. */
   html.js .reveal {
     opacity: 0;
-    transform: translateY(16px);
+    filter: blur(8px);
+    transform: translateY(32px);
     transition:
-      opacity 0.5s cubic-bezier(0.21, 0.47, 0.32, 0.98),
-      transform 0.5s cubic-bezier(0.21, 0.47, 0.32, 0.98);
-    will-change: opacity, transform;
+      opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html.js .reveal:not(.is-shown) {
+    will-change: opacity, filter, transform;
   }
   html.js .reveal[data-dir="down"] {
-    transform: translateY(-16px);
+    transform: translateY(-32px);
   }
   html.js .reveal[data-dir="left"] {
-    transform: translateX(16px);
+    transform: translateX(32px);
   }
   html.js .reveal[data-dir="right"] {
-    transform: translateX(-16px);
+    transform: translateX(-32px);
   }
   html.js .reveal.is-shown {
     opacity: 1;
+    filter: none;
     transform: none;
   }
   /* Reduced-motion wins over the js-gated hidden state. */
   @media (prefers-reduced-motion: reduce) {
     html.js .reveal {
       opacity: 1 !important;
+      filter: none !important;
       transform: none !important;
       transition: none !important;
     }
   }
 
-  /* Fluid type scale (clamp): one display + one h2 size, viewport-responsive
-     with no breakpoint jumps. Centralizes the modular scale. */
+  /* Type ladder. One display size for the hero, one page title, one
+     section title, one item title (cards, rows, questions). All KoHo light;
+     tracking eases off as the size drops. */
   .t-display {
-    font-size: clamp(1.95rem, 1.05rem + 3.6vw, 3.4rem);
-    line-height: 1.08;
-    letter-spacing: -0.012em;
+    font-size: clamp(2.25rem, 0.9rem + 2.6vw, 3rem);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    /* Pull the stems back onto the column edge the eyebrow sits on. One
+       outdent for every display and page title, so h1s line up site-wide. */
+    margin-left: -0.06em;
+  }
+  .t-h1,
+  .t-h2 {
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    margin-left: -0.06em;
+  }
+  .t-h1 {
+    font-size: clamp(2rem, 1.6rem + 0.6vw, 2.125rem);
   }
   .t-h2 {
-    font-size: clamp(1.6rem, 1.15rem + 1.7vw, 2.35rem);
-    line-height: 1.16;
-    letter-spacing: -0.006em;
+    font-size: clamp(1.625rem, 0.9rem + 1.45vw, 2.125rem);
+  }
+  /* Phones: 24px, so the 32px page title still reads a full step above. */
+  @media (max-width: 639.98px) {
+    .t-h2 {
+      font-size: clamp(1.5rem, 6vw, 1.625rem);
+    }
+  }
+  @media (min-width: 768px) {
+    .t-h1,
+    .t-h2 {
+      letter-spacing: -0.025em;
+    }
+  }
+  .t-item {
+    font-size: clamp(1.125rem, 1rem + 0.35vw, 1.25rem);
+    font-weight: 300;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: rgb(var(--text));
+  }
+  /* Mono caps labels: eyebrows inside sections, card meta, footer groups. */
+  .t-label {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(var(--text) / 0.7);
+  }
+  @media (min-width: 768px) {
+    .t-label {
+      font-size: 0.6875rem;
+      letter-spacing: 0.12em;
+    }
+  }
+  /* The page-level eyebrow, one step up. */
+  .t-label-lg {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(var(--text) / 0.7);
   }
 
   /* Dark-mode accent "bloom": a soft glow on key accent marks (a lightweight
@@ -191,6 +291,44 @@
     text-shadow: 0 0 14px rgb(var(--accent) / 0.4);
   }
 
+  /* Text links: a taller hit area that moves nothing. 44px below md where
+     fingers do the tapping, 24px above. */
+  .hit,
+  .byline-name,
+  .byline-contact,
+  .article-eyebrow a,
+  .fact-links a,
+  .colophon-next-link,
+  .colophon-contact {
+    position: relative;
+  }
+  .hit::after,
+  .byline-name::after,
+  .byline-contact::after,
+  .article-eyebrow a::after,
+  .fact-links a::after,
+  .colophon-next-link::after,
+  .colophon-contact::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -4px;
+    left: -4px;
+    height: 2.75rem;
+    transform: translateY(-50%);
+  }
+  @media (min-width: 768px) {
+    .hit::after,
+    .byline-name::after,
+    .byline-contact::after,
+    .article-eyebrow a::after,
+    .fact-links a::after,
+    .colophon-next-link::after,
+    .colophon-contact::after {
+      height: 1.5rem;
+    }
+  }
+
   /* Draw-in underline: a 1px rule that wipes in from the left on hover/focus.
      Reduced-motion shows it instantly (still a clear affordance). */
   .link-underline {
@@ -198,10 +336,12 @@
     background-size: 0% 1px;
     background-position: 0 100%;
     background-repeat: no-repeat;
-    transition: background-size 0.3s cubic-bezier(0.21, 0.47, 0.32, 0.98);
+    transition: background-size 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .link-underline:hover,
-  .link-underline:focus-visible {
+  .link-underline:focus-visible,
+  .u-host:hover .link-underline,
+  .u-host:focus-visible .link-underline {
     background-size: 100% 1px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -225,23 +365,13 @@
     border-left-color: rgb(var(--text) / 0.14);
   }
 
-  /* Physical elevation for raised panels. Light: a soft drop + a faint top
-     highlight (light from above). Dark: shadows are near-invisible, so depth
-     comes from a 1px top highlight plus a deeper, tighter drop. Theme-aware,
-     restrained, and it composes with hover transforms. */
+  /* Raised panels stay flat: the border does the work, no drop shadows.
+     Kept as a hook for the few panels that still carry the class. */
   .panel {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.45),
-      0 1px 2px rgb(var(--text) / 0.05),
-      0 10px 24px -18px rgb(var(--text) / 0.18);
-  }
-  .dark .panel {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.05),
-      0 12px 30px -20px rgb(0 0 0 / 0.7);
+    box-shadow: none;
   }
 
-  /* Thin, theme-aware scrollbar — the single reusable treatment for every
+  /* Thin, theme-aware scrollbar: the single reusable treatment for every
      in-panel scroll region (terminal, OS windows, code blocks, etc.). Add the
      `.thin-scroll` class to any scroll container; code blocks (`.prose pre`)
      opt in here so they share one definition. Replaces the chunky default OS
@@ -346,18 +476,18 @@
 
   /* Title block */
   .article-head {
-    padding-top: 48px;
+    padding-top: 40px;
   }
   .article-cover + .article-shell .article-head {
-    padding-top: 40px;
+    padding-top: 32px;
   }
   .article-eyebrow {
     font-family: var(--font-mono);
     font-size: 0.75rem;
     line-height: 1rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgb(var(--text) / 0.55);
+    color: rgb(var(--text) / 0.7);
   }
   .article-eyebrow a {
     color: inherit;
@@ -373,8 +503,9 @@
   }
   .article-title {
     margin-top: 16px;
-    font-size: clamp(2.125rem, 4vw, 3.125rem);
-    line-height: 1.08;
+    /* Never larger than the hero headline; 32px on phones like page titles. */
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    line-height: 1.1;
     font-weight: 600;
     letter-spacing: -0.02em;
     text-wrap: balance;
@@ -428,7 +559,7 @@
   .byline-role {
     font-size: 0.875rem;
     line-height: 1.25rem;
-    color: rgb(var(--text) / 0.6);
+    color: rgb(var(--text) / 0.7);
   }
   .byline-fields {
     display: flex;
@@ -443,9 +574,9 @@
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     line-height: 1rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgb(var(--text) / 0.5);
+    color: rgb(var(--text) / 0.7);
   }
   .byline-field dd {
     margin-top: 2px;
@@ -576,7 +707,7 @@
     border-bottom: 1px solid rgb(var(--divider));
   }
   .article-cover {
-    padding-top: 24px;
+    padding-top: 40px;
   }
   @media (max-width: 767.98px) {
     .work-cover {
@@ -587,10 +718,11 @@
     }
   }
   .work-cover-caption {
-    margin-top: 8px;
+    /* 24px from the media's edge to the caption's cap height. */
+    margin-top: 14px;
     font-size: 0.875rem;
     line-height: 1.25rem;
-    color: rgb(var(--text) / 0.6);
+    color: rgb(var(--text) / 0.7);
   }
   /* The caption starts where the text column does. */
   @media (min-width: 768px) {
@@ -683,9 +815,9 @@
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     line-height: 1rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgb(var(--text) / 0.55);
+    color: rgb(var(--text) / 0.7);
   }
   .rail-head-figures {
     margin-top: 28px;
@@ -695,7 +827,7 @@
     grid-template-columns: 28px minmax(0, 1fr);
     padding-block: 10px;
     border-top: 1px solid rgb(var(--divider));
-    color: rgb(var(--text) / 0.6);
+    color: rgb(var(--text) / 0.7);
     text-decoration: none;
     transition: color 0.2s ease;
   }
@@ -706,7 +838,7 @@
     font-family: var(--font-mono);
     font-size: 0.75rem;
     line-height: 1.25rem;
-    color: rgb(var(--text) / 0.55);
+    color: rgb(var(--text) / 0.7);
     font-variant-numeric: tabular-nums;
     transition: color 0.2s ease;
   }
@@ -729,8 +861,9 @@
     grid-template-columns: 48px minmax(0, 1fr);
   }
   .rail-fig .rail-title {
-    font-size: 0.875rem;
-    line-height: 1.1875rem;
+    -webkit-line-clamp: 2;
+    font-size: 0.8125rem;
+    line-height: 1.35;
   }
   .rail-date {
     margin-top: 20px;
@@ -739,17 +872,22 @@
     font-family: var(--font-mono);
     font-size: 0.75rem;
     line-height: 1rem;
-    color: rgb(var(--text) / 0.5);
+    color: rgb(var(--text) / 0.7);
   }
 
   /* Chapter bar under the header, below 1280px, long pieces only. */
   .chapter-bar {
     position: sticky;
-    top: 64px;
+    top: 56px;
     z-index: 30;
     margin-top: 40px;
     background: rgb(var(--bg));
     border-block: 1px solid rgb(var(--divider));
+  }
+  @media (min-width: 768px) {
+    .chapter-bar {
+      top: 64px;
+    }
   }
   @media (min-width: 1280px) {
     .chapter-bar {
@@ -776,7 +914,7 @@
   .chapter-bar-num {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    color: rgb(var(--text) / 0.55);
+    color: rgb(var(--text) / 0.7);
     font-variant-numeric: tabular-nums;
   }
   .chapter-bar-button.has-current .chapter-bar-num {
@@ -869,9 +1007,9 @@
   .colophon-next-label {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgb(var(--text) / 0.5);
+    color: rgb(var(--text) / 0.7);
   }
   .colophon a.colophon-next-link {
     display: inline-flex;
@@ -903,9 +1041,9 @@
   .work-gallery-head {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgb(var(--text) / 0.6);
+    color: rgb(var(--text) / 0.7);
   }
 
   /* ------------------------------------------------------------------
@@ -992,9 +1130,10 @@
     color: rgb(var(--text) / 0.95);
     text-wrap: balance;
   }
+  /* 20px, the item step of the ladder. */
   .prose h3 {
-    font-size: 1.375rem;
-    line-height: 1.75rem;
+    font-size: 1.25rem;
+    line-height: 1.5625rem;
     font-weight: 600;
     color: rgb(var(--text) / 0.95);
     text-wrap: balance;
@@ -1003,10 +1142,6 @@
     .prose h2 {
       font-size: 1.5rem;
       line-height: 1.875rem;
-    }
-    .prose h3 {
-      font-size: 1.25rem;
-      line-height: 1.625rem;
     }
   }
   .prose [id],
@@ -1037,9 +1172,9 @@
     font-size: 0.75rem;
     line-height: 1.125rem;
     font-weight: 500;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgb(var(--text) / 0.6);
+    color: rgb(var(--text) / 0.7);
   }
   .prose h4 + * {
     margin-top: 10px;
@@ -1085,6 +1220,11 @@
     font-size: 0.6875rem;
     color: rgb(var(--link));
   }
+  @media (max-width: 639.98px) {
+    .hd-anchor {
+      display: none;
+    }
+  }
   @media (max-width: 767.98px) {
     .hd-anchor {
       left: -18px;
@@ -1115,7 +1255,7 @@
   .prose ol > li::marker {
     font-family: var(--font-mono);
     font-size: 0.8em;
-    color: rgb(var(--text) / 0.55);
+    color: rgb(var(--text) / 0.7);
   }
   .prose li + li {
     margin-top: 8px;
@@ -1174,7 +1314,7 @@
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     line-height: 1rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: rgb(var(--text) / 0.65);
   }
@@ -1192,9 +1332,13 @@
   }
 
   /* Margin notes: inline after their paragraph by default... */
+  .prose sup {
+    font-size: 0.75rem;
+    line-height: 0;
+  }
   .prose .note-ref {
     font-family: var(--font-mono);
-    font-size: max(0.75rem, 0.65em);
+    font-size: 0.75rem;
     line-height: 0;
     margin-left: 1px;
   }
@@ -1204,7 +1348,7 @@
   .mnote-num {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    color: rgb(var(--text) / 0.6);
+    color: rgb(var(--text) / 0.7);
   }
   .prose .mnote-float {
     display: none;
@@ -1219,7 +1363,7 @@
     padding-left: 16px;
     font-size: 0.875rem;
     line-height: 1.3125rem;
-    color: rgb(var(--text) / 0.62);
+    color: rgb(var(--text) / 0.7);
   }
   /* ...and in the notes track beside the reference on wide screens. */
   @media (min-width: 1280px) {
@@ -1233,7 +1377,7 @@
       font-size: 0.8125rem;
       line-height: 1.1875rem;
       font-weight: 400;
-      color: rgb(var(--text) / 0.62);
+      color: rgb(var(--text) / 0.7);
     }
     .article-main .prose .mnote-inline {
       display: none;
@@ -1258,12 +1402,28 @@
   .prose figure img.zoomable:hover {
     opacity: 0.92;
   }
+  /* No zoom cursor on a touch screen, so say it under the figure. The image
+     itself is already named "Enlarge image" for screen readers. */
+  @media (hover: none) and (pointer: coarse) {
+    .prose figure.has-zoom::after {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      line-height: 1rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgb(var(--text) / 0.7);
+      content: "Tap to enlarge";
+      content: "Tap to enlarge" / "";
+    }
+  }
   .prose figcaption {
     margin-top: 10px;
     max-width: 100%;
     font-size: 0.875rem;
     line-height: 1.25rem;
-    color: rgb(var(--text) / 0.6);
+    color: rgb(var(--text) / 0.7);
     text-wrap: pretty;
   }
   .prose figcaption b,
@@ -1322,7 +1482,7 @@
     padding-inline: 8px;
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    color: rgb(var(--text) / 0.6);
+    color: rgb(var(--text) / 0.7);
     cursor: pointer;
     transition: color 0.2s ease;
   }
@@ -1437,9 +1597,9 @@
     font-size: 0.6875rem;
     line-height: 1rem;
     font-weight: 500;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgb(var(--text) / 0.6);
+    color: rgb(var(--text) / 0.7);
     vertical-align: bottom;
   }
   .prose td {
@@ -1460,6 +1620,22 @@
   }
   .prose td code {
     white-space: nowrap;
+  }
+  /* Phones: smaller cells, and the table keeps a readable width inside its
+     scroll box instead of crushing every column. */
+  @media (max-width: 639.98px) {
+    .prose table {
+      min-width: 560px;
+    }
+    .prose th,
+    .prose td {
+      padding: 10px 12px;
+      vertical-align: top;
+    }
+    .prose td {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
   }
   @media (max-width: 767.98px) {
     .prose th:first-child,
@@ -1609,9 +1785,9 @@
     font-family: var(--font-mono);
     font-size: 0.75rem;
     line-height: 1.25rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgb(var(--text) / 0.6);
+    color: rgb(var(--text) / 0.7);
   }
   .prose .chart-data summary::-webkit-details-marker {
     display: none;
@@ -1634,7 +1810,7 @@
     max-width: 100%;
     font-size: 0.875rem;
     line-height: 1.25rem;
-    color: rgb(var(--text) / 0.6);
+    color: rgb(var(--text) / 0.7);
   }
 
   /* A numbered list of steps set as a figure: across the column on wide
@@ -1660,7 +1836,7 @@
     font-family: var(--font-mono);
     font-size: 0.75rem;
     line-height: 1rem;
-    color: rgb(var(--text) / 0.6);
+    color: rgb(var(--text) / 0.7);
   }
   .prose .step-name {
     display: block;
@@ -1917,7 +2093,7 @@
   /* Build-time syntax-highlighting theme (rehype-highlight / highlight.js
      tokens) mapped to the brand palette, so it reads in both light and dark via
      the CSS variables. Reusable: applies anywhere a `.hljs` block renders
-     (articles, the desktop reader, future surfaces) — not just inside .prose. */
+     (articles, the desktop reader, future surfaces), not just inside .prose. */
   .hljs-comment,
   .hljs-quote {
     color: rgb(var(--text) / 0.45);
@@ -2131,9 +2307,24 @@ html.os-mode body {
 }
 html.os-mode #main,
 html.os-mode header,
-html.os-mode footer {
+html.os-mode footer,
+html.os-mode .agent-dock {
   display: none !important;
 }
+/* Back-to-top sits above the agent shell launcher; with no launcher on the
+   page it takes the corner, and it gets out of the way of the open panel. */
+html:not([data-shell-dock]) .back-to-top {
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+html[data-shell-open] .section-rail {
+  display: none;
+}
+html[data-shell-open] .back-to-top {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Pre-mount placeholder so the viewport reads as an empty desktop, not a
    blank white page, until the shell paints. */
 html.os-mode body::before {
@@ -2228,5 +2419,245 @@ html.os-mode body::before {
   }
   .prose .mnote-inline {
     display: block !important;
+  }
+}
+
+/* Home UI pass: text roll, button fill, header, statement band, writing
+   rows, footer band. Everything here collapses to a static state under
+   reduced motion. */
+@layer components {
+  /* Text roll: the label and an aria-hidden copy stacked in a clipped box.
+     Any ancestor with .roll-host drives it on hover or keyboard focus. */
+  .roll {
+    position: relative;
+    display: inline-flex;
+    overflow: hidden;
+    vertical-align: top;
+  }
+  .roll-a,
+  .roll-b {
+    display: block;
+    white-space: nowrap;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .roll-b {
+    position: absolute;
+    inset: 0;
+    transform: translateY(110%);
+  }
+  .roll-host:focus-visible .roll-a {
+    transform: translateY(-110%);
+  }
+  .roll-host:focus-visible .roll-b {
+    transform: translateY(0);
+  }
+  @media (hover: hover) {
+    .roll-host:hover .roll-a {
+      transform: translateY(-110%);
+    }
+    .roll-host:hover .roll-b {
+      transform: translateY(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .roll-a,
+    .roll-b {
+      transition: none;
+    }
+    .roll-host:hover .roll-a,
+    .roll-host:focus-visible .roll-a {
+      transform: none;
+    }
+    .roll-host:hover .roll-b,
+    .roll-host:focus-visible .roll-b {
+      transform: translateY(110%);
+    }
+  }
+
+  /* Header background: only painted once the page has scrolled, with a soft
+     fade at its lower edge instead of a hard border. */
+  .header-veil {
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
+
+  /* Hero rotating word. Letters rise in; the outgoing word lifts away. */
+  .rot-letter {
+    display: inline-block;
+    animation: rot-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .rot-out {
+    animation: rot-out 0.3s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  @keyframes rot-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(2px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  @keyframes rot-out {
+    from {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-10px);
+      filter: blur(2px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rot-letter,
+    .rot-out {
+      animation: none !important;
+    }
+  }
+
+  /* Statement band: words light up as the band scrolls through. JS writes
+     each word's opacity; without JS the sentence is simply there. */
+  html.js .statement-word {
+    opacity: 0.45;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html.js .statement-word {
+      opacity: 1 !important;
+    }
+  }
+
+  /* Rows (writing, FAQ, capabilities): a surface fill rises inside the
+     row's rules on hover and the title turns link colour. The list is pulled
+     out by the rows' padding so rules and fill share one width and the text
+     stays on the column edge. The arrow
+     sits outside the flow, shows on hover only, and never on touch. */
+  .row-fill {
+    position: relative;
+    isolation: isolate;
+  }
+  /* Ring drawn inside the fill, so it never sits on the row's rules. */
+  .row-fill:focus-visible {
+    outline-offset: -2px;
+  }
+  .row-fill-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(var(--surface));
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .row-fill-ink {
+    transition: color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .row-fill-arrow {
+    opacity: 0;
+    transform: translateX(-0.5rem);
+    transition:
+      opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (hover: hover) {
+    .row-fill:hover .row-fill-bg,
+    .row-fill:focus-visible .row-fill-bg {
+      transform: scaleY(1);
+    }
+    .row-fill:hover .row-fill-ink,
+    .row-fill:focus-visible .row-fill-ink {
+      color: rgb(var(--link));
+    }
+    .row-fill:hover .row-fill-arrow,
+    .row-fill:focus-visible .row-fill-arrow {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (hover: none) {
+    .row-fill-arrow {
+      display: none !important;
+    }
+    /* Touch has no hover, so a press shows the same fill and title colour. */
+    .row-fill:active .row-fill-bg {
+      transform: scaleY(1);
+    }
+    .row-fill:active .row-fill-ink {
+      color: rgb(var(--link));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row-fill-arrow {
+      transform: none;
+    }
+  }
+
+  /* Capability rows open with the same 300ms height ease as the FAQ, where
+     the browser can animate <details> (Chromium 131+). Elsewhere they snap
+     open, which is fine. */
+  @supports (interpolate-size: allow-keywords) {
+    .cap-details {
+      interpolate-size: allow-keywords;
+    }
+    .cap-details::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        content-visibility 0.3s allow-discrete;
+    }
+    .cap-details[open]::details-content {
+      height: auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cap-details::details-content {
+      transition: none;
+    }
+  }
+
+  /* Footer name: cropped to its top, faint, with a pointer spotlight. */
+  .footer-name {
+    -webkit-mask-image: linear-gradient(#000 40%, transparent 85%);
+    mask-image: linear-gradient(#000 40%, transparent 85%);
+  }
+  .footer-name-spot {
+    -webkit-mask-image: radial-gradient(
+      220px circle at var(--mx, -999px) var(--my, -999px),
+      #000,
+      transparent
+    );
+    mask-image: radial-gradient(
+      220px circle at var(--mx, -999px) var(--my, -999px),
+      #000,
+      transparent
+    );
+  }
+}
+
+/* Tailwind 3.3 ships no text-wrap utilities; these make the existing
+   text-balance and text-pretty classes do what they say. */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  /* Page gutter: 20px, 32px from sm, never less than the notch or rounded
+     corner inset in landscape. */
+  .px-gutter {
+    padding-left: max(1.25rem, env(safe-area-inset-left));
+    padding-right: max(1.25rem, env(safe-area-inset-right));
+  }
+  @media (min-width: 640px) {
+    .px-gutter {
+      padding-left: max(2rem, env(safe-area-inset-left));
+      padding-right: max(2rem, env(safe-area-inset-right));
+    }
   }
 }

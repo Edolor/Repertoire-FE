@@ -2,7 +2,7 @@ import { identityImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og";
 import { PERSON } from "@/content/site";
 
 export const alt =
-  "Aghoghomena Akasukpe, Agentic AI Engineer. MCP and tool calling, LLM evaluation, agent security. MSc CS, PST 2025.";
+  "Aghoghomena Akasukpe, Senior AI Engineer. MCP and tool calling, LLM evaluation, agent security. MSc CS, PST 2025.";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

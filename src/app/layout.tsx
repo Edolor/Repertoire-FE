@@ -15,6 +15,8 @@ import {
 
 export const viewport: Viewport = {
   themeColor: "#EEEFE9",
+  // Lets the floating controls read the safe-area insets on notched phones.
+  viewportFit: "cover",
 };
 
 export const metadata: Metadata = {
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
   formatDetection: { email: false, address: false, telephone: false },
   keywords: [
     "Aghoghomena Akasukpe",
-    "Agentic AI Engineer",
+    "Senior AI Engineer",
     "AI Engineer",
     "LLM evaluation",
     "AI security",

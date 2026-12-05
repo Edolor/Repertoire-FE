@@ -1,5 +1,5 @@
 /**
- * The home page's in-page sections, in render order — the single source of
+ * The home page's in-page sections, in render order: the single source of
  * truth for: the section rail (SectionRail), the active-section observer, and
  * the oversized index watermark each <Section> draws. Reorder here and the
  * numbers + rail follow, instead of hand-syncing three places (which is what
@@ -10,10 +10,9 @@
  */
 export const HOME_SECTIONS = [
   { id: "hero", label: "Top" },
-  { id: "how-i-build", label: "How I build" },
+  { id: "how-i-build", label: "Capabilities" },
   { id: "about", label: "About" },
   { id: "selected-work", label: "Work" },
-  { id: "agent-demo", label: "Agent loop" },
   { id: "writing", label: "Writing" },
   { id: "faq", label: "FAQ" },
   { id: "contact", label: "Contact" },

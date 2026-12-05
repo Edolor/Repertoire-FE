@@ -55,7 +55,7 @@ export function Window({
   const drag = useRef<{ dx: number; dy: number } | null>(null);
 
   // Focus the shell on open (so it's announced and Escape works), restore
-  // focus on close, and trap Tab within the window — all shared with Terminal.
+  // focus on close, and trap Tab within the window (see useFocusTrap).
   const onKeyDown = useFocusTrap(rootRef, { onEscape: onClose });
 
   const onTitlePointerDown = useCallback(

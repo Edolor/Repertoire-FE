@@ -8,7 +8,6 @@ const SECTION_IDS = [
   "how-i-build",
   "about",
   "selected-work",
-  "agent-demo",
   "writing",
   "faq",
   "contact",
@@ -56,7 +55,7 @@ export function ScrollProgress() {
 
     // Spring-smoothed fill (matches framer-motion's useSpring feel). The value
     // lives in 0..1, so rest thresholds are tightened ~20x vs the px/deg
-    // defaults — otherwise it would park ~1% of the bar short and snap.
+    // defaults: otherwise it would park ~1% of the bar short and snap.
     const spring = new Spring(progress(), {
       ...SPRINGS.smooth,
       restDelta: 0.0005,

@@ -11,8 +11,8 @@ describe("sectionNumber", () => {
     expect(sectionNumber("about")).toBe("02");
   });
 
-  it("numbers the last section 07", () => {
-    expect(sectionNumber("contact")).toBe("07");
+  it("numbers the last section 06", () => {
+    expect(sectionNumber("contact")).toBe("06");
   });
 
   it("returns undefined for an unknown id", () => {
@@ -36,6 +36,6 @@ describe("HOME_SECTIONS", () => {
     const numbered = HOME_SECTIONS.filter((s) => s.id !== "hero").map((s) =>
       sectionNumber(s.id),
     );
-    expect(numbered).toEqual(["01", "02", "03", "04", "05", "06", "07"]);
+    expect(numbered).toEqual(["01", "02", "03", "04", "05", "06"]);
   });
 });

@@ -111,6 +111,7 @@ export function enhanceArticle(
   );
   zoomable.forEach((img) => {
     img.classList.add("zoomable");
+    img.closest("figure")?.classList.add("has-zoom");
     img.loading = "lazy";
     img.decoding = "async";
     const tone = img.matches(DIAGRAM) ? "diagram" : "shot";
@@ -155,7 +156,11 @@ export function enhanceArticle(
     cleanups.push(() => window.clearTimeout(timer));
   });
 
+  // A touch screen has no hover to reveal the # link, so it would be a
+  // focus stop with nothing to show. Keep it out of the tab order there.
+  const touch = typeof window.matchMedia === "function" && window.matchMedia("(hover: none)").matches;
   root.querySelectorAll<HTMLAnchorElement>(".hd-anchor").forEach((a) => {
+    if (touch) a.tabIndex = -1;
     let timer = 0;
     on(a, "click", (e) => {
       const ev = e as MouseEvent;

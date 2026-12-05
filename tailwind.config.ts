@@ -13,7 +13,7 @@ const config: Config = {
     "./src/lib/rehype/**/*.ts",
   ],
   // Syntax-highlighting token classes (hljs-*) are emitted by rehype-highlight
-  // into the build-time HTML, which the content globs above never scan — keep
+  // into the build-time HTML, which the content globs above never scan, so keep
   // their theme rules from being purged, and auto-cover new token types.
   safelist: [{ pattern: /^hljs/ }],
   theme: {
@@ -32,6 +32,7 @@ const config: Config = {
         link: withAlpha("--link"),
         "accent-3": withAlpha("--accent-3"),
         "accent-fg": withAlpha("--accent-fg"),
+        "accent-strong": withAlpha("--accent-strong"),
       },
       maxWidth: {
         content: "72rem",

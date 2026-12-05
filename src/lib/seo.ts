@@ -14,9 +14,9 @@ import { twitterHandle } from "@/urls";
 export const SITE_URL = "https://www.aghoghomena.com";
 export const SITE_NAME = "Aghoghomena Akasukpe";
 export const SITE_TITLE =
-  "Aghoghomena Akasukpe | Agentic AI Engineer";
+  "Aghoghomena Akasukpe | Senior AI Engineer";
 export const SITE_DESCRIPTION =
-  "Agentic AI engineer. I build AI agents that hold up in production: Model Context Protocol (MCP) clients and tool calling, human-in-the-loop approval, hybrid retrieval and agent memory, LLM evaluation and prompt-injection red-teaming. Forward-deployed LLM features for enterprise clients; MSc research on LLMs for financial compliance at Ontario Tech; peer-reviewed at PST 2025 (IEEE); $35K Mitacs BSI award. Open to full-time AI engineering roles.";
+  "Senior AI engineer. I build AI agents that hold up in production: Model Context Protocol (MCP) clients and tool calling, human-in-the-loop approval, hybrid retrieval and agent memory, LLM evaluation and prompt-injection red-teaming. Forward-deployed LLM features for enterprise clients; MSc research on LLMs for financial compliance at Ontario Tech; peer-reviewed at PST 2025 (IEEE); $35K Mitacs BSI award. Open to full-time AI engineering roles.";
 export const TWITTER_HANDLE = `@${twitterHandle}`;
 export const LOCALE = "en_US";
 

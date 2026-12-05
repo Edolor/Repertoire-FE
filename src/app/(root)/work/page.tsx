@@ -4,6 +4,7 @@ import { publishedWork } from "@/lib/content";
 import { WorkGrid } from "@/components/work/WorkGrid";
 import { WorkExplorer } from "@/components/work/WorkExplorer";
 import { PageHeader } from "@/components/primitives/PageHeader";
+import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { JsonLd } from "@/components/JsonLd";
 import { graph, abs, breadcrumbNode, SITE_URL } from "@/lib/seo";
 import { PERSON } from "@/content/site";
@@ -48,7 +49,7 @@ const workLd = graph(
 export default function WorkIndex() {
   const featured = publishedWork.filter((w) => w.featured);
   return (
-    <div className="mx-auto w-full max-w-content px-5 pb-16 pt-6 sm:px-8 sm:pb-24 sm:pt-10">
+    <div className="mx-auto w-full max-w-content px-gutter pb-12 pt-6 sm:pb-16 sm:pt-10">
       <JsonLd data={workLd} />
 
       <PageHeader
@@ -57,39 +58,33 @@ export default function WorkIndex() {
         intro="AI agents, LLM evaluation, ML research, and the product work before it. Each writeup covers the problem, what I built, the decisions, and what I'd change. Client work is described without client names."
       />
 
-      <section aria-labelledby="flagships" className="mt-10 sm:mt-12">
-        <h2
-          id="flagships"
-          className="font-mono text-xs uppercase tracking-[0.15em] text-text/60"
-        >
+      <section aria-labelledby="flagships" className="mt-6 sm:mt-8">
+        <Eyebrow as="h2" id="flagships" className="text-text/80">
           Flagship projects
-        </h2>
-        <div className="mt-5">
+        </Eyebrow>
+        <div className="mt-4">
           <WorkGrid items={featured} large />
         </div>
       </section>
 
-      <section aria-labelledby="all-work" className="mt-16 sm:mt-20">
-        <h2
-          id="all-work"
-          className="font-mono text-xs uppercase tracking-[0.15em] text-text/60"
-        >
+      <section aria-labelledby="all-work" className="mt-12">
+        <Eyebrow as="h2" id="all-work" className="text-text/80">
           More projects
-        </h2>
-        <div className="mt-5">
+        </Eyebrow>
+        <div className="mt-4">
           <WorkExplorer items={publishedWork} featuredAbove />
         </div>
       </section>
 
       {/* Contact CTA */}
-      <div className="mt-14 border-t border-divider pt-8 sm:mt-16">
-        <p className="max-w-2xl text-pretty text-text/75">
+      <div className="mt-12 border-t border-divider pt-6">
+        <p className="max-w-[36rem] text-text/90">
           Building an agent platform or shipping product end to end?{" "}
-          <Link href="/#contact" className="link-underline text-link">
+          <Link href="/#contact" className="hit link-underline text-link">
             Let&apos;s talk
           </Link>
           , or read the{" "}
-          <Link href="/about" className="link-underline text-link">
+          <Link href="/about" className="hit link-underline text-link">
             full background
           </Link>
           .

@@ -102,7 +102,7 @@ export function GalleryViewer({
         className="mt-3 text-sm text-text/70 max-md:px-5"
       >
         {n > 1 && (
-          <span className="mr-2 font-mono text-xs text-text/50">
+          <span className="mr-2 font-mono text-xs text-text/70">
             {index + 1}/{n}
           </span>
         )}
@@ -135,7 +135,7 @@ export function GalleryViewer({
                     className="h-full w-full object-cover object-top"
                   />
                 ) : (
-                  <span className="font-mono text-xs text-text/60">{i + 1}</span>
+                  <span className="font-mono text-xs text-text/70">{i + 1}</span>
                 )}
               </button>
             );

@@ -149,31 +149,35 @@ export function CoverIntro({
         <div
           data-phase={phase}
           aria-hidden={phase === "open" || undefined}
-          className="cover-intro-card flex flex-col bg-bg p-4 text-text sm:p-[min(4cqw,40px)]"
+          className="cover-intro-card flex flex-col bg-bg px-5 py-4 text-text sm:p-6"
         >
-          <p className="border-b border-text/20 pb-2 font-mono text-[11px] uppercase tracking-widest text-text/70">
+          <p className="t-label border-b border-text/20 pb-2">
             At a glance
           </p>
-          {intro.title && (
-            <p className="mt-3 text-[15px] font-semibold leading-5 text-text/80 sm:text-base">{intro.title}</p>
-          )}
-          <ul
-            role="list"
-            aria-label="Key figures"
-            className={cn("mt-auto grid grid-cols-2 pt-4", SM_COLS[cols])}
-            style={{ columnGap: `${GUTTER}cqw`, rowGap: `${GUTTER}cqw`, ...sizes }}
-          >
-            {intro.stats.map((s) => (
-              <li key={s.label} className="border-t border-text/25 pt-2">
-                <span className="block whitespace-nowrap font-bold leading-none tracking-[-0.02em] tabular-nums [font-size:var(--fig-narrow)] sm:[font-size:var(--fig-wide)]">
-                  {s.value}
-                </span>{" "}
-                <span className="mt-1.5 block font-mono text-[11px] leading-snug text-text/70 [text-wrap:balance] sm:text-xs">
-                  {s.label}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {/* The frame keeps its minimum height for the clip, so any spare
+              room goes above the figures; they sit on the card's foot. */}
+          <div className="mt-auto pt-6">
+            {intro.title && (
+              <p className="text-[15px] font-semibold leading-5 text-text/80 sm:text-base">{intro.title}</p>
+            )}
+            <ul
+              role="list"
+              aria-label="Key figures"
+              className={cn("grid grid-cols-2", intro.title && "mt-6", SM_COLS[cols])}
+              style={{ columnGap: `${GUTTER}cqw`, rowGap: `${GUTTER}cqw`, ...sizes }}
+            >
+              {intro.stats.map((s) => (
+                <li key={s.label} className="border-t border-text/25 pt-2">
+                  <span className="block whitespace-nowrap font-bold leading-none tracking-[-0.02em] tabular-nums [font-size:var(--fig-narrow)] sm:[font-size:var(--fig-wide)]">
+                    {s.value}
+                  </span>{" "}
+                  <span className="mt-1.5 block font-mono text-[11px] leading-snug text-text/70 [text-wrap:balance] sm:text-xs">
+                    {s.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         {/* The clip sits over the card and is uncovered from the bottom up.
             Only its clip changes, so nothing slides or half-covers the card. */}
@@ -211,7 +215,7 @@ export function CoverIntro({
             else if (phase === "open") setPhase("closing");
             else setPhase("open");
           }}
-          className="cover-intro-toggle font-mono text-xs text-text/70 hover:text-text motion-reduce:hidden"
+          className="cover-intro-toggle hit font-mono text-xs text-text/70 transition-colors duration-150 hover:text-text motion-reduce:hidden"
         >
           {phase === "open" ? "Replay intro" : "Skip intro"}
         </button>

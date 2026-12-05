@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 /**
- * Four L-shaped corner ticks that fade in and settle flush on `group` hover —
+ * Four L-shaped corner ticks that fade in and settle flush on `group` hover :
  * the engineering-spec "registration mark" motif. Decorative; sits inside a
  * `relative group` ancestor. Collapses to a static no-op under reduced-motion.
  */

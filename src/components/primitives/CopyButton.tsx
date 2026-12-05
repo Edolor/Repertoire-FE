@@ -29,7 +29,7 @@ export function CopyButton({
       aria-label={`Copy ${label ?? value}`}
       className={
         className ??
-        "border border-divider px-2 py-1 font-mono text-[11px] uppercase tracking-widest text-text/60 transition-colors hover:border-accent hover:text-accent focus-visible:border-link focus-visible:outline-none"
+        "inline-flex h-11 min-w-[2.75rem] items-center justify-center rounded-[2px] border border-divider px-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-text/70 transition-colors duration-150 hover:border-text/40 hover:text-text sm:h-8 sm:min-w-0"
       }
     >
       copy

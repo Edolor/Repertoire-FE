@@ -1,5 +1,5 @@
 /**
- * Reusable spring physics — the shared motion core for the whole site.
+ * Reusable spring physics: the shared motion core for the whole site.
  *
  * This is a tiny (~1KB) stand-in for framer-motion's springs: a real
  * stiffness/damping/mass integrator with the same feel (overshoot, settle,
@@ -20,15 +20,15 @@ export type SpringConfig = {
 };
 
 /**
- * Named presets — the single source of truth for motion feel. These mirror the
+ * Named presets: the single source of truth for motion feel. These mirror the
  * framer-motion configs the site used before, so the physical feel is identical.
  */
 export const SPRINGS = {
-  /** entrances, layout — calm, near-critically damped */
+  /** entrances, layout: calm, near-critically damped */
   soft: { stiffness: 240, damping: 28, mass: 0.9 },
-  /** hovers, tilt — quick with a touch of life */
+  /** hovers, tilt: quick with a touch of life */
   snappy: { stiffness: 420, damping: 34, mass: 0.7 },
-  /** cursor-follow — loose, trailing, gentle overshoot */
+  /** cursor-follow: loose, trailing, gentle overshoot */
   magnetic: { stiffness: 180, damping: 16, mass: 0.5 },
   /** scroll-linked smoothing */
   smooth: { stiffness: 120, damping: 30, mass: 0.4 },
@@ -102,7 +102,7 @@ export type RafLoop = {
 
 /**
  * A self-stopping rAF loop. `tick(dt)` returns `true` to keep animating or
- * `false` to park (no idle frames once springs are at rest — this is what keeps
+ * `false` to park (no idle frames once springs are at rest: this is what keeps
  * the CPU cost near zero between interactions).
  */
 export function rafLoop(tick: (dt: number) => boolean): RafLoop {

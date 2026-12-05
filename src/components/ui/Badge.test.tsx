@@ -16,7 +16,7 @@ describe("Badge", () => {
   it("applies the base classes", () => {
     render(<Badge>Base</Badge>);
     const el = screen.getByText("Base");
-    expect(el).toHaveClass("inline-flex", "items-center", "font-mono", "text-xs");
+    expect(el).toHaveClass("inline-flex", "items-center", "font-mono", "text-[11px]");
   });
 
   it("merges a passed className alongside the base classes", () => {

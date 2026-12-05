@@ -8,9 +8,6 @@ import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
  * container on mount and is restored to the previously-focused element on
  * unmount/deactivate. Returns an onKeyDown handler that traps Tab within the
  * container and routes Escape to `onEscape`.
- *
- * Extracted from Window so the maximized Terminal dialog (which previously
- * trapped nothing) shares the exact same, tested behavior.
  */
 export function useFocusTrap<T extends HTMLElement>(
   ref: RefObject<T | null>,

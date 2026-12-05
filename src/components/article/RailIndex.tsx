@@ -100,7 +100,12 @@ export function RailIndex({
           <ol id="rail-figures" className="rail-list rail-figures">
             {figures.map((f, i) => (
               <li key={f.id} hidden={!allFigures && i >= FIGURES_SHOWN}>
-                <a href={`#${f.id}`} onClick={jump(f.id)} className="rail-row rail-fig">
+                <a
+                  href={`#${f.id}`}
+                  onClick={jump(f.id)}
+                  className="rail-row rail-fig"
+                  title={plainCaption(f.title)}
+                >
                   <span className="rail-num">{f.label}</span>
                   <span className="rail-title">{plainCaption(f.title)}</span>
                 </a>

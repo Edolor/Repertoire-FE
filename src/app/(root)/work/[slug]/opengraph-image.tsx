@@ -19,6 +19,6 @@ export default async function Image({
   return terminalImage({
     kicker: "aghoghomena.com / work",
     title: w?.title ?? "Selected work",
-    footer: "Aghoghomena Akasukpe · Agentic AI Engineer",
+    footer: "Aghoghomena Akasukpe · Senior AI Engineer",
   });
 }

@@ -94,18 +94,18 @@ export function CommandPalette() {
               <Command.Input
                 autoFocus
                 placeholder="Jump to anything…"
-                className="w-full bg-transparent py-3 font-mono text-sm outline-none placeholder:text-text/40"
+                className="w-full bg-transparent py-3 font-mono text-sm outline-none placeholder:text-text/60"
               />
             </div>
             <Command.List className="thin-scroll max-h-72 overflow-auto p-2">
-              <Command.Empty className="px-2 py-6 text-center font-mono text-sm text-text/50">
+              <Command.Empty className="px-2 py-6 text-center font-mono text-sm text-text/70">
                 No matches.
               </Command.Empty>
               {groups.map((g) => (
                 <Command.Group
                   key={g}
                   heading={g}
-                  className="font-mono text-[10px] uppercase tracking-widest text-text/40 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5"
+                  className="font-mono text-[11px] uppercase tracking-[0.12em] text-text/70 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5"
                 >
                   {items
                     .filter((i) => i.group === g)

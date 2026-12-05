@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
@@ -61,14 +61,20 @@ export function Eyebrow({ parts, href }: { parts: string[]; href: string }) {
   const [first, ...rest] = parts;
   return (
     <p className="article-eyebrow">
-      <Link href={href}>{first}</Link>
+      <Link href={href} className="whitespace-nowrap">
+        {first}
+      </Link>
+      {/* Each part wraps as a whole, separator included. */}
       {rest.map((p) => (
-        <span key={p}>
-          <span aria-hidden className="article-eyebrow-sep">
-            /
+        <Fragment key={p}>
+          <wbr />
+          <span className="whitespace-nowrap">
+            <span aria-hidden className="article-eyebrow-sep">
+              /
+            </span>
+            {p}
           </span>
-          {p}
-        </span>
+        </Fragment>
       ))}
     </p>
   );

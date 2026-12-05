@@ -52,7 +52,7 @@ const researchLd = graph(
 
 export default function ResearchPage() {
   return (
-    <div className="mx-auto w-full max-w-content px-5 pb-16 pt-6 sm:px-8 sm:pb-24 sm:pt-10">
+    <div className="mx-auto w-full max-w-content px-gutter pb-12 pt-6 sm:pb-16 sm:pt-10">
       <JsonLd data={researchLd} />
 
       <PageHeader
@@ -61,31 +61,31 @@ export default function ResearchPage() {
         intro="Peer review and competitive funding are external evidence the work holds up under scrutiny by people whose job is to find holes in it. I hold my engineering to the same bar."
       />
 
-      <section aria-labelledby="publications" className="mt-10 sm:mt-12">
+      <section aria-labelledby="publications" className="mt-6 sm:mt-8">
         <h2 id="publications" className="sr-only">
           Publications &amp; funding
         </h2>
-        <ResearchList items={RESEARCH} />
+        <ResearchList items={RESEARCH} wide />
       </section>
 
       {/* Academic foundation */}
-      <section aria-labelledby="foundation" className="mt-14 sm:mt-16">
+      <section aria-labelledby="foundation" className="mt-10">
         <Eyebrow as="h2" id="foundation">
           Academic foundation
         </Eyebrow>
         <ul className="mt-4 divide-y divide-divider border-y border-divider">
           {ACADEMIC_FOUNDATION.map((f) => (
-            <li key={f} className="flex gap-3 py-4 text-sm text-text/80">
-              <span aria-hidden className="font-mono text-accent">
+            <li key={f} className="flex gap-3 py-4 text-[15px] leading-normal text-text/80">
+              <span aria-hidden className="font-mono text-link">
                 &gt;
               </span>
               <span>{f}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-pretty text-text/75">
+        <p className="mt-4 text-text/90">
           The full timeline lives on the{" "}
-          <Link href="/about" className="link-underline text-link">
+          <Link href="/about" className="hit link-underline text-link">
             about page
           </Link>
           .
@@ -93,7 +93,7 @@ export default function ResearchPage() {
       </section>
 
       {RELATED_POSTS.length > 0 && (
-        <section aria-labelledby="related" className="mt-14 sm:mt-16">
+        <section aria-labelledby="related" className="mt-10">
           <Eyebrow as="h2" id="related">
             Related writing
           </Eyebrow>
@@ -102,12 +102,13 @@ export default function ResearchPage() {
               <li key={p.slug}>
                 <Link
                   href={p.permalink}
-                  className="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between"
+                  className="row-fill flex flex-col gap-1 py-4 sm:-mx-4 sm:flex-row sm:items-baseline sm:justify-between sm:px-4"
                 >
-                  <span className="font-medium text-text/85 group-hover:text-link">
+                  <span aria-hidden className="row-fill-bg" />
+                  <span className="row-fill-ink text-text/85">
                     {p.title}
                   </span>
-                  <span className="shrink-0 font-mono text-xs text-text/55 sm:pl-6">
+                  <span className="shrink-0 font-mono text-xs text-text/70 sm:pl-6">
                     read &gt;
                   </span>
                 </Link>

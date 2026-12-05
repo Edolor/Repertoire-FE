@@ -31,14 +31,6 @@ const PATHS: Record<AppId, React.ReactNode> = {
       <path d="M12 6.5v12" />
     </>
   ),
-  // chip with a run/play triangle
-  agent: (
-    <>
-      <rect x="6" y="6" width="12" height="12" rx="1.5" />
-      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" />
-      <path d="M10.5 9.5l4 2.5-4 2.5z" />
-    </>
-  ),
   // terminal window  >_
   shell: (
     <>

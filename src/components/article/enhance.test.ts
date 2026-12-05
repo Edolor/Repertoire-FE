@@ -224,7 +224,7 @@ describe("enhanceArticle", () => {
     ref.scrollIntoView = into;
     enhanceArticle(root, { onZoom: () => {} });
     const a = root.querySelector("sup a")!;
-    // Handled here, so the page-wide smooth-scroll handler (offset -72) leaves it.
+    // Handled here, so the page-wide smooth-scroll handler leaves it.
     expect(a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))).toBe(false);
     expect(into).toHaveBeenCalledWith(expect.objectContaining({ block: "start" }));
     expect(window.location.hash).toBe("#ref-2");

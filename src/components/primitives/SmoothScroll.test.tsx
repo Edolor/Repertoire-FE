@@ -39,7 +39,7 @@ describe("SmoothScroll", () => {
     render(<SmoothScroll />);
     const host = page('<a href="#contact">Contact</a><section id="contact"></section>');
     clickLikeLink(host.querySelector("a")!);
-    expect(scrollTo).toHaveBeenCalledWith(host.querySelector("#contact"), { offset: -72 });
+    expect(scrollTo).toHaveBeenCalledWith(host.querySelector("#contact"));
   });
 
   it("leaves a modified or non-primary click to the browser, for a new tab or window", () => {

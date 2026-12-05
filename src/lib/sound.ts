@@ -1,5 +1,5 @@
 // Tiny Web Audio UI ticks. OFF by default; opt-in persisted to localStorage.
-// No assets, no library — a short square-wave blip synthesized on demand.
+// No assets, no library: a short square-wave blip synthesized on demand.
 let ctx: AudioContext | null = null;
 let enabled = false;
 let loaded = false;
@@ -52,6 +52,6 @@ export function playTick(freq = 620, dur = 0.03) {
     o.start();
     o.stop(ctx.currentTime + dur);
   } catch {
-    /* audio not available — silent */
+    /* audio not available: silent */
   }
 }

@@ -11,15 +11,16 @@ export function ContactSection() {
       title="Let's talk"
       intro="Open to full-time AI engineering roles: agents, LLM evaluation, applied ML. Hiring, or just want to talk shop? Use the form, or reach me directly below."
     >
-      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
         <ContactForm />
-        <div className="font-mono text-sm">
-          <p className="text-text/70">Hiring / peer path, no form:</p>
-          <ul className="mt-3 space-y-2">
-            <li className="flex items-center gap-2">
+        {/* Phones get these same links in the footer, a screen below. */}
+        <div className="hidden font-mono text-[13px] sm:block lg:pt-6">
+          <p className="t-label">Hiring / peer path, no form:</p>
+          <ul className="mt-4 space-y-3">
+            <li className="flex items-center gap-3">
               <a
                 href={`mailto:${PERSON.email}`}
-                className="link-underline text-link"
+                className="hit link-underline text-link"
               >
                 &gt; {PERSON.email}
               </a>
@@ -30,7 +31,7 @@ export function ContactSection() {
                 href={PERSON.github}
                 target="_blank"
                 rel="noreferrer"
-                className="text-text/75 hover:text-text"
+                className="hit link-underline text-text/75 transition-colors duration-150 hover:text-link"
               >
                 &gt; GitHub
               </a>
@@ -40,7 +41,7 @@ export function ContactSection() {
                 href={PERSON.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="text-text/75 hover:text-text"
+                className="hit link-underline text-text/75 transition-colors duration-150 hover:text-link"
               >
                 &gt; LinkedIn
               </a>
@@ -50,7 +51,7 @@ export function ContactSection() {
                 href={PERSON.resume}
                 target="_blank"
                 rel="noreferrer"
-                className="text-text/75 hover:text-text"
+                className="hit link-underline text-text/75 transition-colors duration-150 hover:text-link"
               >
                 &gt; Resume (PDF)
               </a>

@@ -2,7 +2,9 @@ import { forwardRef } from "react";
 import { cn } from "@/lib/cn";
 
 const base =
-  "w-full border border-divider bg-bg px-3 py-3 text-sm text-text/90 placeholder:text-text/40 focus-visible:border-link disabled:opacity-50";
+  // 16px below sm so iOS does not zoom the page on focus. The focus ring
+  // alone marks focus; the border stays put so there is one indicator.
+  "w-full border border-divider bg-bg px-3 py-2.5 text-base text-text/90 transition-colors duration-150 placeholder:text-text/60 hover:border-text/40 focus-visible:outline-offset-0 disabled:opacity-50 sm:text-sm";
 
 export const Input = forwardRef<
   HTMLInputElement,
@@ -33,7 +35,7 @@ export function Label({
     <label
       htmlFor={htmlFor}
       className={cn(
-        "mb-1.5 block font-mono text-xs uppercase tracking-wider text-text/70",
+        "t-label mb-1.5 block",
         className,
       )}
     >

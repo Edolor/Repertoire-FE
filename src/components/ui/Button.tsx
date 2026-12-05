@@ -2,40 +2,67 @@ import { forwardRef } from "react";
 import Link from "next/link";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
+import { RollText } from "@/components/primitives/RollText";
 
+// One button system: square-ish, 1px border in currentColor, 12px mono caps
+// label that rolls on hover, and a fill that rises from the bottom (the
+// ::before). Colour and border ease over 150ms, the fill over 300ms.
 const button = cva(
-  "relative isolate overflow-hidden inline-flex items-center justify-center gap-2 font-mono text-sm font-medium transition-[transform,background-color,border-color,box-shadow,color] duration-150 ease-out will-change-transform active:translate-y-px disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:hover:transform-none before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:-translate-x-[130%] before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/25 before:to-transparent before:transition-transform before:duration-[600ms] before:ease-out hover:before:translate-x-[130%] motion-reduce:before:hidden",
+  "roll-host relative isolate inline-flex items-center justify-center gap-2 overflow-hidden rounded-[2px] border border-current font-mono text-[12px] font-medium uppercase leading-none tracking-[0.08em] transition-[color,border-color] duration-150 ease-[cubic-bezier(.4,0,.2,1)] active:opacity-80 disabled:pointer-events-none disabled:opacity-50 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:transition-transform before:duration-300 before:ease-[cubic-bezier(.4,0,.2,1)] hover:before:scale-y-100 focus-visible:before:scale-y-100 motion-reduce:transition-none motion-reduce:before:transition-none",
   {
     variants: {
       variant: {
+        // Deep orange fill (white label at 4.98:1); an ink fill wipes up over
+        // it on hover. The focus ring goes ink so it reads against the fill.
         primary:
-          "bg-accent text-accent-fg border border-accent hover:bg-accent/90 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-12px_rgb(var(--accent)/0.75)]",
+          "border-accent-strong bg-accent-strong text-accent-fg [--focus:var(--text)] before:bg-text hover:border-text hover:text-bg focus-visible:border-text focus-visible:text-bg",
+        // Ink outline; an ink fill wipes up and the label inverts.
         secondary:
-          "border border-link bg-transparent text-link hover:bg-link/5 hover:-translate-y-0.5",
+          "bg-transparent text-text before:bg-text hover:text-bg focus-visible:text-bg",
         outline:
-          "border border-divider bg-transparent text-text hover:border-text/40 hover:bg-surface hover:-translate-y-0.5",
-        ghost: "bg-transparent text-text hover:bg-surface hover:-translate-y-0.5",
+          "bg-transparent text-text before:bg-text hover:text-bg focus-visible:text-bg",
+        // For dark bands (the footer): paper outline that fills with paper.
+        inverse:
+          "bg-transparent text-bg before:bg-bg hover:text-text focus-visible:text-text dark:text-text dark:before:bg-text dark:hover:text-bg dark:focus-visible:text-bg",
+        // Text only. After another button it tucks 8px into the row gap, so
+        // its label sits 16px from that button's border rather than 24px.
+        ghost:
+          "border-transparent bg-transparent text-text before:bg-surface",
       },
       size: {
         sm: "h-9 px-3",
         md: "h-11 px-5",
-        lg: "h-12 px-7 text-base",
+        lg: "h-12 px-6",
       },
     },
+    compoundVariants: [
+      { variant: "ghost", size: ["sm", "md", "lg"], className: "px-3 [&:not(:first-child)]:-ml-2" },
+    ],
     defaultVariants: { variant: "primary", size: "md" },
   },
 );
+
+// Plain text labels get the roll; anything richer renders as given.
+function label(children: React.ReactNode) {
+  return typeof children === "string" || typeof children === "number" ? (
+    <RollText>{children}</RollText>
+  ) : (
+    children
+  );
+}
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   VariantProps<typeof button>;
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, ...props }, ref) => (
+  ({ className, variant, size, children, ...props }, ref) => (
     <button
       ref={ref}
       className={cn(button({ variant, size }), className)}
       {...props}
-    />
+    >
+      {label(children)}
+    </button>
   ),
 );
 Button.displayName = "Button";
@@ -47,6 +74,7 @@ export function ButtonLink({
   className,
   variant,
   size,
+  children,
   ...props
 }: ButtonLinkProps) {
   // Make the safe path the default: any link opening a new tab gets
@@ -60,6 +88,8 @@ export function ButtonLink({
       className={cn(button({ variant, size }), className)}
       {...props}
       rel={rel}
-    />
+    >
+      {label(children)}
+    </Link>
   );
 }

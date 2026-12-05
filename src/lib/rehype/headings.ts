@@ -20,7 +20,6 @@ export const RESERVED_IDS = [
   "selected-work",
   "writing",
   "research",
-  "agent-demo",
   "contact",
 ];
 

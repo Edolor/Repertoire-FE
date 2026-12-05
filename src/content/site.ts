@@ -1,6 +1,6 @@
 /**
  * Hardcoded site copy. All content here is verified against the owner's
- * résumé/CV, the MITACS project, and public Farpoint/Fabric material.
+ * résumé/CV, the MITACS project, and public Farpoint material.
  * Farpoint work is described at the public capability level only (NDA).
  * Layout reads from here so copy can change without touching components.
  */
@@ -12,17 +12,18 @@ import {
   resumeLink,
 } from "@/urls";
 
+// Joins short segments with a middle dot held by non-breaking spaces, so a
+// wrapped line never starts or ends on the dot.
+export const dots = (...parts: string[]) => parts.join("\u00a0·\u00a0");
+
 export const PERSON = {
   name: "Aghoghomena Akasukpe",
-  role: "Agentic AI Engineer",
+  role: "Senior AI Engineer",
   // Outcome positioning: what I build, not a job title.
   outcome:
-    "I build AI agents that hold up in production: MCP tool calling, retrieval, evaluation, and the guardrails around them.",
+    "I build AI agents that hold up in production.",
   signature:
-    "Four years shipping software. Now agent infrastructure, forward-deployed LLM features, and MSc research on how LLMs fail under attack.",
-  // Availability line rendered near the hero CTAs.
-  availability:
-    "Open to full-time AI engineering roles: agents, LLM evaluation, applied ML.",
+    "I've shipped production software for five years. Now I own what makes LLM systems trustworthy at scale: evaluation suites that decide what ships, LLM judges calibrated against human reviewers, and tracing that shows why an agent did what it did. Every result is backed by repeat runs and confidence intervals, so a higher score means a better system, not a lucky run.",
   email: emailUrl,
   github: githubUrl,
   linkedin: linkedinUrl,
@@ -52,61 +53,84 @@ export const FAQ = [
     a: "LLMs for financial compliance at Ontario Tech University: a multi-provider LLM adjudication panel in LangGraph over 20,000 regulation-disclosure pairs, where a learned stacking ensemble reached 81.3% weighted-F1 under nested cross-validation, plus red-teaming with indirect prompt injection and payloads hidden in PDFs. Earlier work on poisoning-resistant bagging was published at PST 2025 (IEEE).",
   },
   {
-    q: "What are his credentials?",
-    a: "MSc in Computer Science at Ontario Tech University on a Dean's Graduate Scholarship, Best Graduating Student of the School of Computing & Engineering Sciences at Babcock University (First Class, 4.88/5.0), a peer-reviewed paper at PST 2025 (IEEE Xplore), a $35,000 Mitacs BSI award, and AWS Machine Learning Specialty certification.",
+    q: "What is his background?",
+    a: "Five years of production software: Laravel and Django platforms at Azul, C#/.NET healthcare claims at Cavista, then the MCP client and forward-deployed LLM features at Farpoint. He holds AWS Machine Learning Specialty and CompTIA Security+ certifications, a $35,000 Mitacs BSI award for agentic AI work, and a peer-reviewed paper at PST 2025 (IEEE Xplore). His MSc in Computer Science at Ontario Tech University, on a Dean's Graduate Scholarship, is in progress.",
   },
   {
     q: "What do colleagues say about working with him?",
-    a: "Two named LinkedIn recommendations from his Cavista team. A Senior Engineer noted his skills 'often rivaled those of more senior engineers'; a Product Director noted he 'actively participates in discussions, guiding the team toward optimal decisions' and reviews work thoroughly to fully understand intent.",
+    a: "Two named LinkedIn recommendations from his Cavista team praise his problem-solving and thorough reviews. A Senior Engineer called his ability to dive deep into complex challenges and deliver reliable solutions 'truly impressive'; a Product Director noted he 'actively participates in discussions, guiding the team toward optimal decisions'.",
   },
 ];
 
-// Typed labels so the Hero's `label === "Research"` lookup is checked against
-// the data: renaming a PROOF label here becomes a compile error there.
-export type ProofLabel = "Currently" | "Shipped" | "Foundation" | "Research";
+// Hero proof strip. Each cell is a short bulleted list; an item with an href
+// links out on its own, so a cell never needs to be one big link.
+// `mobile: false` drops an item below sm, where the hero has less room.
+export type ProofItem = { text: string; href?: string; mobile?: boolean };
+export type ProofCell = { label: string; items: ProofItem[] };
 
-export const PROOF = [
-  { label: "Currently", value: "Agentic AI Engineer, Farpoint" },
-  { label: "Shipped", value: "MCP client · tool-call approval · agent memory" },
-  { label: "Research", value: "MSc · LLM auditing · PST 2025 (IEEE)" },
-  { label: "Foundation", value: "Best Graduating Student · First Class 4.88/5.0" },
-]
+export const PROOF: ProofCell[] = [
+  {
+    label: "Currently",
+    items: [
+      { text: "Forward Deployed AI Engineer, Farpoint" },
+      { text: "5 years shipping production software", mobile: false },
+    ],
+  },
+  {
+    label: "Shipped",
+    items: [
+      { text: "OAuth-secured MCP client" },
+      { text: "human-approved tool calls" },
+      { text: "hybrid-search agent memory" },
+      { text: "realtime voice agent" },
+    ],
+  },
+  {
+    label: "Research",
+    items: [
+      { text: "IFRS multi-LLM benchmark (arXiv)", href: "https://arxiv.org/abs/2611.13595" },
+      { text: "poisoning defense, PST 2025 (IEEE)", href: "https://ieeexplore.ieee.org/document/11268872" },
+      { text: dots("LLM judges", "evals", "AI security"), href: "/research" },
+    ],
+  },
+  {
+    label: "Foundation",
+    items: [
+      { text: "3+ years of enterprise software" },
+      { text: "healthcare claims on C#/.NET" },
+      { text: "Laravel and Django platforms" },
+      { text: dots("AWS ML Specialty", "Security+") },
+    ],
+  },
+];
 
-// "How I build": three engineering pillars, each grounded in real work.
+// "Capabilities": three engineering pillars, each grounded in real work.
 export const PILLARS = [
   {
     id: "agents",
     name: "Agent infrastructure",
     tagline: "How agents call tools safely.",
+    summary: "An OAuth-secured MCP client, and an approval gate on every tool call.",
     body: "I built the MCP client in an agentic desktop app on the official TypeScript SDK: stdio, Streamable HTTP and SSE transports, multi-server orchestration, OAuth 2.1 with PKCE, health monitoring with backoff reconnection, and paginated tool discovery. Agent tool calls go through two-phase prepare and approve gating with mode-aware policies. I also restructured the prompt-cache prefix and deferred tool-schema loading to cut token cost and latency.",
     stack: ["MCP", "Tool calling", "Human-in-the-loop", "Prompt caching", "TypeScript", "Python"],
   },
   {
     id: "eval",
-    name: "Evaluation and security",
+    name: "Evaluation and trust",
     tagline: "Measured, then attacked.",
-    body: "My MSc research runs a multi-provider LLM adjudication panel in LangGraph with structured outputs over 20,000 regulation-disclosure pairs, backed by 9,171 expert annotations; a stacking ensemble reached 81.3% weighted-F1 under nested cross-validation. I red-team the same pipeline with indirect prompt injection and payloads embedded in PDFs. On my own time I benchmarked one agent across five frameworks with a mechanical scorer and Phoenix traces.",
-    stack: ["LangGraph", "Structured outputs", "Prompt injection", "Calibration", "Phoenix", "BM25 / RRF"],
+    summary: "Evals that decide what ships, LLM judges checked against people, and red-teaming.",
+    body: "I build the evaluation that decides what ships: benchmark suites run across several models, LLM judges calibrated against expert human reviewers, and traces that show why an agent did what it did. Results come with repeat runs, bootstrap confidence intervals and agreement statistics, so a gain holds up across runs before it ships. Then I attack the same pipeline with indirect prompt injection and payloads hidden inside documents, to find where the judges break.",
+    stack: ["Evals", "LLM-as-judge", "Calibration", "Tracing", "Prompt injection", "LangGraph"],
   },
   {
     id: "deployed",
     name: "Forward-deployed product",
     tagline: "LLM features clients actually use.",
-    body: "With enterprise clients I turn requirements into LLM features they use every day: assistants that propose changes and wait for a person to approve them, a voice agent that fills in a form by conversation, and AI that reads documents into structured records. Before AI I spent four years on production software: C#/.NET healthcare claims at Cavista, Laravel and Django at Azul.",
+    summary: "Assistants, a voice agent and document AI that clients use every day.",
+    body: "With enterprise clients I turn requirements into LLM features they use every day: assistants that propose changes and wait for a person to approve them, a voice agent that fills in a form by conversation, and AI that reads documents into structured records. Before that, 3+ years of enterprise software: C#/.NET healthcare claims at Cavista, Laravel and Django at Azul.",
     stack: ["FastAPI", "Next.js", "Postgres", "Docker", "AWS", "GitHub Actions"],
   },
 ];
-
-// How I work: collaboration-positive, paraphrased from the two named
-// recommendations. Replaces the old adversarial "anti-pitch".
-export const HOW_I_WORK = {
-  title: "How I work",
-  points: [
-    "I dig into the hard problem and ship reliable solutions; colleagues have said my work “often rivaled more senior engineers.”",
-    "I review thoroughly and ask the questions that surface intent before building, not after.",
-    "I document and communicate so the whole team moves faster, and I own the outcome.",
-  ],
-};
 
 // The render contract for a research/publication card. Lives with the data
 // (which `satisfies` it below) and is imported by <ResearchList>, so the
@@ -121,22 +145,29 @@ export type ResearchItem = {
 
 export const RESEARCH = [
   {
+    title: "IFRS multi-LLM benchmark",
+    venue: dots("arXiv preprint", "Ontario Tech University"),
+    why: "A multi-provider LLM adjudication panel in LangGraph over 20,000 regulation-disclosure pairs. A learned stacking ensemble reached 81.3% weighted-F1 under nested cross-validation.",
+    href: "https://arxiv.org/abs/2611.13595",
+    hrefLabel: "Read the paper on arXiv",
+  },
+  {
     title: "Peer-reviewed publication, PST 2025",
-    venue: "Privacy, Security and Trust (PST) 2025 · IEEE Xplore",
+    venue: dots("Privacy, Security and Trust (PST) 2025", "IEEE Xplore"),
     why: "Peer review at an established venue is external evidence the work holds up under scrutiny by reviewers whose job is to find holes in it. That is the bar I hold my engineering to.",
     href: "https://ieeexplore.ieee.org/document/11268872",
     hrefLabel: "Read the paper on IEEE Xplore",
   },
   {
     title: "$35K Mitacs BSI award",
-    venue: "Mitacs Business Strategy Internship · agentic AI · Jan 2026",
+    venue: dots("Mitacs Business Strategy Internship", "agentic AI", "Jan 2026"),
     why: "A Mitacs Business Strategy Internship funds a graduate student's project with an industry partner. The project was reviewed before it was funded; mine is agentic AI.",
     href: linkedinUrl,
     hrefLabel: "About the award",
   },
 ] satisfies ResearchItem[];
 
-// Verified academic foundation — single source of truth for these credential
+// Verified academic foundation: single source of truth for these credential
 // claims. Wording mirrors the résumé/FAQ exactly (no inferred degree titles).
 export const ACADEMIC_FOUNDATION = [
   "MSc Computer Science, Ontario Tech University (Dean's Graduate Scholarship)",
@@ -149,7 +180,7 @@ export const ACADEMIC_FOUNDATION = [
 export const TESTIMONIALS = [
   {
     quote:
-      "He consistently demonstrated technical expertise and a strong problem-solving mindset. His ability to dive deep into complex challenges and deliver reliable solutions was truly impressive. In fact, his skills often rivaled those of more senior engineers.",
+      "He consistently demonstrated technical expertise and a strong problem-solving mindset. His ability to dive deep into complex challenges and deliver reliable solutions was truly impressive.",
     name: "Rajeshree Kathariya",
     title: "Senior Engineer at Phreesia",
     relationship: "Worked with Aghoghomena at Cavista Technologies",
@@ -168,7 +199,7 @@ export const TESTIMONIALS = [
     quote:
       "He actively participates in discussions, guiding the team toward optimal decisions. His dedication to reviewing items thoroughly and asking insightful questions reflects his commitment to fully understanding feature intent.",
     name: "Brian Harrington",
-    title: "Product Director at Axxess",
+    title: "Product Director",
     relationship: "Worked with Aghoghomena at Cavista Technologies",
     href: linkedinUrl,
     // Older male, professional attire. Stylized, respectful.
@@ -200,29 +231,29 @@ export const EXPERIENCE = [
     note: "Built the MCP client in an agentic desktop app on the official TypeScript SDK (stdio, Streamable HTTP, SSE, OAuth 2.1 with PKCE), two-phase human-in-the-loop approval for tool calls, and agent memory search chosen after benchmarking BM25, dense and hybrid retrieval.",
   },
   {
-    role: "Graduate Researcher, LLMs for Financial Compliance",
+    role: "Agentic-AI Security Researcher",
     org: "Ontario Tech University",
-    period: "2025 to present",
+    period: "Apr 2025 to present",
     note: "Multi-provider LLM adjudication panel in LangGraph over 20,000 regulation-disclosure pairs; a stacking ensemble reached 81.3% weighted-F1 under nested cross-validation. Red-teaming with indirect prompt injection.",
   },
   {
     role: "Software Engineer (Healthcare)",
-    org: "Cavista Technologies",
-    period: "2023 to 2024",
+    org: "Cavista",
+    period: "Sep 2023 to Nov 2024",
     note: "C#/.NET healthcare-claims parsing (ANSI X12 837P), Entity Framework and SQL optimization, race-condition fixes for an 80% process improvement, xUnit test suites.",
   },
   {
     role: "Full-Stack Engineer",
-    org: "Azul",
-    period: "2021 to 2023",
+    org: "Azul Nigeria",
+    period: "Aug 2021 to Aug 2023",
     note: "Laravel/PHP REST APIs, JWT auth and RBAC, Django services with Celery workers, MySQL tuning and indexing.",
   },
 ];
 
 export const ABOUT_NARRATIVE = [
-  "I'm an agentic AI engineer. I build agents that hold up in production: the MCP layer they call tools through, the approval gates around risky actions, the retrieval and memory they lean on, and the evaluations that say whether any of it works. At Farpoint I built the MCP client in an agentic desktop app, then moved into forward-deployed work, shipping LLM features with an enterprise client.",
-  "My MSc research at Ontario Tech asks how far you can trust LLMs to check financial filings, and what happens when the company being checked writes text aimed at the model. Before that I published poisoning-resistant bagging at PST 2025 (IEEE) and won a $35K Mitacs BSI award for agentic AI work.",
-  "AI sits on four years of production software: C#/.NET healthcare claims at Cavista, Laravel and Django at Azul. The foundation is solid CS: Best Graduating Student of my school at Babcock University (First Class, 4.88/5.0, top 1%). I work best inside a team that ships: reviewing thoroughly, asking the questions that surface intent, and owning the outcome.",
+  "I'm a senior AI engineer with five years of production software behind me, across healthcare, recruiting and developer tools. I build the parts that decide whether an LLM agent can be trusted in production: the MCP layer it calls tools through, the permission gates around risky actions, the retrieval and memory it leans on, and the evaluations that say whether any of it works. At Farpoint I built the MCP client for an agentic desktop app, then moved into forward-deployed work, shipping LLM features that clients use every day.",
+  "I treat evaluation as engineering. Benchmarks decide what ships, LLM judges are calibrated against expert reviewers before anyone relies on them, traces show why an agent did what it did, and every result comes with repeat runs and confidence intervals. Then I attack my own systems with indirect prompt injection and payloads hidden in documents, to find where they break before someone else does.",
+  "Before AI, 3+ years of enterprise software: C#/.NET healthcare claims at Cavista, Laravel and Django at Azul. The research side carries the same rigour: a paper at PST 2025 (IEEE), a $35K Mitacs BSI award for agentic AI work, and an MSc in Computer Science at Ontario Tech. Security runs through all of it, from OAuth 2.1 with PKCE and per-user access in production to AWS Machine Learning Specialty and CompTIA Security+ certifications.",
 ];
 
 export const EXPERTISE = [
@@ -235,10 +266,17 @@ export const EXPERTISE = [
 ];
 
 // Top nav: real destinations only (no in-page section jumps). Contact stays a
-// home anchor — the one conventional exception.
+// home anchor: the one conventional exception.
 export const NAV = [
   { href: "/work", label: "Work" },
   { href: "/writing", label: "Writing" },
   { href: "/about", label: "About" },
   { href: "/#contact", label: "Contact" },
 ] satisfies { href: string; label: string }[];
+
+// The 3D reading room the floating orb on the left edge dives into. In dev
+// it is the copy running locally; in production, its own subdomain.
+export const ROOM_URL =
+  process.env.NODE_ENV === "development"
+    ? "http://mena-fusion-portfolio.localhost:5180"
+    : "https://room.aghoghomena.com";

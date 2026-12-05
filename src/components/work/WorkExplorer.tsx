@@ -54,14 +54,14 @@ export function WorkExplorer({
               aria-pressed={active}
               onClick={() => setKind(k)}
               className={cn(
-                "border px-3 py-1.5 font-mono text-xs transition-colors",
+                "inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-[2px] border px-3 font-mono text-xs transition-colors duration-150 sm:min-h-[2.25rem]",
                 active
                   ? "border-text bg-text text-bg"
-                  : "border-divider text-text/75 hover:border-text/50 hover:text-text",
+                  : "border-divider text-text/75 hover:border-text/40 hover:text-text",
               )}
             >
               {k === "all" ? (featuredAbove ? "Everything else" : "All") : KIND_LABEL[k]}{" "}
-              <span className={active ? "text-bg/70" : "text-text/45"}>{n}</span>
+              <span className={active ? "text-bg/70" : "text-text/65"}>{n}</span>
             </button>
           );
         })}
@@ -69,7 +69,7 @@ export function WorkExplorer({
       <p className="sr-only" aria-live="polite">
         {shown.length} projects shown
       </p>
-      <div className="mt-8">
+      <div className="mt-4">
         <WorkGrid items={shown} />
       </div>
     </div>

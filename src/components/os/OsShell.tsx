@@ -43,7 +43,7 @@ function ReaderPane({ doc }: { doc: ReaderDoc }) {
   return (
     // os-reader: the article page's dark-theme image filters apply here too.
     <div className="os-reader p-5">
-      <p className="mb-2 font-mono text-xs uppercase tracking-[0.125em] text-text/60">
+      <p className="mb-2 font-mono text-xs uppercase tracking-[0.1em] text-text/60">
         <span className="mr-2 text-accent">&gt;</span>
         {doc.subtitle}
       </p>
@@ -60,7 +60,7 @@ const ICONS_KEY = "os-icons";
 
 // Default desktop layout: icons split down the left and right edges. They
 // are free-draggable from there and the arrangement persists.
-const LEFT_COL: AppId[] = ["about", "work", "writing", "research", "agent"];
+const LEFT_COL: AppId[] = ["about", "work", "writing", "research"];
 const RIGHT_COL: AppId[] = ["shell", "contact", "readme", "trash", "resume", "exit"];
 const ICON_W = 84;
 const ICON_H = 78;

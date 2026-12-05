@@ -1,90 +1,122 @@
 import Link from "next/link";
-import { PERSON, NAV } from "@/content/site";
+import { PERSON } from "@/content/site";
 import { CopyButton } from "@/components/primitives/CopyButton";
 import { SoundToggle } from "@/components/primitives/SoundToggle";
+import { ButtonLink } from "@/components/ui/Button";
+import { AskAi } from "./AskAi";
+import { FooterName } from "./FooterName";
 
+const SITE_LINKS = [
+  { href: "/work", label: "Work" },
+  { href: "/writing", label: "Writing" },
+  { href: "/about", label: "About" },
+  { href: "/research", label: "Research" },
+  { href: "/#contact", label: "Contact" },
+];
+
+// Underline draws in under the text; on phones the link box is 44px tall and
+// at least 44px wide (short ones like RSS too) without moving the text.
+const linkCls =
+  "u-host inline-flex items-center opacity-75 transition-opacity duration-150 hover:opacity-100 focus-visible:opacity-100 max-sm:-mx-2 max-sm:min-h-[2.75rem] max-sm:min-w-[2.75rem] max-sm:px-2 sm:-my-1.5 sm:py-1.5";
+const label = "t-label text-bg/70 dark:text-text/70";
+
+// Ink band in light theme; in dark theme a shade below the page so it still
+// reads as a band. Children colour from currentColor so both work. Columns
+// use the same 7/5 tracks as the hero and contact sections. On phones the
+// home launcher floats in the corner, so the footer ends with room for it
+// (launcher, its 20px offset, the safe area) and the last line scrolls clear.
 export function Footer() {
   return (
-    <footer className="border-t border-divider">
-      <div className="mx-auto grid max-w-content gap-8 px-5 py-12 sm:grid-cols-2 sm:px-8">
+    <footer className="relative overflow-hidden bg-text text-bg max-sm:pb-[calc(4rem+env(safe-area-inset-bottom))] dark:border-t dark:border-divider dark:bg-black/40 dark:text-text">
+      <div className="mx-auto grid max-w-content gap-10 px-gutter pb-8 pt-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-16 lg:pt-16">
         <div>
-          <p className="font-mono text-sm text-text/70">
-            <span className="text-accent">&gt;</span> {PERSON.name}
+          <p className="t-h2 max-w-[22ch]">
+            Building agents people can trust in production.
           </p>
-          <p className="mt-2 max-w-sm text-pretty text-sm text-text/60">
-            {PERSON.role}. Building agent systems and breaking them.
-          </p>
-          {/* Hiring + peer paths: never funneled through the contact form. */}
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-sm">
-            <span className="inline-flex items-center gap-1.5">
-              <a
-                href={`mailto:${PERSON.email}`}
-                className="link-underline text-link"
-              >
-                {PERSON.email}
-              </a>
-              <CopyButton value={PERSON.email} label="email" />
-            </span>
-            <a
-              href={PERSON.github}
-              target="_blank"
-              rel="noreferrer"
-              className="link-underline text-text/70 hover:text-text"
+          <div className="mt-6 hidden flex-wrap gap-3 sm:flex">
+            <ButtonLink
+              href="/#contact"
+              variant="primary"
+              className="[--focus:var(--bg)] dark:[--focus:var(--text)]"
             >
-              GitHub
-            </a>
-            <a
-              href={PERSON.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              className="link-underline text-text/70 hover:text-text"
-            >
-              LinkedIn
-            </a>
-            <a
-              href={PERSON.resume}
-              target="_blank"
-              rel="noreferrer"
-              className="link-underline text-text/70 hover:text-text"
-            >
+              Get in touch
+            </ButtonLink>
+            <ButtonLink href={PERSON.resume} target="_blank" variant="inverse">
               Resume
-            </a>
-            <Link href="/feed.xml" className="link-underline text-text/70 hover:text-text">
-              RSS
-            </Link>
+            </ButtonLink>
           </div>
         </div>
-        <nav
-          aria-label="Footer"
-          className="flex flex-col gap-2 font-mono text-sm sm:items-end"
-        >
-          {NAV.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              className="link-underline text-text/70 transition-[font-weight] hover:font-semibold hover:text-text"
-            >
-              {n.label}
-            </Link>
-          ))}
-          <Link
-            href="/research"
-            className="link-underline text-text/70 transition-[font-weight] hover:font-semibold hover:text-text"
-          >
-            Research
-          </Link>
-        </nav>
-      </div>
-      <div className="border-t border-divider">
-        <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-3 px-5 py-5 font-mono text-xs text-text/50 sm:px-8">
-          <p>
-            © {new Date().getFullYear()} {PERSON.name}. This site is software you
-            can poke: press{" "}
-            <span className="border border-divider px-1">&#8984;K</span>.
-          </p>
-          <SoundToggle />
+
+        <div className="grid grid-cols-2 gap-x-10 gap-y-8 font-mono text-[13px]">
+          <nav aria-label="Footer">
+            <p className={label}>Site</p>
+            <ul className="mt-4 flex flex-col gap-2.5 max-sm:gap-0">
+              {SITE_LINKS.map((n) => (
+                <li key={n.href}>
+                  <Link href={n.href} className={linkCls}>
+                    <span className="link-underline">{n.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div>
+            <p className={label}>Elsewhere</p>
+            <ul className="mt-4 flex flex-col gap-2.5 max-sm:gap-0">
+              <li>
+                <a href={PERSON.github} target="_blank" rel="noreferrer" className={linkCls}>
+                  <span className="link-underline">GitHub</span>
+                </a>
+              </li>
+              <li>
+                <a href={PERSON.linkedin} target="_blank" rel="noreferrer" className={linkCls}>
+                  <span className="link-underline">LinkedIn</span>
+                </a>
+              </li>
+              <li>
+                <a href={PERSON.resume} target="_blank" rel="noreferrer" className={linkCls}>
+                  <span className="link-underline">Resume</span>
+                </a>
+              </li>
+              <li>
+                <Link href="/feed.xml" className={linkCls}>
+                  <span className="link-underline">RSS</span>
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div className="col-span-2 flex flex-wrap items-center gap-3">
+            <a href={`mailto:${PERSON.email}`} className={linkCls}>
+              <span className="link-underline">{PERSON.email}</span>
+            </a>
+            <CopyButton
+              value={PERSON.email}
+              label="email"
+              className="inline-flex h-11 min-w-[2.75rem] items-center justify-center rounded-[2px] border border-current px-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] opacity-75 transition-opacity duration-150 hover:opacity-100 sm:h-8 sm:min-w-0"
+            />
+          </div>
         </div>
       </div>
+
+      <div className="mx-auto max-w-content px-gutter">
+        <div className="border-t border-bg/15 py-6 dark:border-text/15">
+          <AskAi />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-bg/15 py-5 font-mono text-xs dark:border-text/15">
+          <p className="opacity-75">
+            © {new Date().getFullYear()} {PERSON.name}.
+            {/* The shortcut only exists where the header shows its chip. */}
+            <span className="hidden lg:inline">
+              {" "}
+              This site is software you can poke: press{" "}
+              <span className="border border-current px-1">&#8984;K</span>.
+            </span>
+          </p>
+          <SoundToggle className="hit link-underline hidden opacity-75 transition-opacity duration-150 hover:opacity-100 sm:inline" />
+        </div>
+      </div>
+
+      <FooterName name={PERSON.name} />
     </footer>
   );
 }

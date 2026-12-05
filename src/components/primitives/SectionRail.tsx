@@ -10,7 +10,8 @@ const SECTIONS = HOME_SECTIONS;
 /**
  * Desktop spec-rail: a fixed vertical index of the page. The active section
  * (from a shared IntersectionObserver) gets a longer accent tick + label.
- * Shown only on wide viewports where it clears the centered content column.
+ * Shown only on wide viewports where it clears the centered content column,
+ * and hidden while the agent shell panel is open (globals.css).
  */
 export function SectionRail() {
   const pathname = usePathname();
@@ -20,7 +21,7 @@ export function SectionRail() {
   return (
     <nav
       aria-label="Section navigation"
-      className="fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-3 min-[1320px]:flex"
+      className="section-rail fixed right-6 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end min-[1480px]:flex"
     >
       {SECTIONS.map((s) => {
         const on = active === s.id;
@@ -28,22 +29,22 @@ export function SectionRail() {
           <a
             key={s.id}
             href={`/#${s.id}`}
-            className="group flex items-center gap-2"
+            className="group flex items-center gap-2 py-2"
             aria-current={on ? "true" : undefined}
           >
             <span
               className={cn(
-                "font-mono text-[10px] uppercase tracking-widest transition-all duration-200",
+                "font-mono text-[11px] uppercase tracking-[0.12em] transition-opacity duration-150",
                 on
-                  ? "text-accent opacity-100"
-                  : "text-text/50 opacity-0 group-hover:opacity-100",
+                  ? "text-link opacity-100"
+                  : "text-text/70 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
               )}
             >
               {s.label}
             </span>
             <span
               className={cn(
-                "h-px transition-all duration-200",
+                "h-px transition-[width,background-color] duration-150",
                 on ? "w-6 bg-accent" : "w-3 bg-text/30 group-hover:w-5 group-hover:bg-text/60",
               )}
             />

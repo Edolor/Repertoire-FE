@@ -54,8 +54,8 @@ export function ContactForm() {
 
   if (mutation.isSuccess) {
     return (
-      <div className="panel border border-divider bg-surface p-6 font-mono text-sm">
-        <p className="flex items-center gap-2 text-accent">
+      <div className="border border-divider bg-surface p-6 font-mono text-sm">
+        <p className="flex items-center gap-2 text-link">
           <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden>
             <circle
               cx="12"
@@ -83,7 +83,7 @@ export function ContactForm() {
         </p>
         {CALCOM ? (
           <div className="mt-5">
-            <p className="mb-2 text-text/60">
+            <p className="mb-2 text-text/70">
               Want to skip the back-and-forth? Grab a slot:
             </p>
             <iframe
@@ -108,7 +108,7 @@ export function ContactForm() {
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="border border-divider bg-surface p-6"
+      className="rounded-md border border-divider bg-surface p-4 sm:p-6"
     >
       {TURNSTILE && (
         <>
@@ -128,7 +128,7 @@ export function ContactForm() {
           <Label htmlFor="name">Name</Label>
           <Input id="name" {...register("name")} aria-invalid={!!errors.name} />
           {errors.name && (
-            <p className="mt-1 font-mono text-xs text-accent">
+            <p className="mt-1 font-mono text-xs text-link">
               {errors.name.message}
             </p>
           )}
@@ -142,7 +142,7 @@ export function ContactForm() {
             aria-invalid={!!errors.email}
           />
           {errors.email && (
-            <p className="mt-1 font-mono text-xs text-accent">
+            <p className="mt-1 font-mono text-xs text-link">
               {errors.email.message}
             </p>
           )}
@@ -159,7 +159,7 @@ export function ContactForm() {
           placeholder="e.g. building an agent platform and need someone who can own the orchestration + tooling layer"
         />
         {errors.message && (
-          <p className="mt-1 font-mono text-xs text-accent">
+          <p className="mt-1 font-mono text-xs text-link">
             {errors.message.message}
           </p>
         )}
@@ -179,7 +179,7 @@ export function ContactForm() {
       {mutation.isError && !shownOnField && (
         <p
           role="alert"
-          className="mt-4 border border-accent/40 bg-accent/5 px-3 py-2 font-mono text-xs text-accent"
+          className="mt-4 border border-accent/40 bg-accent/5 px-3 py-2 font-mono text-xs text-link"
         >
           {status === 429
             ? "That's the limit for today from this connection."
@@ -191,13 +191,13 @@ export function ContactForm() {
         </p>
       )}
 
-      <div className="mt-5 flex flex-wrap items-center gap-4">
+      <div className="mt-6 flex flex-wrap items-center gap-4">
         <Button type="submit" disabled={isSubmitting || mutation.isPending}>
           {mutation.isPending ? "sending…" : "Send"}
         </Button>
         <a
           href={`mailto:${PERSON.email}`}
-          className="font-mono text-sm text-link hover:underline"
+          className="hit link-underline font-mono text-[13px] text-link"
         >
           or just email me &gt;
         </a>

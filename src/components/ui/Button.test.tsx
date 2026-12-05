@@ -6,7 +6,7 @@ describe("Button", () => {
   it("applies the default primary/md variant classes", () => {
     render(<Button>Go</Button>);
     const btn = screen.getByRole("button", { name: "Go" });
-    expect(btn).toHaveClass("bg-accent");
+    expect(btn).toHaveClass("bg-accent-strong");
     expect(btn).toHaveClass("text-accent-fg");
     expect(btn).toHaveClass("h-11", "px-5");
   });
@@ -14,9 +14,26 @@ describe("Button", () => {
   it("applies the secondary variant classes", () => {
     render(<Button variant="secondary">Go</Button>);
     const btn = screen.getByRole("button", { name: "Go" });
-    expect(btn).toHaveClass("text-link");
-    expect(btn).toHaveClass("border-link");
-    expect(btn).not.toHaveClass("bg-accent");
+    expect(btn).toHaveClass("text-text", "border-current", "before:bg-text");
+    expect(btn).not.toHaveClass("bg-accent-strong");
+  });
+
+  it("rolls a text label with an aria-hidden copy", () => {
+    render(<Button>Go</Button>);
+    const btn = screen.getByRole("button", { name: "Go" });
+    expect(btn).toHaveClass("roll-host");
+    const copy = btn.querySelector(".roll-b");
+    expect(copy).toHaveAttribute("aria-hidden", "true");
+    expect(copy).toHaveTextContent("Go");
+  });
+
+  it("leaves non-text children unwrapped", () => {
+    render(
+      <Button>
+        <svg data-testid="icon" />
+      </Button>,
+    );
+    expect(screen.getByTestId("icon").closest(".roll")).toBeNull();
   });
 
   it("merges a passed className onto the element", () => {
