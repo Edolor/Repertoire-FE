@@ -50,7 +50,7 @@ export const FAQ = [
   },
   {
     q: "What does his research cover?",
-    a: "LLMs for financial compliance at Ontario Tech University: a multi-provider LLM adjudication panel in LangGraph over 20,000 regulation-disclosure pairs, where a learned stacking ensemble reached 81.3% weighted-F1 under nested cross-validation, plus red-teaming with indirect prompt injection and payloads hidden in PDFs. Earlier work on poisoning-resistant bagging was published at PST 2025 (IEEE).",
+    a: "LLMs for financial compliance at Ontario Tech University: a multi-provider LLM adjudication panel in LangGraph over 20,000 regulation-disclosure pairs, where a learned stacking ensemble reached 81.7% weighted-F1 (stratified 5-fold cross-validation, out-of-fold), plus red-teaming with indirect prompt injection and payloads hidden in PDFs. Earlier work on poisoning-resistant bagging was published at PST 2025 (IEEE).",
   },
   {
     q: "What is his background?",
@@ -58,7 +58,7 @@ export const FAQ = [
   },
   {
     q: "What do colleagues say about working with him?",
-    a: "Two named LinkedIn recommendations from his Cavista team praise his problem-solving and thorough reviews. A Senior Engineer called his ability to dive deep into complex challenges and deliver reliable solutions 'truly impressive'; a Product Director noted he 'actively participates in discussions, guiding the team toward optimal decisions'.",
+    a: "Two named LinkedIn recommendations from people he worked with at Cavista Technologies praise his problem-solving and thorough reviews. Rajeshree Kathariya, now Lead Engineer at Brightstone, called his ability to dive deep into complex challenges and deliver reliable solutions 'truly impressive'; Brian Harrington, Product Director at Axxess, who worked with him on a different team, noted he 'actively participates in discussions, guiding the team toward optimal decisions'.",
   },
 ];
 
@@ -147,7 +147,7 @@ export const RESEARCH = [
   {
     title: "IFRS multi-LLM benchmark",
     venue: dots("arXiv preprint", "Ontario Tech University"),
-    why: "A multi-provider LLM adjudication panel in LangGraph over 20,000 regulation-disclosure pairs. A learned stacking ensemble reached 81.3% weighted-F1 under nested cross-validation.",
+    why: "A multi-provider LLM adjudication panel in LangGraph over 20,000 regulation-disclosure pairs. A learned stacking ensemble reached 81.7% weighted-F1 (stratified 5-fold cross-validation, out-of-fold).",
     href: "https://arxiv.org/abs/2611.13595",
     hrefLabel: "Read the paper on arXiv",
   },
@@ -171,7 +171,7 @@ export const RESEARCH = [
 // claims. Wording mirrors the résumé/FAQ exactly (no inferred degree titles).
 export const ACADEMIC_FOUNDATION = [
   "MSc Computer Science, Ontario Tech University (Dean's Graduate Scholarship)",
-  "Babcock University: Best Graduating Student, School of Computing & Engineering Sciences (First Class, 4.88/5.0, top 1%)",
+  "Babcock University: Best Graduating Student, School of Computing & Engineering Sciences. First Class (Summa Cum Laude), 4.88/5.0, top 1%",
   "AWS Machine Learning Specialty certification",
 ];
 
@@ -182,7 +182,7 @@ export const TESTIMONIALS = [
     quote:
       "He consistently demonstrated technical expertise and a strong problem-solving mindset. His ability to dive deep into complex challenges and deliver reliable solutions was truly impressive.",
     name: "Rajeshree Kathariya",
-    title: "Senior Engineer at Phreesia",
+    title: "Lead Engineer at Brightstone",
     relationship: "Worked with Aghoghomena at Cavista Technologies",
     href: linkedinUrl,
     // Middle-aged woman, professional attire. Stylized, respectful.
@@ -199,8 +199,8 @@ export const TESTIMONIALS = [
     quote:
       "He actively participates in discussions, guiding the team toward optimal decisions. His dedication to reviewing items thoroughly and asking insightful questions reflects his commitment to fully understanding feature intent.",
     name: "Brian Harrington",
-    title: "Product Director",
-    relationship: "Worked with Aghoghomena at Cavista Technologies",
+    title: "Product Director at Axxess",
+    relationship: "Worked with Aghoghomena at Cavista Technologies, on a different team",
     href: linkedinUrl,
     // Older male, professional attire. Stylized, respectful.
     look: {
@@ -221,20 +221,20 @@ export const EXPERIENCE = [
   {
     role: "Forward Deployed AI Engineer (Contract)",
     org: "Farpoint Technologies",
-    period: "May 2026 to present",
+    period: "May 2026 to Dec 2026",
     note: "Technical counterpart to an enterprise client: an assistant that drafts orders with the client, a voice agent that takes a job order by conversation, and AI that reads every resume into structured fields, each shipped behind a feature flag.",
   },
   {
     role: "Agentic AI Systems Engineer (Contract)",
     org: "Farpoint Technologies",
-    period: "Jan 2026 to May 2026",
+    period: "Jan 2026 to Sep 2026",
     note: "Built the MCP client in an agentic desktop app on the official TypeScript SDK (stdio, Streamable HTTP, SSE, OAuth 2.1 with PKCE), two-phase human-in-the-loop approval for tool calls, and agent memory search chosen after benchmarking BM25, dense and hybrid retrieval.",
   },
   {
-    role: "Agentic-AI Security Researcher",
+    role: "Graduate Researcher, LLMs for Financial Compliance",
     org: "Ontario Tech University",
-    period: "Apr 2025 to present",
-    note: "Multi-provider LLM adjudication panel in LangGraph over 20,000 regulation-disclosure pairs; a stacking ensemble reached 81.3% weighted-F1 under nested cross-validation. Red-teaming with indirect prompt injection.",
+    period: "Jan 2025 to present",
+    note: "Multi-provider LLM adjudication panel in LangGraph over 20,000 regulation-disclosure pairs; a stacking ensemble reached 81.7% weighted-F1 (stratified 5-fold cross-validation, out-of-fold). Red-teaming with indirect prompt injection.",
   },
   {
     role: "Software Engineer (Healthcare)",
