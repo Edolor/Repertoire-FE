@@ -13,6 +13,9 @@ import { Footer } from "@/components/layout/Footer";
 import { CommandPalette } from "@/components/command/CommandPalette";
 import OsModeProvider from "@/components/os/OsModeContext";
 import { OsGate } from "@/components/os/OsGate";
+import { SkipLink } from "@/components/primitives/SkipLink";
+import { AgentShellDock } from "@/components/interactive/AgentShellDock";
+import { RoomOrb } from "@/components/interactive/RoomOrb";
 
 export default function RootGroupLayout({
   children,
@@ -23,12 +26,7 @@ export default function RootGroupLayout({
     <ResumeProvider>
       <OsModeProvider>
         <OsGate>
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-accent focus:px-4 focus:py-2 focus:font-mono focus:text-sm focus:text-accent-fg"
-          >
-            Skip to content
-          </a>
+          <SkipLink />
           <ChunkRecover />
           <CommandPalette />
           <SmoothScroll />
@@ -38,11 +36,13 @@ export default function RootGroupLayout({
           <KonamiEgg />
           <SelfDrivingTour />
           <Header />
-          <main id="main" className="pt-16">
+          <main id="main" tabIndex={-1} className="pt-14 focus:outline-none md:pt-16">
             <PageTransition>{children}</PageTransition>
           </main>
           <Footer />
           <ScrollToTop />
+          <AgentShellDock />
+          <RoomOrb />
         </OsGate>
       </OsModeProvider>
     </ResumeProvider>
