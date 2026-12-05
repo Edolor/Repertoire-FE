@@ -37,7 +37,7 @@ export function autoRecoverOnce(windowMs = 12000): boolean {
     if (Date.now() - last < windowMs) return false;
     sessionStorage.setItem(KEY, String(Date.now()));
   } catch {
-    /* sessionStorage unavailable — fall through and reload anyway */
+    /* sessionStorage unavailable: fall through and reload anyway */
   }
   hardReload();
   return true;
