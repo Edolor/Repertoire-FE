@@ -1,7 +1,9 @@
 import { baseURL } from "@/urls";
 import { createSseParser, type Frame } from "./sse";
 
-export const ASSISTANT_URL = `${baseURL}/assistant/message/`;
+// NEXT_PUBLIC_ASSISTANT_API points a local preview at a backend on this machine;
+// the production API only answers pages served from aghoghomena.com.
+export const ASSISTANT_URL = `${process.env.NEXT_PUBLIC_ASSISTANT_API || baseURL}/assistant/message/`;
 export const MAX_MESSAGE = 2000;
 
 export type Source = { title: string; href: string; internal: boolean };
