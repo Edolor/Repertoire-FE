@@ -7,8 +7,14 @@ let clickListener: ClickListener | undefined;
 
 // jsdom marks every script-made event untrusted and will not let a test
 // change that, so the test calls the recorder's listener with a plain event.
-function trustedClick(target: Element, x: number, y: number) {
-  clickListener?.({ isTrusted: true, clientX: x, clientY: y, target });
+function trustedClick(target: Element, x: number, y: number, detail = 1) {
+  clickListener?.({ isTrusted: true, clientX: x, clientY: y, target, detail });
+}
+
+function flushNow() {
+  Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+  document.dispatchEvent(new Event("visibilitychange"));
+  Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
 }
 
 describe("ClickHeat", () => {
@@ -83,5 +89,13 @@ describe("ClickHeat", () => {
     vi.spyOn(window, "top", "get").mockReturnValue({} as Window);
     render(<ClickHeat />);
     expect(clickListener).toBeUndefined();
+  });
+
+  it("ignores clicks made from the keyboard", () => {
+    render(<ClickHeat />);
+    // Enter or Space on a link or button fires a click with detail 0 at 0,0.
+    trustedClick(document.getElementById("b")!, 0, 0, 0);
+    flushNow();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

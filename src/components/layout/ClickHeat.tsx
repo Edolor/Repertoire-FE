@@ -26,7 +26,8 @@ export function ClickHeat() {
 
     const recorder = new HeatRecorder(post);
     const onClick = (event: MouseEvent) => {
-      if (!event.isTrusted) return;
+      // Keyboard presses (Enter, Space) fire clicks with detail 0 at 0,0.
+      if (!event.isTrusted || event.detail === 0) return;
       recorder.add(window.location.pathname, window.innerWidth, {
         x: Math.round(event.clientX),
         y: Math.round(event.clientY + window.scrollY),
