@@ -7,7 +7,12 @@
  * sits. Never pass anything a visitor typed: no name, email or message.
  */
 
-export type ContactEvent = "get-in-touch" | "resume-download" | "chat-open" | "contact-sent";
+export type ContactEvent =
+  | "get-in-touch"
+  | "resume-open"
+  | "resume-download"
+  | "chat-open"
+  | "contact-sent";
 
 export type EventData = Record<string, string | number | boolean>;
 
