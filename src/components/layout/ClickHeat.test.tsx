@@ -78,4 +78,10 @@ describe("ClickHeat", () => {
       delete (navigator as unknown as Record<string, unknown>).doNotTrack;
     }
   });
+
+  it("records nothing when the page is shown inside a frame", () => {
+    vi.spyOn(window, "top", "get").mockReturnValue({} as Window);
+    render(<ClickHeat />);
+    expect(clickListener).toBeUndefined();
+  });
 });

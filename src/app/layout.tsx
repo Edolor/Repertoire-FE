@@ -5,6 +5,7 @@ import ThemeProvider from "@/context/ThemeContext/ThemeContext";
 import QueryProvider from "@/providers/QueryProvider";
 import { Analytics } from "@/components/layout/Analytics";
 import { ClickHeat } from "@/components/layout/ClickHeat";
+import { TopWindowOnly } from "@/components/layout/TopWindowOnly";
 import {
   SITE_URL,
   SITE_NAME,
@@ -122,7 +123,9 @@ export default function RootLayout({
         <ThemeProvider>
           <QueryProvider>{children}</QueryProvider>
         </ThemeProvider>
-        <Analytics />
+        <TopWindowOnly>
+          <Analytics />
+        </TopWindowOnly>
         <ClickHeat />
       </body>
     </html>

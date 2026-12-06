@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { baseURL } from "@/urls";
-import { HeatRecorder, optedOut, targetTag, type HeatBatch } from "@/lib/clickHeat";
+import { HeatRecorder, framed, optedOut, targetTag, type HeatBatch } from "@/lib/clickHeat";
 
 function post(batch: HeatBatch) {
   // keepalive lets the last batch leave as the page closes.
@@ -22,7 +22,7 @@ function post(batch: HeatBatch) {
 export function ClickHeat() {
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_CLICK_HEATMAP !== "true") return;
-    if (optedOut(navigator)) return;
+    if (optedOut(navigator) || framed(window)) return;
 
     const recorder = new HeatRecorder(post);
     const onClick = (event: MouseEvent) => {

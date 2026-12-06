@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { BATCH_SIZE, HeatRecorder, optedOut, recordable, targetTag } from "./clickHeat";
+import { BATCH_SIZE, HeatRecorder, framed, optedOut, recordable, targetTag } from "./clickHeat";
 
 const click = (n = 0) => ({ x: n, y: n * 10, t: "a" });
 
@@ -53,5 +53,23 @@ describe("targetTag", () => {
     expect(targetTag(document.getElementById("inner"))).toBe("a");
     expect(targetTag(document.getElementById("p"))).toBe("p");
     expect(targetTag(null)).toBe("");
+  });
+});
+
+describe("framed", () => {
+  it("is false for a top-level page and true inside a frame", () => {
+    const page = {} as Window;
+    expect(framed({ self: page, top: page } as unknown as Window)).toBe(false);
+    expect(framed({ self: page, top: {} } as unknown as Window)).toBe(true);
+  });
+
+  it("counts an unreadable parent as a frame", () => {
+    const win = { self: {} } as Window;
+    Object.defineProperty(win, "top", {
+      get() {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    });
+    expect(framed(win)).toBe(true);
   });
 });

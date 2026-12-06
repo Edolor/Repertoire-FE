@@ -19,6 +19,17 @@ export function optedOut(nav: Navigator): boolean {
   return n.doNotTrack === "1" || n.globalPrivacyControl === true;
 }
 
+// A page shown inside another page (the console's heatmap preview frames the
+// live site) is the owner looking, not a visitor, so it is never counted.
+export function framed(win: Window): boolean {
+  try {
+    return win.self !== win.top;
+  } catch {
+    // A cross-origin parent can make top unreadable; that is still a frame.
+    return true;
+  }
+}
+
 export function recordable(path: string): boolean {
   return !SKIP_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 }
