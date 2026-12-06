@@ -17,9 +17,12 @@
  *      widget script loads; adds challenges.cloudflare.com to
  *      script-src/frame-src/connect-src.
  */
+// javascript:, data: and file: URLs have the opaque origin "null", which
+// must never reach a CSP source list.
 const origin = (url) => {
   try {
-    return new URL(url).origin;
+    const o = new URL(url).origin;
+    return o === "null" ? "" : o;
   } catch {
     return "";
   }

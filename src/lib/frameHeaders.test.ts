@@ -33,7 +33,12 @@ describe("site framing headers", () => {
     });
   });
 
-  it.each(["command.aghoghomena.com", "https://a.com https://b.com"])(
+  it.each([
+    "command.aghoghomena.com",
+    "https://a.com https://b.com",
+    "javascript:alert(1)",
+    "data:text/html,x",
+  ])(
     "deny every frame for a console value that is not a web origin: %s",
     async (value) => {
       expect(await siteHeaders(value)).toEqual({
