@@ -28,6 +28,10 @@ export function ClickHeat() {
     const onClick = (event: MouseEvent) => {
       // Keyboard presses (Enter, Space) fire clicks with detail 0 at 0,0.
       if (!event.isTrusted || event.detail === 0) return;
+      // Dialogs and the desktop skin sit over the page, so their clicks do
+      // not belong on its heatmap.
+      if (document.documentElement.classList.contains("os-mode")) return;
+      if (event.target instanceof Element && event.target.closest("[role=dialog]")) return;
       recorder.add(window.location.pathname, window.innerWidth, {
         x: Math.round(event.clientX),
         y: Math.round(event.clientY + window.scrollY),

@@ -98,4 +98,24 @@ describe("ClickHeat", () => {
     flushNow();
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("ignores clicks inside a dialog", () => {
+    document.body.innerHTML = '<div role="dialog"><button id="d">Close</button></div>';
+    render(<ClickHeat />);
+    trustedClick(document.getElementById("d")!, 10, 10);
+    flushNow();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("ignores clicks while the desktop skin is on", () => {
+    document.documentElement.classList.add("os-mode");
+    try {
+      render(<ClickHeat />);
+      trustedClick(document.getElementById("b")!, 10, 10);
+      flushNow();
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      document.documentElement.classList.remove("os-mode");
+    }
+  });
 });
