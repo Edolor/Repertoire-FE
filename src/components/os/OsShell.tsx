@@ -624,6 +624,8 @@ export function OsShell() {
           <button
             type="button"
             onClick={() => openApp(APP_BY_ID.contact)}
+            data-umami-event="get-in-touch"
+            data-umami-event-place="desktop-mode"
             className="rounded-sm border border-divider px-3 py-1.5 font-mono text-xs hover:bg-surface"
           >
             Get in touch

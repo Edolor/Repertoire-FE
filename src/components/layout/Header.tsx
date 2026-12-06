@@ -10,6 +10,7 @@ import { NAV, PERSON } from "@/content/site";
 import { Cursor } from "@/components/primitives/Cursor";
 import { RollText } from "@/components/primitives/RollText";
 import { cn } from "@/lib/cn";
+import { contactTag } from "@/lib/track";
 
 // The phone menu also lists Research, which the desktop bar leaves to the
 // footer. It goes before Contact.
@@ -168,6 +169,7 @@ export function Header() {
                 key={n.href}
                 href={n.href}
                 aria-current={isActive ? "true" : undefined}
+                {...contactTag(n.href, "header")}
                 className={cn(
                   "roll-host u-host -my-1.5 py-2.5 transition-colors duration-150 hover:text-text [@media(pointer:coarse)]:-my-3 [@media(pointer:coarse)]:py-3.5",
                   isActive ? "text-link" : "text-text/75",
@@ -242,6 +244,7 @@ export function Header() {
                   href={n.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={isActive ? "true" : undefined}
+                  {...contactTag(n.href, "mobile-menu")}
                   className={cn(
                     "flex min-h-[2.75rem] items-center border-b border-divider py-2",
                     isActive ? "text-link" : "text-text/80",

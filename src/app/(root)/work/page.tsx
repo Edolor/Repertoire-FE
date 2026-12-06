@@ -80,7 +80,12 @@ export default function WorkIndex() {
       <div className="mt-12 border-t border-divider pt-6">
         <p className="max-w-[36rem] text-text/90">
           Building an agent platform or shipping product end to end?{" "}
-          <Link href="/#contact" className="hit link-underline text-link">
+          <Link
+            href="/#contact"
+            className="hit link-underline text-link"
+            data-umami-event="get-in-touch"
+            data-umami-event-place="work"
+          >
             Let&apos;s talk
           </Link>
           , or read the{" "}

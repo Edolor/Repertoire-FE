@@ -42,9 +42,48 @@ function fillAndSend(name = "Ana Ruiz") {
 }
 
 describe("ContactForm", () => {
+  let umamiTrack: ReturnType<typeof vi.fn>;
+
   beforeEach(() => {
     sent.length = 0;
     reply = () => Promise.resolve({ success: true });
+    umamiTrack = vi.fn();
+    vi.stubGlobal("umami", { track: umamiTrack });
+  });
+
+  it("counts contact-sent once the server accepts, with nothing the visitor typed", async () => {
+    fillAndSend();
+    expect(await screen.findByText(/message sent/)).toBeTruthy();
+    expect(umamiTrack).toHaveBeenCalledTimes(1);
+    expect(umamiTrack.mock.calls[0]).toEqual(["contact-sent"]);
+  });
+
+  it("does not count contact-sent when the server rejects the message", async () => {
+    reply = failWith(apiError(400, { detail: "Bad request." }));
+    fillAndSend();
+    await screen.findByRole("alert");
+    expect(umamiTrack).not.toHaveBeenCalled();
+  });
+
+  it("does not count contact-sent when the request fails outright", async () => {
+    reply = failWith(new Error("Network Error"));
+    fillAndSend();
+    await screen.findByRole("alert");
+    expect(umamiTrack).not.toHaveBeenCalled();
+  });
+
+  it("does not count contact-sent while the request is still in flight", async () => {
+    reply = () => new Promise(() => {});
+    fillAndSend();
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect((await screen.findAllByText("sending…")).length).toBeGreaterThan(0);
+    expect(umamiTrack).not.toHaveBeenCalled();
+  });
+
+  it("still sends when Umami is not on the page", async () => {
+    vi.stubGlobal("umami", undefined);
+    fillAndSend();
+    expect(await screen.findByText(/message sent/)).toBeTruthy();
   });
 
   it("sends the three fields to the API", async () => {

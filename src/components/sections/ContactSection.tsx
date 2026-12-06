@@ -21,6 +21,8 @@ export function ContactSection() {
               <a
                 href={`mailto:${PERSON.email}`}
                 className="hit link-underline text-link"
+                data-umami-event="get-in-touch"
+                data-umami-event-place="contact-email"
               >
                 &gt; {PERSON.email}
               </a>
@@ -51,6 +53,8 @@ export function ContactSection() {
                 href={PERSON.resume}
                 target="_blank"
                 rel="noreferrer"
+                data-umami-event="resume-download"
+                data-umami-event-place="contact"
                 className="hit link-underline text-text/75 transition-colors duration-150 hover:text-link"
               >
                 &gt; Resume (PDF)

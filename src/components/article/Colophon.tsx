@@ -11,7 +11,12 @@ export function Colophon({ next }: { next?: { title: string; href: string } }) {
     <footer className="colophon">
       <p className="colophon-line">
         {PERSON.outcome}{" "}
-        <Link href="/#contact" className="colophon-contact">
+        <Link
+          href="/#contact"
+          className="colophon-contact"
+          data-umami-event="get-in-touch"
+          data-umami-event-place="article-end"
+        >
           Get in touch
         </Link>
         .
