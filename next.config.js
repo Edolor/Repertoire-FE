@@ -9,6 +9,8 @@
  *
  *  - Cookieless analytics (Plausible/Umami): NEXT_PUBLIC_ANALYTICS_SRC.
  *      Adds the script origin to script-src + its host to connect-src.
+ *  - Owner console: NEXT_PUBLIC_CONSOLE_ORIGIN (https://command.aghoghomena.com)
+ *      may frame pages, for the click heatmap. Nothing else may.
  *  - Cal.com booking embed: NEXT_PUBLIC_CALCOM_ORIGIN (e.g.
  *      https://cal.com or a self-hosted instance). Adds it to frame-src.
  *  - Cloudflare Turnstile: NEXT_PUBLIC_TURNSTILE_SITE_KEY present means the
@@ -25,6 +27,7 @@ const origin = (url) => {
 
 const ANALYTICS = origin(process.env.NEXT_PUBLIC_ANALYTICS_SRC);
 const CALCOM = process.env.NEXT_PUBLIC_CALCOM_ORIGIN || "";
+const CONSOLE = origin(process.env.NEXT_PUBLIC_CONSOLE_ORIGIN);
 const TURNSTILE = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   ? "https://challenges.cloudflare.com"
   : "";
@@ -129,7 +132,9 @@ const nextConfig = {
       {
         source: "/(.*)",
         headers: [
-          { key: "X-Frame-Options", value: "DENY" },
+          // X-Frame-Options cannot name one allowed site, so with the console
+          // set only the CSP frame-ancestors rule below applies.
+          ...(CONSOLE ? [] : [{ key: "X-Frame-Options", value: "DENY" }]),
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
@@ -142,7 +147,9 @@ const nextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: csp("frame-ancestors 'none'"),
+            value: csp(
+              CONSOLE ? `frame-ancestors ${CONSOLE}` : "frame-ancestors 'none'",
+            ),
           },
         ],
       },
