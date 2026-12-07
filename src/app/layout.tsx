@@ -4,6 +4,8 @@ import { koho, mono } from "@/fonts";
 import ThemeProvider from "@/context/ThemeContext/ThemeContext";
 import QueryProvider from "@/providers/QueryProvider";
 import { Analytics } from "@/components/layout/Analytics";
+import { ClickHeat } from "@/components/layout/ClickHeat";
+import { CountedVisitOnly } from "@/components/layout/CountedVisitOnly";
 import {
   SITE_URL,
   SITE_NAME,
@@ -121,7 +123,10 @@ export default function RootLayout({
         <ThemeProvider>
           <QueryProvider>{children}</QueryProvider>
         </ThemeProvider>
-        <Analytics />
+        <CountedVisitOnly>
+          <Analytics />
+        </CountedVisitOnly>
+        <ClickHeat />
       </body>
     </html>
   );

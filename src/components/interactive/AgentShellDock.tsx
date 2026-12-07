@@ -184,6 +184,9 @@ export function AgentShellDock() {
         aria-controls="agent-shell-panel"
         aria-label={open ? "Hide agent shell" : "Open agent shell"}
         data-shell-launcher
+        // Umami reads this on click, before the state flips, so only an
+        // opening click is counted, not hiding the panel again.
+        data-umami-event={open ? undefined : "chat-open"}
         className={cn(
           "fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-50 h-11 w-11 border-text/20 bg-bg px-0 sm:right-6 min-[1480px]:w-auto min-[1480px]:px-4",
           // The worded pill only fits beside the content column from 1480px;

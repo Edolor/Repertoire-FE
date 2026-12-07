@@ -36,7 +36,12 @@ export function Byline({ fields }: { fields: BylineField[] }) {
           <span className="byline-role">{AUTHOR.role}</span>
         </div>
         {short.length > 0 && list(short, "byline-fields")}
-        <Link href="/#contact" className="byline-contact">
+        <Link
+          href="/#contact"
+          className="byline-contact"
+          data-umami-event="get-in-touch"
+          data-umami-event-place="byline"
+        >
           Contact
         </Link>
       </div>

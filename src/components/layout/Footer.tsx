@@ -3,6 +3,7 @@ import { PERSON } from "@/content/site";
 import { CopyButton } from "@/components/primitives/CopyButton";
 import { SoundToggle } from "@/components/primitives/SoundToggle";
 import { ButtonLink } from "@/components/ui/Button";
+import { contactTag } from "@/lib/track";
 import { AskAi } from "./AskAi";
 import { FooterName } from "./FooterName";
 
@@ -38,10 +39,18 @@ export function Footer() {
               href="/#contact"
               variant="primary"
               className="[--focus:var(--bg)] dark:[--focus:var(--text)]"
+              data-umami-event="get-in-touch"
+              data-umami-event-place="footer"
             >
               Get in touch
             </ButtonLink>
-            <ButtonLink href={PERSON.resume} target="_blank" variant="inverse">
+            <ButtonLink
+              href={PERSON.resume}
+              target="_blank"
+              variant="inverse"
+              data-umami-event="resume-download"
+              data-umami-event-place="footer"
+            >
               Resume
             </ButtonLink>
           </div>
@@ -53,7 +62,7 @@ export function Footer() {
             <ul className="mt-4 flex flex-col gap-2.5 max-sm:gap-0">
               {SITE_LINKS.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} className={linkCls}>
+                  <Link href={n.href} className={linkCls} {...contactTag(n.href, "footer-nav")}>
                     <span className="link-underline">{n.label}</span>
                   </Link>
                 </li>
@@ -74,7 +83,14 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href={PERSON.resume} target="_blank" rel="noreferrer" className={linkCls}>
+                <a
+                  href={PERSON.resume}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={linkCls}
+                  data-umami-event="resume-download"
+                  data-umami-event-place="footer-links"
+                >
                   <span className="link-underline">Resume</span>
                 </a>
               </li>
@@ -86,7 +102,12 @@ export function Footer() {
             </ul>
           </div>
           <div className="col-span-2 flex flex-wrap items-center gap-3">
-            <a href={`mailto:${PERSON.email}`} className={linkCls}>
+            <a
+              href={`mailto:${PERSON.email}`}
+              className={linkCls}
+              data-umami-event="get-in-touch"
+              data-umami-event-place="footer-email"
+            >
               <span className="link-underline">{PERSON.email}</span>
             </a>
             <CopyButton
