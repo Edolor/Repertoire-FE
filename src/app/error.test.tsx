@@ -6,7 +6,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {}, prefetch: () => {} }),
 }));
 vi.mock("@/components/interactive/RoomOrb", () => ({ RoomOrb: () => null }));
-vi.mock("@/components/interactive/AgentShellDock", () => ({ AgentShellDock: () => null }));
+vi.mock("@/components/interactive/AssistantDock", () => ({ AssistantDock: () => null }));
 // Lenis measures the page with ResizeObserver, which jsdom lacks.
 vi.mock("@/components/primitives/SmoothScroll", () => ({ SmoothScroll: () => null }));
 

@@ -9,15 +9,20 @@
  *
  *  - Cookieless analytics (Plausible/Umami): NEXT_PUBLIC_ANALYTICS_SRC.
  *      Adds the script origin to script-src + its host to connect-src.
+ *  - Owner console: NEXT_PUBLIC_CONSOLE_ORIGIN (https://command.aghoghomena.com)
+ *      may frame pages, for the click heatmap. Nothing else may.
  *  - Cal.com booking embed: NEXT_PUBLIC_CALCOM_ORIGIN (e.g.
  *      https://cal.com or a self-hosted instance). Adds it to frame-src.
  *  - Cloudflare Turnstile: NEXT_PUBLIC_TURNSTILE_SITE_KEY present means the
  *      widget script loads; adds challenges.cloudflare.com to
  *      script-src/frame-src/connect-src.
  */
+// javascript:, data: and file: URLs have the opaque origin "null", which
+// must never reach a CSP source list.
 const origin = (url) => {
   try {
-    return new URL(url).origin;
+    const o = new URL(url).origin;
+    return o === "null" ? "" : o;
   } catch {
     return "";
   }
@@ -25,6 +30,7 @@ const origin = (url) => {
 
 const ANALYTICS = origin(process.env.NEXT_PUBLIC_ANALYTICS_SRC);
 const CALCOM = process.env.NEXT_PUBLIC_CALCOM_ORIGIN || "";
+const CONSOLE = origin(process.env.NEXT_PUBLIC_CONSOLE_ORIGIN);
 const TURNSTILE = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   ? "https://challenges.cloudflare.com"
   : "";
@@ -81,8 +87,16 @@ const nextConfig = {
       .filter(Boolean)
       .join(" ");
 
+    // A local preview can point the assistant (NEXT_PUBLIC_ASSISTANT_API) or the
+    // whole API (NEXT_PUBLIC_API_URL) at this machine; allowed in dev only, so
+    // production stays as is.
+    const localAssistant = isDev ? origin(process.env.NEXT_PUBLIC_ASSISTANT_API) : "";
+    const localApi = isDev ? origin(process.env.NEXT_PUBLIC_API_URL) : "";
+
     const connectSrc = [
       "connect-src 'self' https://api.aghoghomena.com",
+      localAssistant,
+      localApi,
       ANALYTICS,
       TURNSTILE,
     ]
@@ -129,7 +143,9 @@ const nextConfig = {
       {
         source: "/(.*)",
         headers: [
-          { key: "X-Frame-Options", value: "DENY" },
+          // X-Frame-Options cannot name one allowed site, so with the console
+          // set only the CSP frame-ancestors rule below applies.
+          ...(CONSOLE ? [] : [{ key: "X-Frame-Options", value: "DENY" }]),
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
@@ -142,7 +158,9 @@ const nextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: csp("frame-ancestors 'none'"),
+            value: csp(
+              CONSOLE ? `frame-ancestors ${CONSOLE}` : "frame-ancestors 'none'",
+            ),
           },
         ],
       },

@@ -1,5 +1,5 @@
-/** BASE URL FOR BACKEND API */
-const baseURL = "https://api.aghoghomena.com";
+/** BASE URL FOR BACKEND API. NEXT_PUBLIC_API_URL replaces it in the smoke tests. */
+const baseURL = process.env.NEXT_PUBLIC_API_URL || "https://api.aghoghomena.com";
 const resumeLink = "/AkasukpeAghoghomena-Resume.pdf";
 
 const twitterHandle = "EdolorHacks";

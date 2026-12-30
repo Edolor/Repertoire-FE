@@ -1,11 +1,10 @@
 "use client";
 
-import { forwardRef, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Cursor } from "@/components/primitives/Cursor";
 import { useTheme } from "@/context/ThemeContext/ThemeContext";
 import { playTick } from "@/lib/sound";
-import { cn } from "@/lib/cn";
 
 type Line = { kind: "in" | "out"; text: string };
 
@@ -46,18 +45,7 @@ const COMMANDS = [
   "sudo",
 ];
 
-export type TerminalHandle = { focus: () => void };
-
-type TerminalProps = {
-  /** Stretch to the parent's height (the docked panel) instead of a fixed log. */
-  fill?: boolean;
-  className?: string;
-};
-
-export const Terminal = forwardRef<TerminalHandle, TerminalProps>(function Terminal(
-  { fill = false, className },
-  ref,
-) {
+export function Terminal() {
   const [lines, setLines] = useState<Line[]>(BOOT);
   const [value, setValue] = useState("");
   const [typing, setTyping] = useState<string | null>(null); // boot auto-type
@@ -69,8 +57,6 @@ export const Terminal = forwardRef<TerminalHandle, TerminalProps>(function Termi
   const inputRef = useRef<HTMLInputElement>(null);
   const booted = useRef(false);
   const inputId = useId();
-
-  useImperativeHandle(ref, () => ({ focus: () => inputRef.current?.focus() }), []);
 
   const toBottom = () =>
     requestAnimationFrame(() => {
@@ -217,19 +203,10 @@ export const Terminal = forwardRef<TerminalHandle, TerminalProps>(function Termi
   };
 
   return (
-    <div
-      className={cn(
-        "flex flex-col overflow-hidden bg-surface font-mono text-sm",
-        fill ? "h-full min-h-0" : "border border-divider",
-        className,
-      )}
-    >
+    <div className="flex flex-col overflow-hidden border border-divider bg-surface font-mono text-sm">
       <div
         ref={scrollRef}
-        className={cn(
-          "thin-scroll graph-paper overflow-auto p-3",
-          fill ? "min-h-0 flex-1" : "h-40",
-        )}
+        className="thin-scroll graph-paper h-40 overflow-auto p-3"
         aria-live="polite"
       >
         {lines.map((l, i) => (
@@ -288,4 +265,4 @@ export const Terminal = forwardRef<TerminalHandle, TerminalProps>(function Termi
       </div>
     </div>
   );
-});
+}

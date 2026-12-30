@@ -54,7 +54,7 @@ export const FAQ = [
   },
   {
     q: "What is his background?",
-    a: "Five years of production software: Laravel and Django platforms at Azul, C#/.NET healthcare claims at Cavista, then the MCP client and forward-deployed LLM features at Farpoint. He holds AWS Machine Learning Specialty and CompTIA Security+ certifications, a $35,000 Mitacs BSI award for agentic AI work, and a peer-reviewed paper at PST 2025 (IEEE Xplore). His MSc in Computer Science at Ontario Tech University, on a Dean's Graduate Scholarship, is in progress.",
+    a: "Five years of production software: Laravel and Django platforms at Azul, C#/.NET healthcare claims at Cavista, then the MCP client and forward-deployed LLM features at Farpoint. He holds AWS Machine Learning Specialty and CompTIA Security+ certifications, a $35,000 Mitacs BSI award for agentic AI work, and a peer-reviewed paper at PST 2025 (IEEE Xplore). His MSc in Computer Science from Ontario Tech University, on a Dean's Graduate Scholarship, was conferred in December 2026.",
   },
   {
     q: "What do colleagues say about working with him?",

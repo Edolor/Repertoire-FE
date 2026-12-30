@@ -9,6 +9,7 @@ import { NAV, PERSON } from "@/content/site";
 import { useResume } from "@/context/ResumeContext/ResumeContext";
 import { useTheme } from "@/context/ThemeContext/ThemeContext";
 import { useScrollLock } from "@/lib/scroll-lock";
+import { track } from "@/lib/track";
 import { useOsMode } from "@/components/os/OsModeContext";
 
 type Item = { label: string; run: () => void; group: string };
@@ -43,7 +44,16 @@ export function CommandPalette() {
   };
 
   const items: Item[] = [
-    ...NAV.map((n) => ({ label: n.label, run: go(n.href), group: "Navigate" })),
+    ...NAV.map((n) => ({
+      label: n.label,
+      run: n.href.endsWith("#contact")
+        ? () => {
+            track("get-in-touch", { place: "command-palette" });
+            go(n.href)();
+          }
+        : go(n.href),
+      group: "Navigate",
+    })),
     ...posts
       .filter((p) => !p.draft)
       .map((p) => ({ label: p.title, run: go(p.permalink), group: "Writing" })),
@@ -68,6 +78,7 @@ export function CommandPalette() {
       label: "Email me",
       run: () => {
         setOpen(false);
+        track("get-in-touch", { place: "command-palette-email" });
         window.location.href = `mailto:${PERSON.email}`;
       },
       group: "Actions",

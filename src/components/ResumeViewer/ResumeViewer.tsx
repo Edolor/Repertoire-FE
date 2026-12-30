@@ -147,6 +147,9 @@ export default function ResumeViewer({ open, onClose }: ResumeViewerProps) {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Open resume in a new tab"
+                data-umami-event="resume-download"
+                data-umami-event-place="viewer"
+                data-umami-event-action="open"
                 className="hidden h-9 w-9 rounded-md sm:flex items-center justify-center bg-gray-100 dark:bg-zinc-700 hover:bg-gray-200 dark:hover:bg-zinc-600"
               >
                 <Icon name="open-in-new" color="currentColor" classes="h-4 w-4 text-black dark:text-zinc-100" />
@@ -155,6 +158,9 @@ export default function ResumeViewer({ open, onClose }: ResumeViewerProps) {
                 href={resumeLink}
                 download
                 aria-label="Download resume"
+                data-umami-event="resume-download"
+                data-umami-event-place="viewer"
+                data-umami-event-action="download"
                 className="h-9 w-9 rounded-md flex items-center justify-center bg-accent hover:bg-accent/90"
               >
                 <Icon name="download" color="#ffffff" classes="h-4 w-4" />
@@ -192,6 +198,9 @@ export default function ResumeViewer({ open, onClose }: ResumeViewerProps) {
                     href={resumeLink}
                     target="_blank"
                     rel="noreferrer"
+                    data-umami-event="resume-download"
+                    data-umami-event-place="viewer-fallback"
+                    data-umami-event-action="open"
                     className="rounded-md px-4 py-2 text-sm font-semibold bg-gray-100 dark:bg-zinc-700 text-black dark:text-zinc-100 hover:bg-gray-200 dark:hover:bg-zinc-600"
                   >
                     Open in new tab
@@ -199,6 +208,9 @@ export default function ResumeViewer({ open, onClose }: ResumeViewerProps) {
                   <a
                     href={resumeLink}
                     download
+                    data-umami-event="resume-download"
+                    data-umami-event-place="viewer-fallback"
+                    data-umami-event-action="download"
                     className="rounded-md px-4 py-2 text-sm font-semibold bg-accent text-accent-fg hover:bg-accent/90"
                   >
                     Download

@@ -14,7 +14,7 @@ import { ScrollToTop } from "@/components/primitives/ScrollToTop";
 import { CommandPalette } from "@/components/command/CommandPalette";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { AgentShellDock } from "@/components/interactive/AgentShellDock";
+import { AssistantDock } from "@/components/interactive/AssistantDock";
 import { RoomOrb } from "@/components/interactive/RoomOrb";
 
 /**
@@ -41,7 +41,7 @@ export function ErrorChrome({ children }: { children: React.ReactNode }) {
           </main>
           <Footer />
           <ScrollToTop />
-          <AgentShellDock />
+          <AssistantDock canSummarise={false} />
           <RoomOrb />
         </OsGate>
       </OsModeProvider>

@@ -48,10 +48,12 @@ export function FloatingCta() {
   return createPortal(
     <a
       href="#contact"
+      data-umami-event="get-in-touch"
+      data-umami-event-place="floating"
       tabIndex={show ? undefined : -1}
       aria-hidden={show ? undefined : true}
       className={cn(
-        // Same corners and border as the shell launcher. Phones skip it: the
+        // Same corners and border as the assistant launcher. Phones skip it: the
         // launcher is their one floating control.
         "roll-host fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 mx-auto hidden h-11 w-fit items-center gap-2.5 rounded-[2px] border border-text bg-text px-5 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-bg transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(.4,0,.2,1)] motion-reduce:transition-none sm:inline-flex",
         show

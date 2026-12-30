@@ -11,7 +11,7 @@ const SECTIONS = HOME_SECTIONS;
  * Desktop spec-rail: a fixed vertical index of the page. The active section
  * (from a shared IntersectionObserver) gets a longer accent tick + label.
  * Shown only on wide viewports where it clears the centered content column,
- * and hidden while the agent shell panel is open (globals.css).
+ * and hidden while the assistant panel is open (globals.css).
  */
 export function SectionRail() {
   const pathname = usePathname();
