@@ -20,7 +20,7 @@ Aghoghomena Akasukpe is an agentic AI engineer. He builds AI agents that hold up
 - Role: ${PERSON.role}
 - Site: ${SITE_URL}
 - Contact: ${PERSON.email}
-- Background: five years of production software (Azul, Cavista, Farpoint); AWS Machine Learning Specialty; CompTIA Security+; $35K Mitacs BSI award; peer-reviewed PST 2025 publication (IEEE Xplore); MSc Computer Science, Ontario Tech University (Dean's Graduate Scholarship, in progress); Best Graduating Student, School of Computing & Engineering Sciences, Babcock University (First Class, 4.88/5.0, top 1%).
+- Background: five years of production software (Azul, Cavista, Farpoint); AWS Machine Learning Specialty; CompTIA Security+; $35K Mitacs BSI award; peer-reviewed PST 2025 publication (IEEE Xplore); MSc Computer Science, Ontario Tech University (Dean's Graduate Scholarship, conferred December 2026); Best Graduating Student, School of Computing & Engineering Sciences, Babcock University (First Class, 4.88/5.0, top 1%).
 
 ## Expertise
 
