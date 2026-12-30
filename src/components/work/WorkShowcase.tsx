@@ -13,7 +13,9 @@ import type { WorkCardItem } from "./WorkGrid";
  */
 export function WorkShowcase({ items }: { items: WorkCardItem[] }) {
   return (
-    <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    // grid-cols-1 caps the phone column at the screen. Without it Safari sizes
+    // the column to the covers' own video width.
+    <RevealGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((w, i) => (
         <RevealItem
           key={w.slug}

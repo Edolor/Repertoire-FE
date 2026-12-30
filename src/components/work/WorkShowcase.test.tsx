@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { WorkShowcase } from "@/components/work/WorkShowcase";
-import type { WorkCardItem } from "@/components/work/WorkGrid";
+import { WorkGrid, type WorkCardItem } from "@/components/work/WorkGrid";
 
 const item = (n: number): WorkCardItem => ({
   slug: `piece-${n}`,
@@ -33,6 +33,17 @@ describe("WorkShowcase", () => {
     expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(
       items.map((w) => w.permalink),
     );
+  });
+
+  // jsdom has no layout, so this pins the class that does the work: Safari
+  // sizes a column without it to the covers' own width, wider than a phone.
+  it.each([
+    ["home", <WorkShowcase key="home" items={items} />],
+    ["work index", <WorkGrid key="work" items={items} />],
+    ["work index, large", <WorkGrid key="large" items={items} large />],
+  ])("caps the phone column at the screen: %s", (_, grid) => {
+    const { container } = render(grid);
+    expect(container.firstElementChild).toHaveClass("grid", "grid-cols-1");
   });
 
   it("shows the poster alone under reduced motion, with no player over the card", () => {

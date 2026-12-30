@@ -34,9 +34,11 @@ export function WorkGrid({
   large?: boolean;
 }) {
   return (
+    // grid-cols-1 caps the phone column at the screen. Without it Safari sizes
+    // the column to the covers' own video width.
     <RevealGroup
       className={cn(
-        "grid gap-4",
+        "grid grid-cols-1 gap-4",
         large ? "md:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3",
       )}
     >
