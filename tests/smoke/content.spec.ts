@@ -27,6 +27,10 @@ test("about page renders the portrait with no runtime errors", async ({
     page.getByRole("heading", { name: "Aghoghomena Akasukpe" })
   ).toBeVisible();
 
+  // Served by api-server.mjs, so this also covers the backend data reaching
+  // the page.
+  await expect(page.getByText("Smoke Test University").first()).toBeVisible();
+
   const portrait = page.getByAltText("Aghoghomena Akasukpe").first();
   await expect(portrait).toBeVisible();
   // next/image actually decoded the imported asset (not a broken image).

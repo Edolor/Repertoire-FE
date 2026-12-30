@@ -87,13 +87,16 @@ const nextConfig = {
       .filter(Boolean)
       .join(" ");
 
-    // A local preview can point the assistant at a backend on this machine
-    // (NEXT_PUBLIC_ASSISTANT_API); allowed in dev only, so production stays as is.
+    // A local preview can point the assistant (NEXT_PUBLIC_ASSISTANT_API) or the
+    // whole API (NEXT_PUBLIC_API_URL) at this machine; allowed in dev only, so
+    // production stays as is.
     const localAssistant = isDev ? origin(process.env.NEXT_PUBLIC_ASSISTANT_API) : "";
+    const localApi = isDev ? origin(process.env.NEXT_PUBLIC_API_URL) : "";
 
     const connectSrc = [
       "connect-src 'self' https://api.aghoghomena.com",
       localAssistant,
+      localApi,
       ANALYTICS,
       TURNSTILE,
     ]
