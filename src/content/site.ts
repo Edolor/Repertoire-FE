@@ -233,7 +233,7 @@ export const EXPERIENCE = [
   {
     role: "Agentic-AI Security Researcher",
     org: "Ontario Tech University",
-    period: "Apr 2025 to present",
+    period: "Apr 2025 to Dec 2026",
     note: "Multi-provider LLM adjudication panel in LangGraph over 20,000 regulation-disclosure pairs; a stacking ensemble reached 81.3% weighted-F1 under nested cross-validation. Red-teaming with indirect prompt injection.",
   },
   {
