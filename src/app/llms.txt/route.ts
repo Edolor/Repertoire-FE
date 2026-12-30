@@ -12,7 +12,7 @@ export function GET() {
 
 > ${PERSON.role}. ${PERSON.outcome}
 
-Aghoghomena Akasukpe is an agentic AI engineer. He builds AI agents that hold up in production: Model Context Protocol (MCP) clients and tool calling, human-in-the-loop approval for agent actions, hybrid retrieval and agent memory, and LLM evaluation and prompt-injection red-teaming. Five years of production software: Laravel and Django at Azul, C#/.NET healthcare claims at Cavista, and at Farpoint the MCP client in an agentic desktop app and forward-deployed LLM features for enterprise clients. AWS Machine Learning Specialty and CompTIA Security+, a $35K Mitacs BSI award, a peer-reviewed paper at PST 2025 (IEEE), and an MSc in Computer Science at Ontario Tech in progress (LLMs for financial compliance). Open to full-time AI engineering roles.
+Aghoghomena Akasukpe is an agentic AI engineer. He builds AI agents that hold up in production: Model Context Protocol (MCP) clients and tool calling, human-in-the-loop approval for agent actions, hybrid retrieval and agent memory, and LLM evaluation and prompt-injection red-teaming. Five years of production software: Laravel and Django at Azul, C#/.NET healthcare claims at Cavista, and at Farpoint the MCP client in an agentic desktop app and forward-deployed LLM features for enterprise clients. AWS Machine Learning Specialty and CompTIA Security+, a $35K Mitacs BSI award, a peer-reviewed paper at PST 2025 (IEEE), and an MSc in Computer Science from Ontario Tech, conferred December 2026 (LLMs for financial compliance). Open to full-time AI engineering roles.
 
 ## Key facts
 
