@@ -7,20 +7,20 @@ import type { WorkCardItem } from "./WorkGrid";
 
 /**
  * Home "Selected work" cards. The first item becomes a split feature card
- * on large screens; the rest sit three across below it. Phones show three
- * cards. The /work index keeps the plainer WorkGrid, with the same card
- * padding, gaps and hover.
+ * on large screens; the rest sit three across below it. Phones and tablets
+ * show three cards, so the two-across rows come out even. The /work index
+ * keeps the plainer WorkGrid, with the same card padding, gaps and hover.
  */
 export function WorkShowcase({ items }: { items: WorkCardItem[] }) {
   return (
-    <RevealGroup className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((w, i) => (
         <RevealItem
           key={w.slug}
           className={cn(
             "h-full",
-            i === 0 && "md:col-span-2 lg:col-span-3",
-            i === 3 && "hidden sm:block",
+            i === 0 && "sm:col-span-2 lg:col-span-3",
+            i === 3 && "hidden lg:block",
           )}
         >
           <ShowcaseCard item={w} featured={i === 0} />
@@ -56,7 +56,8 @@ function ShowcaseCard({
                 : "aspect-video",
             )}
           >
-            <div className="h-full w-full scale-[1.04] transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)] group-focus-within:scale-100 group-hover:scale-100 motion-reduce:scale-100 motion-reduce:transition-none">
+            {/* The hover zoom needs a pointer; touch screens get the whole frame. */}
+            <div className="h-full w-full scale-[1.04] [@media(hover:none)]:scale-100 transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)] group-focus-within:scale-100 group-hover:scale-100 motion-reduce:scale-100 motion-reduce:transition-none">
               <WorkMedia item={w.cover} />
             </div>
           </div>
@@ -92,7 +93,7 @@ function ShowcaseCard({
           )}
           <p
             className={cn(
-              "mt-3 line-clamp-3 text-pretty text-[15px] leading-normal text-text/70",
+              "mt-3 text-pretty sm:line-clamp-3 text-[15px] leading-normal text-text/70",
               featured && "hidden sm:block",
             )}
           >

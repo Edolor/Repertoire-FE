@@ -69,7 +69,8 @@ export function WorkMedia({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   // Reduced motion: clips never start on their own, so give the reader the
-  // player's own controls to start one when they choose. Read after mount so
+  // player's own controls to start one when they choose. Cards are links, so
+  // theirs show the poster alone. Read after mount so
   // the server and first client render match, and followed when it changes.
   const manual = useReducedMotion();
 
@@ -155,7 +156,7 @@ export function WorkMedia({
         muted
         loop={loop}
         playsInline
-        controls={manual}
+        controls={manual && expandable}
         preload="none"
         aria-label={item.alt}
         onEnded={onEnded ? (e) => onEnded(e.currentTarget) : undefined}

@@ -64,11 +64,12 @@ export function Eyebrow({ parts, href }: { parts: string[]; href: string }) {
       <Link href={href} className="whitespace-nowrap">
         {first}
       </Link>
-      {/* Each part wraps as a whole, separator included. */}
+      {/* Each part wraps as a whole, separator included. One wider than the
+          screen breaks inside itself. */}
       {rest.map((p) => (
         <Fragment key={p}>
           <wbr />
-          <span className="whitespace-nowrap">
+          <span className="inline-block max-w-full">
             <span aria-hidden className="article-eyebrow-sep">
               /
             </span>
