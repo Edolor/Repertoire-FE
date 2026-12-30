@@ -10,6 +10,7 @@ import { useCreateMessage } from "@/hooks/useQueries";
 import { Input, Textarea, Label } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { PERSON } from "@/content/site";
+import { track } from "@/lib/track";
 
 const CALCOM = process.env.NEXT_PUBLIC_CALCOM_LINK; // e.g. https://cal.com/you/intro
 const TURNSTILE = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -33,6 +34,9 @@ export function ContactForm() {
     mutation.mutate(
       { name: data.name, email: data.email, message: data.message },
       {
+        // Counted only once the server has accepted it, and with no fields:
+        // nothing the visitor typed goes to analytics.
+        onSuccess: () => track("contact-sent"),
         onError: (err) => {
           // The API answers a bad field with {field: ["reason"]}. Show it
           // under that field instead of a generic failure.
@@ -96,6 +100,8 @@ export function ContactForm() {
           <a
             href={`mailto:${PERSON.email}`}
             className="mt-4 inline-block text-link hover:underline"
+            data-umami-event="get-in-touch"
+            data-umami-event-place="form-sent-email"
           >
             or email me directly &gt;
           </a>
@@ -185,7 +191,12 @@ export function ContactForm() {
             ? "That's the limit for today from this connection."
             : "The message didn't go through."}{" "}
           Email me directly:{" "}
-          <a className="underline" href={`mailto:${PERSON.email}`}>
+          <a
+            className="underline"
+            href={`mailto:${PERSON.email}`}
+            data-umami-event="get-in-touch"
+            data-umami-event-place="form-error-email"
+          >
             {PERSON.email}
           </a>
         </p>
@@ -198,6 +209,8 @@ export function ContactForm() {
         <a
           href={`mailto:${PERSON.email}`}
           className="hit link-underline font-mono text-[13px] text-link"
+          data-umami-event="get-in-touch"
+          data-umami-event-place="form-email"
         >
           or just email me &gt;
         </a>

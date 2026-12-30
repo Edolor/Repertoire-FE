@@ -48,6 +48,8 @@ export function FloatingCta() {
   return createPortal(
     <a
       href="#contact"
+      data-umami-event="get-in-touch"
+      data-umami-event-place="floating"
       tabIndex={show ? undefined : -1}
       aria-hidden={show ? undefined : true}
       className={cn(

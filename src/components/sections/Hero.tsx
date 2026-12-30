@@ -38,6 +38,8 @@ export function Hero() {
               variant="primary"
               size="md"
               className="w-full sm:w-auto"
+              data-umami-event="get-in-touch"
+              data-umami-event-place="hero"
             >
               Get in touch
             </ButtonLink>
@@ -48,6 +50,8 @@ export function Hero() {
               variant="secondary"
               size="md"
               className="hidden sm:inline-flex"
+              data-umami-event="resume-download"
+              data-umami-event-place="hero"
             >
               Resume
             </ButtonLink>
