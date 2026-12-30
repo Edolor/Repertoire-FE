@@ -12,7 +12,7 @@ test("assistant panel opens from the launcher with suggestions", async ({
   await page
     .getByRole("button", { name: "Ask about my work" })
     .click({ timeout: 30_000 });
-  const panel = page.getByRole("region", { name: "Ask about Mena's work" });
+  const panel = page.getByRole("region", { name: "Ask about my work" });
   await expect(panel).toBeVisible({ timeout: 30_000 });
   await expect(page.getByLabel("Your question")).toBeFocused();
   await expect(

@@ -79,7 +79,7 @@ async function openPanel() {
   render(<AssistantDock />);
   fireEvent.click(screen.getByRole("button", { name: "Ask about my work" }));
   await flush();
-  return screen.getByRole("region", { name: "Ask about Mena's work" });
+  return screen.getByRole("region", { name: "Ask about my work" });
 }
 
 function ask(text: string) {
@@ -120,7 +120,7 @@ describe("AssistantDock", () => {
     expect(document.documentElement).toHaveAttribute("data-assistant-open");
     expect(
       screen.getByText(
-        "Answers come only from this site, the reading room, Mena's résumé and Mena's own notes, with links to the pages used.",
+        "I built this assistant to answer questions about my work. It answers from my site, my résumé and notes I wrote for it, and links the pages it used.",
       ),
     ).toBeInTheDocument();
 

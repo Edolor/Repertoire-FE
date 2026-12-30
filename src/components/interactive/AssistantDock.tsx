@@ -423,11 +423,11 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
         <div className="flex shrink-0 items-start gap-3 border-b border-divider py-3 pl-4 pr-2">
           <div className="min-w-0 flex-1 pt-1">
             <h2 id="assistant-heading" className="t-item">
-              Ask about Mena&apos;s work
+              Ask about my work
             </h2>
             <p className="mt-1.5 text-sm leading-snug text-text/70 [@media(max-height:480px)]:sr-only">
-              Answers come only from this site, the reading room, Mena&apos;s résumé and Mena&apos;s
-              own notes, with links to the pages used.
+              I built this assistant to answer questions about my work. It answers from my site, my
+              résumé and notes I wrote for it, and links the pages it used.
             </p>
           </div>
           <button
@@ -498,7 +498,7 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
             maxLength={MAX_MESSAGE}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onInputKey}
-            placeholder="Ask a question about Mena's work"
+            placeholder="Ask a question about my work"
             aria-describedby={showCount ? "assistant-count" : undefined}
             className="block max-h-32 w-full resize-none [@media(max-height:480px)]:h-11 rounded-[2px] border border-text/20 bg-bg px-3 py-2 text-base leading-snug text-text placeholder:text-text/70 hover:border-text/40 focus-visible:border-text/60 sm:text-[15px] [@media(max-height:480px)]:text-base"
           />
