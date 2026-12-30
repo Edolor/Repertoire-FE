@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Nunito } from "next/font/google";
+import localFont from "next/font/local";
 import styles from "./day-out.module.css";
 import { Reveal } from "./Reveal";
 import { Rsvp } from "./Rsvp";
@@ -14,22 +14,24 @@ import {
 } from "./illustrations";
 
 /*
- * Both faces are fetched at BUILD time by next/font and served from this
- * origin, which is the only way to use Google Fonts under the site's
- * `font-src 'self'` CSP. A runtime <link> to fonts.googleapis.com would be
- * blocked. Scoped to this route via CSS variables on the wrapper.
+ * Cormorant Garamond and Nunito (OFL), latin subset, one variable file per
+ * style. Kept in the repo because next/font/google downloads them on every
+ * build, and a bad answer from Google fails the build of the whole site.
+ * Scoped to this route via CSS variables on the wrapper.
  */
-const serif = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+const serif = localFont({
+  src: [
+    { path: "../../fonts/CormorantGaramond-Variable.woff2", weight: "300 700", style: "normal" },
+    { path: "../../fonts/CormorantGaramond-Italic-Variable.woff2", weight: "300 700", style: "italic" },
+  ],
   variable: "--font-day-serif",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const sans = Nunito({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+const sans = localFont({
+  src: "../../fonts/Nunito-Variable.woff2",
+  weight: "200 1000",
   variable: "--font-day-sans",
   display: "swap",
 });
