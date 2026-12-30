@@ -159,8 +159,8 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
     if (mounted) writeSession(OPEN_KEY, open ? "1" : "0");
   }, [open, mounted]);
 
-  // Settled turns survive a reload, so the transcript matches the
-  // conversation the server remembers.
+  // Settled turns survive a reload. The server remembers only the turns it
+  // finished, so a stopped or failed one is on screen but not in its history.
   useEffect(() => {
     if (!mounted) return;
     const settled = turns.filter((t) => t.status !== "pending" && t.status !== "streaming");
@@ -213,6 +213,8 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
     if (!open) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
+      // The résumé viewer or an enlarged picture is on top: that one closes.
+      if (document.querySelector('[aria-modal="true"]:not([aria-hidden="true"])')) return;
       const t = e.target as Node | null;
       const inWidget =
         !!t && (panelRef.current?.contains(t) || launcherRef.current?.contains(t));
@@ -417,8 +419,8 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
               Ask about Mena&apos;s work
             </h2>
             <p className="mt-1.5 text-sm leading-snug text-text/70 [@media(max-height:480px)]:sr-only">
-              Answers come only from this site, the reading room and Mena&apos;s résumé, with
-              links to the pages used.
+              Answers come only from this site, the reading room, Mena&apos;s résumé and Mena&apos;s
+              own notes, with links to the pages used.
             </p>
           </div>
           <button
@@ -491,7 +493,7 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
             onKeyDown={onInputKey}
             placeholder="Ask a question about Mena's work"
             aria-describedby={showCount ? "assistant-count" : undefined}
-            className="block max-h-32 w-full resize-none [@media(max-height:480px)]:h-11 rounded-[2px] border border-text/20 bg-bg px-3 py-2 text-base leading-snug text-text placeholder:text-text/50 hover:border-text/40 focus-visible:border-text/60 sm:text-[15px]"
+            className="block max-h-32 w-full resize-none [@media(max-height:480px)]:h-11 rounded-[2px] border border-text/20 bg-bg px-3 py-2 text-base leading-snug text-text placeholder:text-text/50 hover:border-text/40 focus-visible:border-text/60 sm:text-[15px] [@media(max-height:480px)]:text-base"
           />
           <div className="mt-2 flex items-center gap-2">
             {turns.length > 0 && (

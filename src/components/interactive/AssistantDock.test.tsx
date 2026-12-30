@@ -120,7 +120,7 @@ describe("AssistantDock", () => {
     expect(document.documentElement).toHaveAttribute("data-assistant-open");
     expect(
       screen.getByText(
-        "Answers come only from this site, the reading room and Mena's résumé, with links to the pages used.",
+        "Answers come only from this site, the reading room, Mena's résumé and Mena's own notes, with links to the pages used.",
       ),
     ).toBeInTheDocument();
 
@@ -450,6 +450,18 @@ describe("AssistantDock", () => {
     } finally {
       main.remove();
     }
+  });
+
+  it("leaves Escape to a dialog that is on top of it", async () => {
+    const panel = await openPanel();
+    const dialog = document.body.appendChild(document.createElement("div"));
+    dialog.setAttribute("aria-modal", "true");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(panel).not.toHaveAttribute("inert");
+    dialog.setAttribute("aria-hidden", "true");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(panel).toHaveAttribute("inert");
+    dialog.remove();
   });
 
   it("does not offer to summarise an error page", async () => {

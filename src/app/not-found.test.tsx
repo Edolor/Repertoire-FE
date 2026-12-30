@@ -8,7 +8,9 @@ vi.mock("next/navigation", () => ({
 // The orb is WebGL and the dock talks to the live assistant; neither has anything to
 // say about the 404 and jsdom can run neither.
 vi.mock("@/components/interactive/RoomOrb", () => ({ RoomOrb: () => null }));
-vi.mock("@/components/interactive/AssistantDock", () => ({ AssistantDock: () => null }));
+vi.mock("@/components/interactive/AssistantDock", () => ({
+  AssistantDock: ({ canSummarise = true }) => <i data-testid="chat" data-summarise={String(canSummarise)} />,
+}));
 // Lenis measures the page with ResizeObserver, which jsdom lacks.
 vi.mock("@/components/primitives/SmoothScroll", () => ({ SmoothScroll: () => null }));
 
@@ -38,6 +40,11 @@ describe("not-found page", () => {
     expect(report.getAttribute("href")).toBe(
       "mailto:me@aghoghomena.com?subject=Broken%20link%3A%20%2Fwork%2Freelkt",
     );
+  });
+
+  it("keeps the chat, without an offer to sum the page up", () => {
+    render(<NotFound />);
+    expect(screen.getByTestId("chat")).toHaveAttribute("data-summarise", "false");
   });
 
   it("keeps the page out of the index", () => {
