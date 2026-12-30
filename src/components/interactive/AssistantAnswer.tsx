@@ -59,9 +59,11 @@ export function AssistantAnswer({ text }: { text: string }) {
   return <div className="space-y-3">{blocks}</div>;
 }
 
+const LINK = /\[([^\]]+)\]\([^)]*\)/g;
+const BOLD = /\*\*(.+?)\*\*/g;
+
 function inline(text: string): ReactNode {
-  const plain = text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
-  const parts = plain.split(/\*\*(.+?)\*\*/g);
+  const parts = text.replace(LINK, "$1").split(BOLD);
   return parts.map((part, i) =>
     i % 2 === 1 ? (
       <strong key={i} className="font-semibold text-text">
@@ -76,8 +78,8 @@ function inline(text: string): ReactNode {
 /** The same answer as one line of plain text, for the screen reader note. */
 export function plainAnswer(text: string) {
   return text
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(LINK, "$1")
+    .replace(BOLD, "$1")
     .replace(/^\s*(?:[-*]|#{1,6})\s+/gm, "")
     .replace(/\s+/g, " ")
     .trim();

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { RollText } from "@/components/primitives/RollText";
 import { useOsMode } from "@/components/os/OsModeContext";
 import { cn } from "@/lib/cn";
+import { isNarrowScreen } from "@/lib/media";
 import { contactTag } from "@/lib/track";
 import {
   MAX_MESSAGE,
@@ -29,7 +30,6 @@ const CONTACT_HREF = "/#contact";
 // The counter shows up once a message gets this close to the limit.
 const COUNT_FROM = MAX_MESSAGE - 200;
 const DETAIL_PAGE = /^\/(work|writing)\/[^/]+/;
-const PHONE = "(max-width: 639.98px)";
 
 const SUGGESTIONS = [
   "What has Mena built with AI agents?",
@@ -138,6 +138,7 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const stopRef = useRef<HTMLButtonElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -257,6 +258,7 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
     setBusy(true);
 
     let answer = "";
+    let note: string | undefined;
     // Written from inside the frame callback, so keep TS from narrowing it.
     let ended = null as "done" | "refused" | "error" | null;
     try {
@@ -271,13 +273,16 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
             writeSession(CONVERSATION_KEY, frame.conversationId);
           }
           if (typeof frame.notice === "string") {
-            const note = describeNotice(frame.notice);
-            if (note) patch({ notice: note });
+            note = describeNotice(frame.notice) || undefined;
+            if (note) {
+              patch({ notice: note });
+              setAnnouncement(note);
+            }
           }
           if ("sources" in frame) {
             const sources = cleanSources(frame.sources);
             patch({ sources });
-            if (sources.length) setAnnouncement(found(sources.length));
+            if (sources.length) setAnnouncement([note, found(sources.length)].filter(Boolean).join(" "));
           }
           if (typeof frame.text === "string") {
             answer += frame.text;
@@ -335,6 +340,8 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
       // After "New conversation" another question may already be running.
       if (controller.current === ctrl) {
         controller.current = null;
+        // Stop is about to go away; do not let it take keyboard focus along.
+        if (document.activeElement === stopRef.current) focusLog();
         setBusy(false);
       }
     }
@@ -374,7 +381,7 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
   // Links inside the panel: on a phone the sheet covers the page, so get it
   // out of the way of where the reader is going.
   const followLink = () => {
-    if (window.matchMedia(PHONE).matches) hide(false);
+    if (isNarrowScreen()) hide(false);
   };
 
   if (!visible) return null;
@@ -493,7 +500,7 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
             onKeyDown={onInputKey}
             placeholder="Ask a question about Mena's work"
             aria-describedby={showCount ? "assistant-count" : undefined}
-            className="block max-h-32 w-full resize-none [@media(max-height:480px)]:h-11 rounded-[2px] border border-text/20 bg-bg px-3 py-2 text-base leading-snug text-text placeholder:text-text/50 hover:border-text/40 focus-visible:border-text/60 sm:text-[15px] [@media(max-height:480px)]:text-base"
+            className="block max-h-32 w-full resize-none [@media(max-height:480px)]:h-11 rounded-[2px] border border-text/20 bg-bg px-3 py-2 text-base leading-snug text-text placeholder:text-text/70 hover:border-text/40 focus-visible:border-text/60 sm:text-[15px] [@media(max-height:480px)]:text-base"
           />
           <div className="mt-2 flex items-center gap-2">
             {turns.length > 0 && (
@@ -512,7 +519,7 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
             )}
             <div className={cn("flex gap-2", !showCount && "ml-auto")}>
               {busy && (
-                <Button type="button" variant="secondary" size="sm" onClick={stop}>
+                <Button ref={stopRef} type="button" variant="secondary" size="sm" onClick={stop}>
                   Stop
                 </Button>
               )}
@@ -628,7 +635,7 @@ function TurnView({
             <Link
               href={CONTACT_HREF}
               onClick={onLink}
-              className="link-underline text-link"
+              className="text-link underline underline-offset-4"
               {...contactTag(CONTACT_HREF, "assistant")}
             >
               Get in touch with Mena

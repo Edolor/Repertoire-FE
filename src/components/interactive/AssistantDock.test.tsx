@@ -386,6 +386,33 @@ describe("AssistantDock", () => {
     await log().findByText("Stopped.");
   });
 
+  it("keeps keyboard focus in the panel when the answer ends while Stop has it", async () => {
+    const server = streamingFetch();
+    const panel = await openPanel();
+    ask("Tell me everything");
+    await waitFor(() => expect(server.calls).toHaveLength(1));
+    screen.getByRole("button", { name: "Stop" }).focus();
+    await server.push(frame({ text: "All of it." }) + frame({ done: true }));
+    await server.close();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Stop" })).toBeNull());
+    expect(within(panel).getByRole("group", { name: "Conversation" })).toHaveFocus();
+  });
+
+  it("reads out that part of the question was removed", async () => {
+    const server = streamingFetch();
+    await openPanel();
+    ask("I'm at someone@example.com, what has Mena built?");
+    await server.push(
+      frame({ notice: "redacted: email" }) +
+        frame({ sources: [{ title: "Inlet", url: "https://www.aghoghomena.com/work/inlet" }] }),
+    );
+    await waitFor(() =>
+      expect(live()).toHaveTextContent(
+        "Your email address was removed before the assistant read it. Found 1 page",
+      ),
+    );
+  });
+
   it("drops the running answer on a new conversation and can ask again at once", async () => {
     const server = streamingFetch();
     await openPanel();
