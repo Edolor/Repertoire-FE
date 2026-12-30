@@ -74,7 +74,7 @@ That changed how I read any classifier sitting in front of a decision. A nearest
 
 Prompt injection is the family I meet most at work. A model that reads a web page, an email or a retrieved document reads any instructions an attacker hid in it. It has no reliable way to tell the attacker's instructions from mine.
 
-I built a [grounded assistant](/work/site-assistant) for this site to work through the problem. It is the chat button in the corner of this page. Its input checks run cheapest first: a length limit, a coarse pattern filter, redaction of emails and phone numbers, then a small classifier. The classifier labels each message on-topic, off-topic, harmful or injection.[^stream]
+I built a [grounded assistant](/work/site-assistant) for this site to work through the problem. It is the chat button on this site. Its input checks run cheapest first: a length limit, a coarse pattern filter, redaction of emails and phone numbers, then a small classifier. The classifier labels each message on-topic, off-topic, harmful or injection.[^stream]
 
 [^stream]: The answer is also checked as it streams, so a leaked phrase split across two chunks still stops the stream.
 

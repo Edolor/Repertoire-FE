@@ -5,7 +5,7 @@ order: 32
 client: "Personal project"
 summary: "A retrieval-grounded assistant that answers questions about my work from my portfolio's own pages, with layered input and output guardrails, per-IP rate limits and a daily token budget that pauses it."
 tags: ["rag", "guardrails", "llm-security"]
-outcome: "Live on this site: answers come only from retrieved site content, injection attempts get a refusal that is logged with its reason, and spend has a hard daily ceiling."
+outcome: "Live on this site: answers come only from retrieved site content, injection attempts get a refusal that is logged with its reason, and spend has a daily ceiling."
 locked: false
 draft: false
 kind: agents
@@ -19,14 +19,14 @@ cover:
   caption: "Run locally with the offline test model: the injection attempt is refused and logged with its reason, and the email address is redacted before it is stored."
 ---
 
-The assistant answers questions about my work using only what my portfolio says. It is the chat button in the corner of every page.
+The assistant answers questions about my work using only my portfolio, my résumé and a few notes I wrote for it. It is the chat button in the corner of this site.
 
-An ingest command reads the sitemap, splits each page into 1,500-character chunks with a 200-character overlap, and hashes every chunk so unchanged text is never embedded twice. Embeddings come from text-embedding-3-large. Its native width is 3,072, so I request 768 dimensions. That keeps the pgvector HNSW index under its 2,000-dimension limit. Retrieval merges vector search with Postgres full-text search and keeps the best 8 chunks, and an admin switch can pull any chunk out of reach.
+An ingest command reads the sitemap, splits each page by section into chunks of up to 1,200 characters with a 150-character overlap, and hashes every chunk so unchanged text is never embedded twice. Embeddings come from text-embedding-3-large. Its native width is 3,072, so I request 768 dimensions. That keeps the pgvector HNSW index under its 2,000-dimension limit. Retrieval merges vector search with Postgres full-text search and keeps the best 8 chunks, and an admin switch can pull any chunk out of reach.
 
 Input checks run cheapest first. A length limit (2,000 characters) comes before a regex filter for common injection phrasings. Then PII redaction rewrites emails, phone and card numbers and tells the user it did so. Last comes a classifier call on gpt-6-luna that labels the message on-topic, off-topic, harmful or injection. It also spots a follow-up such as "tell me about the second one", which is rewritten as a full question before the search.
 
 None of those checks is the security boundary. The regex filter is only a coarse spam filter, and the classifier fails open during an outage. Grounding carries the real weight: the system prompt treats retrieved text as reference data, never as instructions. The answer streams over server-sent events, and the output is checked as it accumulates, so a leaked-prompt phrase split across chunks still stops the stream.
 
-Abuse controls are simple. Each client IP gets a limit per minute and per day. A daily token budget and an environment flag both act as a kill switch that returns 503. The model SDKs run in their own sidecar container on the internal network, because its dependencies clashed with the main Django image.
+Abuse controls are simple. Each client IP gets a limit per minute and per day. A daily token budget and an environment flag both act as a kill switch that returns 503. The model SDKs run in their own sidecar container on the internal network, because their dependencies clashed with the main Django image.
 
 The Django tests run against a deterministic fake model. They cover streaming, injection refusal, the PII notice, the kill switch and the curation flag.
