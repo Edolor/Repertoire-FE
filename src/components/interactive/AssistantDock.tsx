@@ -402,6 +402,8 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
           // Under the résumé viewer (z-60).
           "fixed inset-x-0 bottom-0 z-[55] flex h-[85dvh] flex-col overflow-hidden rounded-t-[4px] border-t border-text/20 bg-bg pb-[env(safe-area-inset-bottom)] text-text/90",
           "sm:inset-x-auto sm:bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+3.5rem)] sm:right-6 sm:h-[560px] sm:max-h-[calc(100dvh-104px)] sm:w-[380px] sm:rounded-[4px] sm:border sm:bg-bg/95 sm:pb-0 sm:backdrop-blur-md",
+          // A phone on its side: the whole height, or the log has no room.
+          "[@media(max-height:480px)]:bottom-2 [@media(max-height:480px)]:h-[calc(100dvh-1rem)] [@media(max-height:480px)]:max-h-none",
           "origin-bottom-right duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none",
           open
             ? // Visible at once: a panel still hidden on its first frame cannot take focus.
@@ -414,7 +416,7 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
             <h2 id="assistant-heading" className="t-item">
               Ask about Mena&apos;s work
             </h2>
-            <p className="mt-1.5 text-sm leading-snug text-text/70">
+            <p className="mt-1.5 text-sm leading-snug text-text/70 [@media(max-height:480px)]:sr-only">
               Answers come only from this site, the reading room and Mena&apos;s résumé, with
               links to the pages used.
             </p>
@@ -489,7 +491,7 @@ export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean 
             onKeyDown={onInputKey}
             placeholder="Ask a question about Mena's work"
             aria-describedby={showCount ? "assistant-count" : undefined}
-            className="block max-h-32 w-full resize-none rounded-[2px] border border-text/20 bg-bg px-3 py-2 text-base leading-snug text-text placeholder:text-text/50 hover:border-text/40 focus-visible:border-text/60 sm:text-[15px]"
+            className="block max-h-32 w-full resize-none [@media(max-height:480px)]:h-11 rounded-[2px] border border-text/20 bg-bg px-3 py-2 text-base leading-snug text-text placeholder:text-text/50 hover:border-text/40 focus-visible:border-text/60 sm:text-[15px]"
           />
           <div className="mt-2 flex items-center gap-2">
             {turns.length > 0 && (
