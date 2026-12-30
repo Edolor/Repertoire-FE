@@ -510,6 +510,9 @@ export function AssistantDock() {
         aria-label="Ask about my work"
         title={open ? "Close" : "Ask about my work"}
         data-assistant-launcher
+        // Umami reads this on click, before the state flips, so only an
+        // opening click is counted, not hiding the panel again.
+        data-umami-event={open ? undefined : "chat-open"}
         className={cn(
           // The worded pill only fits beside the content column on very wide
           // screens; narrower, it is the same 44px square as back-to-top.

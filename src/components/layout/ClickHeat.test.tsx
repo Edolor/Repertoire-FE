@@ -99,6 +99,14 @@ describe("ClickHeat", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("ignores clicks inside the assistant panel", () => {
+    document.body.innerHTML = '<div id="assistant-panel" role="region"><button id="s">Send</button></div>';
+    render(<ClickHeat />);
+    trustedClick(document.getElementById("s")!, 10, 10);
+    flushNow();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("ignores clicks inside a dialog", () => {
     document.body.innerHTML = '<div role="dialog"><button id="d">Close</button></div>';
     render(<ClickHeat />);

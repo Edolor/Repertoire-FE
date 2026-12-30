@@ -143,6 +143,28 @@ describe("AssistantDock", () => {
     expect(screen.getByLabelText("Your question")).not.toHaveFocus();
   });
 
+  it("tags only the opening click on the launcher as chat-open", async () => {
+    // Umami listens for clicks in the capture phase and reads the attribute
+    // from the nearest tagged element, so this does the same.
+    const seen: (string | null)[] = [];
+    const onClick = (e: MouseEvent) =>
+      seen.push(
+        (e.target as Element).closest("[data-umami-event]")?.getAttribute("data-umami-event") ?? null,
+      );
+    document.addEventListener("click", onClick, true);
+    try {
+      render(<AssistantDock />);
+      const launcher = screen.getByRole("button", { name: "Ask about my work" });
+      fireEvent.click(launcher);
+      await flush();
+      fireEvent.click(launcher);
+      await flush();
+      expect(seen).toEqual(["chat-open", null]);
+    } finally {
+      document.removeEventListener("click", onClick, true);
+    }
+  });
+
   it("shows truthful progress, streams the answer and lists the sources it used", async () => {
     const server = streamingFetch();
     const panel = await openPanel();
