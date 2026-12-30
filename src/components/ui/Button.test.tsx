@@ -1,6 +1,17 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Button, ButtonLink } from "@/components/ui/Button";
+
+const linkProps = vi.hoisted(() => vi.fn());
+vi.mock("next/link", async (importOriginal) => {
+  const { default: Link } = await importOriginal<typeof import("next/link")>();
+  return {
+    default: (props: React.ComponentProps<typeof Link>) => {
+      linkProps(props);
+      return <Link {...props} />;
+    },
+  };
+});
 
 describe("Button", () => {
   it("applies the default primary/md variant classes", () => {
@@ -75,6 +86,14 @@ describe("ButtonLink", () => {
       </ButtonLink>,
     );
     expect(screen.getByRole("link", { name: "Out" })).toHaveAttribute("rel", "nofollow");
+  });
+
+  it("does not prefetch what opens in a new tab, and leaves other links alone", () => {
+    linkProps.mockClear();
+    render(<ButtonLink href="/resume.pdf" target="_blank">Resume</ButtonLink>);
+    expect(linkProps.mock.lastCall![0].prefetch).toBe(false);
+    render(<ButtonLink href="/work">Work</ButtonLink>);
+    expect(linkProps.mock.lastCall![0].prefetch).toBeUndefined();
   });
 
   it("leaves rel unset when there is no target", () => {

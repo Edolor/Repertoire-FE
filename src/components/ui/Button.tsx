@@ -83,10 +83,14 @@ export function ButtonLink({
   // instead of relying on every call site to remember it.
   const rel =
     props.target === "_blank" ? props.rel ?? "noopener noreferrer" : props.rel;
+  // A new tab loads the page itself, so prefetching for it is wasted. For a
+  // file such as the resume PDF the prefetch is also a 404 in the console.
+  const prefetch = props.target === "_blank" ? props.prefetch ?? false : props.prefetch;
   return (
     <Link
       className={cn(button({ variant, size }), className)}
       {...props}
+      prefetch={prefetch}
       rel={rel}
     >
       {label(children)}
