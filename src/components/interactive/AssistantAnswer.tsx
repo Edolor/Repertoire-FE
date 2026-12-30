@@ -1,14 +1,16 @@
 import { Fragment, type ReactNode } from "react";
 
 /**
- * Model output as plain React text. Paragraphs, "- " lists and **bold** are
- * all it gets. Markdown links collapse to their label and bare URLs stay as
+ * Model output as plain React text. Paragraphs, "- " and "1. " lists and
+ * **bold** are all it gets. Markdown links collapse to their label and bare URLs stay as
  * text: the only clickable links in the panel come from the sources frame.
  */
 export function AssistantAnswer({ text }: { text: string }) {
   const blocks: ReactNode[] = [];
   let para: string[] = [];
   let list: string[] = [];
+  // The number a "1. " list starts from; 0 for a "- " list.
+  let start = 0;
 
   const flushPara = () => {
     if (para.length) {
@@ -18,12 +20,17 @@ export function AssistantAnswer({ text }: { text: string }) {
   };
   const flushList = () => {
     if (list.length) {
+      const items = list.map((item, i) => <li key={i}>{inline(item)}</li>);
       blocks.push(
-        <ul key={blocks.length} className="list-disc space-y-1 pl-5">
-          {list.map((item, i) => (
-            <li key={i}>{inline(item)}</li>
-          ))}
-        </ul>,
+        start ? (
+          <ol key={blocks.length} start={start} className="list-decimal space-y-1 pl-5">
+            {items}
+          </ol>
+        ) : (
+          <ul key={blocks.length} className="list-disc space-y-1 pl-5">
+            {items}
+          </ul>
+        ),
       );
       list = [];
     }
@@ -31,13 +38,16 @@ export function AssistantAnswer({ text }: { text: string }) {
 
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
-    const bullet = /^[-*]\s+(.*)$/.exec(line);
+    const bullet = /^(?:[-*]|(\d{1,2})[.)])\s+(.*)$/.exec(line);
     if (!line) {
       flushPara();
       flushList();
     } else if (bullet) {
       flushPara();
-      list.push(bullet[1]);
+      const number = Number(bullet[1] ?? 0);
+      if (list.length && !number !== !start) flushList();
+      if (!list.length) start = number;
+      list.push(bullet[2]);
     } else {
       flushList();
       para.push(line.replace(/^#{1,6}\s+/, ""));

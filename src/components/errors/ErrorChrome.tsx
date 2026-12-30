@@ -41,7 +41,7 @@ export function ErrorChrome({ children }: { children: React.ReactNode }) {
           </main>
           <Footer />
           <ScrollToTop />
-          <AssistantDock />
+          <AssistantDock canSummarise={false} />
           <RoomOrb />
         </OsGate>
       </OsModeProvider>

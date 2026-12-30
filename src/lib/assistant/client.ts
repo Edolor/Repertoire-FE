@@ -93,6 +93,8 @@ export function cleanSources(raw: unknown): Source[] {
     if (parsed.protocol !== "https:" || parsed.username || parsed.password) continue;
     let source: Source;
     if (SITE_HOSTS.has(parsed.hostname)) {
+      // "//other.example/x" is a path here but another site as a link.
+      if (parsed.pathname.startsWith("//")) continue;
       const href = `${parsed.pathname}${parsed.search}${parsed.hash}`;
       source = { title: label, href, internal: true };
     } else if (parsed.hostname === ROOM_HOST) {
@@ -123,9 +125,9 @@ export function describeNotice(notice: string): string | null {
     .map((k) => k.toLowerCase())
     .filter(Boolean);
   if (kinds.length === 1 && NOTICE_KINDS[kinds[0]]) {
-    return `Your ${NOTICE_KINDS[kinds[0]]} was removed before sending.`;
+    return `Your ${NOTICE_KINDS[kinds[0]]} was removed before the assistant read it.`;
   }
-  return "Some personal details were removed before sending.";
+  return "Some personal details were removed before the assistant read them.";
 }
 
 export function retryMinutes(seconds: number) {

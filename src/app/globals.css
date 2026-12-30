@@ -2413,6 +2413,7 @@ html.os-mode body::before {
   .code-copy,
   .hd-anchor,
   .back-to-top,
+  .assistant-dock,
   .cover-intro-toggle,
   .prose .mnote-float {
     display: none !important;

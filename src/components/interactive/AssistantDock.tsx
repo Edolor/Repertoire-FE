@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { RollText } from "@/components/primitives/RollText";
 import { useOsMode } from "@/components/os/OsModeContext";
 import { cn } from "@/lib/cn";
+import { contactTag } from "@/lib/track";
 import {
   MAX_MESSAGE,
   cleanSources,
@@ -104,7 +105,8 @@ function writeSession(key: string, value: string | null) {
 function loadTranscript(): Turn[] {
   try {
     const raw = JSON.parse(readSession(TRANSCRIPT_KEY) ?? "[]");
-    return Array.isArray(raw) ? (raw as Turn[]) : [];
+    // An open tab can hold turns saved by an older version of this page.
+    return Array.isArray(raw) ? raw.filter((t) => t?.id && Array.isArray(t.sources)) : [];
   } catch {
     return [];
   }
@@ -125,8 +127,9 @@ function pageTitle(pathname: string) {
  * site's assistant endpoint and the reply streams in, with links to the pages
  * it drew on. The conversation lives in the session; the panel stays mounted
  * across page changes so an answer keeps streaming while someone browses.
+ * Error pages pass `canSummarise={false}`: there is no article to sum up.
  */
-export function AssistantDock() {
+export function AssistantDock({ canSummarise = true }: { canSummarise?: boolean }) {
   const pathname = usePathname() ?? "";
   const { active: osMode } = useOsMode();
   const [mounted, setMounted] = useState(false);
@@ -228,6 +231,8 @@ export function AssistantDock() {
     if (log && pinned.current) log.scrollTop = log.scrollHeight;
   }, [turns]);
 
+  const focusLog = () => logRef.current?.focus({ preventScroll: true });
+
   const send = useCallback(async (text: string, replaces?: string) => {
     const message = text.trim().slice(0, MAX_MESSAGE);
     if (!message || controller.current) return;
@@ -241,6 +246,9 @@ export function AssistantDock() {
     ]);
     pinned.current = true;
     setAnnouncement(LOOKING);
+    // The suggestion or button that sent this is about to go away or be
+    // disabled, which would drop keyboard focus out of the panel.
+    if (document.activeElement !== inputRef.current) focusLog();
 
     const ctrl = new AbortController();
     controller.current = ctrl;
@@ -275,9 +283,13 @@ export function AssistantDock() {
           }
           if (typeof frame.refusal === "string") {
             ended = "refused";
-            patch({ status: "refused", refusal: frame.refusal });
+            // A refusal replaces the answer, even one already on screen.
+            patch({ status: "refused", refusal: frame.refusal, answer: "", sources: [] });
             setAnnouncement(frame.refusal);
           } else if ("error" in frame) {
+            ended = "error";
+          } else if (frame.done === true && !answer.trim()) {
+            // The model said nothing (a safety stop, for example).
             ended = "error";
           } else if (frame.done === true) {
             ended = "done";
@@ -318,12 +330,18 @@ export function AssistantDock() {
         patch({ status: "error" });
         setAnnouncement(ERROR_COPY);
       }
-      if (controller.current === ctrl) controller.current = null;
-      setBusy(false);
+      // After "New conversation" another question may already be running.
+      if (controller.current === ctrl) {
+        controller.current = null;
+        setBusy(false);
+      }
     }
   }, []);
 
-  const stop = () => controller.current?.abort();
+  const stop = () => {
+    controller.current?.abort();
+    focusLog();
+  };
 
   const reset = () => {
     controller.current?.abort();
@@ -345,7 +363,8 @@ export function AssistantDock() {
   };
 
   const onInputKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+    // 229: Safari's Enter that only confirms Japanese or Chinese input.
+    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return;
     e.preventDefault();
     submit();
   };
@@ -358,7 +377,7 @@ export function AssistantDock() {
 
   if (!visible) return null;
 
-  const detail = DETAIL_PAGE.test(pathname);
+  const detail = canSummarise && DETAIL_PAGE.test(pathname);
   const suggestions = detail ? [SUMMARISE, ...SUGGESTIONS.slice(0, 3)] : SUGGESTIONS;
   const ask = (suggestion: string) => {
     if (suggestion === SUMMARISE) void send(`Summarise ${pageTitle(pathname)}`);
@@ -380,12 +399,14 @@ export function AssistantDock() {
         className={cn(
           // Phones: a full-width bottom sheet. Larger screens: a bordered
           // panel 12px above the launcher. No shadows; the border carries it.
-          "fixed inset-x-0 bottom-0 z-[60] flex h-[85dvh] flex-col overflow-hidden rounded-t-[4px] border-t border-text/20 bg-bg pb-[env(safe-area-inset-bottom)] text-text/90",
+          // Under the résumé viewer (z-60).
+          "fixed inset-x-0 bottom-0 z-[55] flex h-[85dvh] flex-col overflow-hidden rounded-t-[4px] border-t border-text/20 bg-bg pb-[env(safe-area-inset-bottom)] text-text/90",
           "sm:inset-x-auto sm:bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+3.5rem)] sm:right-6 sm:h-[560px] sm:max-h-[calc(100dvh-104px)] sm:w-[380px] sm:rounded-[4px] sm:border sm:bg-bg/95 sm:pb-0 sm:backdrop-blur-md",
-          "origin-bottom-right transition-[opacity,transform,visibility] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none",
+          "origin-bottom-right duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none",
           open
-            ? "visible translate-y-0 opacity-100"
-            : "invisible pointer-events-none translate-y-2 opacity-0 motion-reduce:translate-y-0",
+            ? // Visible at once: a panel still hidden on its first frame cannot take focus.
+              "transition-[opacity,transform] visible translate-y-0 opacity-100"
+            : "transition-[opacity,transform,visibility] invisible pointer-events-none translate-y-2 opacity-0 motion-reduce:translate-y-0",
         )}
       >
         <div className="flex shrink-0 items-start gap-3 border-b border-divider py-3 pl-4 pr-2">
@@ -412,6 +433,9 @@ export function AssistantDock() {
         <div
           ref={logRef}
           id="assistant-log"
+          role="group"
+          aria-label="Conversation"
+          tabIndex={0}
           onScroll={(e) => {
             const el = e.currentTarget;
             pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
@@ -465,7 +489,7 @@ export function AssistantDock() {
             onKeyDown={onInputKey}
             placeholder="Ask a question about Mena's work"
             aria-describedby={showCount ? "assistant-count" : undefined}
-            className="block max-h-32 w-full resize-none rounded-[2px] border border-text/20 bg-bg px-3 py-2 text-[15px] leading-snug text-text placeholder:text-text/50 hover:border-text/40 focus-visible:border-text/60"
+            className="block max-h-32 w-full resize-none rounded-[2px] border border-text/20 bg-bg px-3 py-2 text-base leading-snug text-text placeholder:text-text/50 hover:border-text/40 focus-visible:border-text/60 sm:text-[15px]"
           />
           <div className="mt-2 flex items-center gap-2">
             {turns.length > 0 && (
@@ -509,15 +533,12 @@ export function AssistantDock() {
         aria-controls="assistant-panel"
         aria-label="Ask about my work"
         title={open ? "Close" : "Ask about my work"}
-        data-assistant-launcher
         // Umami reads this on click, before the state flips, so only an
         // opening click is counted, not hiding the panel again.
         data-umami-event={open ? undefined : "chat-open"}
-        className={cn(
-          // The worded pill only fits beside the content column on very wide
-          // screens; narrower, it is the same 44px square as back-to-top.
-          "fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-50 h-11 w-11 border-text/20 bg-bg px-0 sm:right-6 min-[1680px]:w-auto min-[1680px]:px-4",
-        )}
+        // The worded pill only fits beside the content column on very wide
+        // screens; narrower, it is the same 44px square as back-to-top.
+        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-50 h-11 w-11 border-text/20 bg-bg px-0 sm:right-6 min-[1680px]:w-auto min-[1680px]:px-4"
       >
         {open ? (
           <X aria-hidden className="h-4 w-4" strokeWidth={1.5} />
@@ -534,6 +555,10 @@ export function AssistantDock() {
 const ERROR_COPY = "Something went wrong before the answer finished.";
 
 function rateLimitCopy(minutes: number) {
+  // The other limit is per minute, so a wait this long is the daily one.
+  if (minutes > 60) {
+    return `You've reached today's limit. Try again in ${Math.ceil(minutes / 60)} hours.`;
+  }
   return `That's a lot of questions at once. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
 }
 
@@ -596,7 +621,12 @@ function TurnView({
         {turn.status === "offline" && (
           <p className="text-text/80">
             The assistant is offline right now.{" "}
-            <Link href={CONTACT_HREF} onClick={onLink} className="link-underline text-link">
+            <Link
+              href={CONTACT_HREF}
+              onClick={onLink}
+              className="link-underline text-link"
+              {...contactTag(CONTACT_HREF, "assistant")}
+            >
               Get in touch with Mena
             </Link>{" "}
             instead.
