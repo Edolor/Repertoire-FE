@@ -21,7 +21,7 @@ cover:
 
 The assistant answers questions about my work using only my portfolio, the reading room, my résumé and a few notes I wrote for it. It is the chat button in the corner of this site.
 
-An ingest command reads the sitemap, splits each page by section into chunks of up to 1,200 characters, repeating up to 150 characters where a long section is cut, and hashes every chunk so unchanged text is never embedded twice. Embeddings come from text-embedding-3-large. Its native width is 3,072, so I request 768 dimensions. That keeps the pgvector HNSW index under its 2,000-dimension limit. Retrieval merges vector search with Postgres full-text search and keeps the best 8 chunks, and an admin switch can pull any chunk out of reach.
+An ingest command reads the sitemap, splits each page by section into chunks of up to 1,200 characters, repeating up to 150 characters where a long section is cut, and hashes every chunk so unchanged text is never embedded twice. Embeddings come from text-embedding-3-large. Its native width is 3,072, so I request 768 dimensions. That keeps the pgvector HNSW index under its 2,000-dimension limit. Retrieval merges vector search with Postgres full-text search and keeps the best 16 chunks, and an admin switch can pull any chunk out of reach.
 
 Input checks run cheapest first. A length limit (2,000 characters) comes before a regex filter for common injection phrasings. Then PII redaction rewrites emails, phone and card numbers and tells the user it did so. Last comes a classifier call on gpt-6-luna that labels the message on-topic, off-topic, harmful or injection. It also spots a follow-up such as "tell me about the second one", which is rewritten as a full question before the search.
 
