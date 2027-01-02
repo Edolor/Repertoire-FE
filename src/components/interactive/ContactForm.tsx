@@ -83,7 +83,7 @@ export function ContactForm() {
           message sent.
         </p>
         <p className="mt-2 text-text/75">
-          I read these myself and reply from {PERSON.email}.
+          I got this instantly and will get back to you by email.
         </p>
         {CALCOM ? (
           <div className="mt-5">
